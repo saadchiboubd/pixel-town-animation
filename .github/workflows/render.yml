@@ -1,0 +1,25 @@
+name: render
+on:
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Render chunk
+        run: bash render_chunk.sh ${{ matrix.part }} 20
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.part }}
+          path: out/
+          retention-days: 3
