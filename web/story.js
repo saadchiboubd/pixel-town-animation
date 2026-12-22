@@ -8,7 +8,7 @@
 import { M, idle, blinkAt, q, clamp, lerp, ramp } from './motion.js';
 export const FPS = 30, DECK = 0;
 // Segment durations in frames @30fps. TOTAL 1350f = 45s matched to Enzo voice_ep6.wav 42.72s (voice ends ~2.3s before end, no stretch); to re-time edit DUR only (anchors derive from it).
-export const DUR = { stad: 165, contest: 360, join: 270, stop: 180, fin: 195 }; // =1350f/45s
+export const DUR = { stad: 200, contest: 440, join: 330, stop: 220, fin: 240 }; // =1650f/55s voice 52.75s
 export const STOPS = [[198,207],[208,216]];
 export const TOTAL = DUR.stad + DUR.contest + DUR.join + DUR.stop * STOPS.length + DUR.fin;
 export const SHOTS = [{ id: 'one', a: 0, b: TOTAL - 1 }];
@@ -234,15 +234,17 @@ const houseDefs = [
   [216, "@1_x_youssf_x_1", "#5b7fd0", 0, null]
 ];
 // sector geometry: phi measured from north, rotating east around fountain
-const SECTORS = [{ phi: 0, first: 1, rows: 10 }, { phi: 62 * Math.PI / 180, first: 101, rows: 10 }, { phi: 124 * Math.PI / 180, first: 201, rows: 10 }];
-const R0 = 46, ROW_D = 12, COL_D = 6.9;
+// Saad fix 2026-12-22: sectors CLOSE together like a quarter circle around
+// fountain (centres -50/0/+50deg, no empty gaps); circle completes at 500.
+const SECTORS = [{ phi: -50 * Math.PI / 180, first: 1, rows: 10 }, { phi: 0, first: 101, rows: 10 }, { phi: 50 * Math.PI / 180, first: 201, rows: 10 }];
+const R0 = 66, ROW_D = 11, COL_D = 6.4;
 const sectorDir = (phi) => [Math.sin(phi), -Math.cos(phi)];       // outward from fountain
 const sectorTan = (phi) => [Math.cos(phi), Math.sin(phi)];        // along the row
 export const CITY = {
   houses: houseDefs.map(([n, name, color, roof, role], i) => {
     const sec = n <= 100 ? SECTORS[0] : n <= 200 ? SECTORS[1] : SECTORS[2];
     const k = n - sec.first, row = Math.floor(k / 10), col = k % 10;
-    const u = (col - 4.5) * COL_D, v = R0 + row * ROW_D + (u * u) / 150; // slight arc bend
+    const u = (col - 4.5) * COL_D, v = R0 + row * ROW_D + (u * u) / 220; // slight arc bend
     const d = sectorDir(sec.phi), t = sectorTan(sec.phi);
     const x = d[0] * v + t[0] * u, z = d[1] * v + t[1] * u;
     const rot = Math.atan2(-x, -z); // facade + sign face the fountain
@@ -258,14 +260,16 @@ export const CITY = {
     if (z > 3 && Math.abs(x) < 10) x = (x < 0 ? -1 : 1) * 13.5;   // clear of ceremony stage
     return [x, z]; }),
 };
-export const STADIUM = { x: -68, z: 62, rot: 0.3 };
-export const MALL = { x: 72, z: 62, rot: -0.3 };
+// Saad fix: stadium FAR from houses, own distant place + own road (like mall)
+export const STADIUM = { x: -172, z: 128, rot: 0.3 };
+// Saad fix: mall FAR from houses, own distant place + own road
+export const MALL = { x: 178, z: 118, rot: -0.3 };
 // planted trees: south avenue (planting crews work here) + plaza ring + block fronts
 export const TREES = [];
 for (let i = 0; i < 5; i++) for (const sx of [-9, 9]) TREES.push({ x: sx, z: 12 + i * 7, s: 1.35 + (i % 3) * 0.16 });
 for (let i = 0; i < 10; i++) { const a = 0.5 + i / 10 * Math.PI * 1.25; TREES.push({ x: Math.cos(a)*25, z: Math.sin(a)*25, s: 0.95 + (i % 4) * 0.1 }); }
-for (let i = 0; i < 14; i++) { const phi = -0.55 + i * 0.13, d = sectorDir(phi);
-  TREES.push({ x: d[0]*37, z: d[1]*37, s: 0.9 + (i % 3) * 0.12 }); }
+for (let i = 0; i < 14; i++) { const phi = -0.95 + i * 0.145, d = sectorDir(phi);
+  TREES.push({ x: d[0]*52, z: d[1]*52, s: 0.9 + (i % 3) * 0.12 }); }
 export const doorPos = (h, out = 1.15) => [h.x + Math.sin(h.rot)*(h.d/2+out), h.z + Math.cos(h.rot)*(h.d/2+out)];
 
 // ---------- timeline (adjust DUR to match Enzo voice; TOTAL derives) ----------
@@ -275,7 +279,7 @@ export const CON_A = DUR.stad;
 export const JOIN_A = CON_A + DUR.contest;
 export const TOUR_A = JOIN_A + DUR.join;
 export const FIN_A = TOUR_A + DUR.stop * STOPS.length;
-export const PEDESTAL = [-68, 104];   // empty statue pedestal in front of stadium (x,z)
+export const PEDESTAL = [STADIUM.x, STADIUM.z + 48];   // empty statue pedestal in front of stadium (x,z)
 const HOUSE_ON = CITY.houses.map((h) => TOUR_A + STOPS.findIndex(([a, b]) => h.n >= a && h.n <= b) * DUR.stop + 50);
 export const houseOn = (i) => HOUSE_ON[i];
 const WHO = ['hero','sara','yassine','omar','lina','nour','karim','salma','adam','rami','dounia','bilal','ines','civA','civB','civC','workA','workB'];
@@ -319,12 +323,12 @@ const stopCam = (s) => {
   return { pos: [cx - d[0]*dist, hgt, cz - d[1]*dist], look: [cx, 5.2, cz], fov: 72 };
 };
 const KEYS = [
-  { f: 0,              pos: [-6, 30, 168],  look: [STADIUM.x, 4, STADIUM.z], fov: 62 }, // enter: finished stadium, floodlights, crowd, ball centre
-  { f: CON_A,          pos: [-108, 20, 122], look: [STADIUM.x, 5, STADIUM.z + 8], fov: 62 },
-  { f: CON_A + 130,    pos: [-68, 9, 160], look: [PEDESTAL[0], 4.2, PEDESTAL[1]], fov: 58 }, // empty pedestal + boys/girls banners
-  { f: JOIN_A,         pos: [-96, 10, 150],  look: [PEDESTAL[0], 4.2, PEDESTAL[1]], fov: 58 },
-  { f: JOIN_A + 130,   pos: [-40, 9, 154],  look: [PEDESTAL[0], 4.6, PEDESTAL[1]], fov: 58 }, // how to join: crowd waving, join sign
-  { f: TOUR_A,         pos: [-18, 34, 158], look: [10, 3, 10], fov: 62 }, // pull up toward new sector
+  { f: 0,              pos: [STADIUM.x + 58, 46, STADIUM.z + 148], look: [STADIUM.x, 4, STADIUM.z], fov: 62 },
+  { f: CON_A,          pos: [STADIUM.x - 44, 20, STADIUM.z + 66], look: [STADIUM.x, 5, STADIUM.z + 10], fov: 62 },
+  { f: CON_A + 130,    pos: [PEDESTAL[0], 9, PEDESTAL[1] + 58], look: [PEDESTAL[0], 4.2, PEDESTAL[1]], fov: 58 },
+  { f: JOIN_A,         pos: [PEDESTAL[0] - 30, 10, PEDESTAL[1] + 48], look: [PEDESTAL[0], 4.2, PEDESTAL[1]], fov: 58 },
+  { f: JOIN_A + 130,   pos: [PEDESTAL[0] + 30, 9, PEDESTAL[1] + 52], look: [PEDESTAL[0], 4.6, PEDESTAL[1]], fov: 58 },
+  { f: TOUR_A,         pos: [-24, 44, 205], look: [0, 3, -30], fov: 62 },
 ];
 const mixCam = (A, B, u) => ({ pos: A.pos.map((v,i)=>lerp(v,B.pos[i],u)),
   look: A.look.map((v,i)=>lerp(v,B.look[i],u)), fov: lerp(A.fov, B.fov, u) });
@@ -350,7 +354,7 @@ export const camAt = (f) => {
     // Diagonal projected width is narrower, so all 197 + fountain + stadium +
     // mall stay in frame closer; facades of both sectors face this camera.
     // Look eases to centre faster than position so the city is centred by f1900.
-    const B = { pos: [-272, 198, 294], look: [18, -12, -18], fov: 58 };
+    const B = { pos: [-196, 172, 292], look: [-12, -10, -6], fov: 62 }; // finale: quarter-circle sectors + far stadium/mall + centre tower
     c = mixCam(A, B, t);
     const tl = smooth(Math.min(1, u * 1.7));
     c.look = A.look.map((v, i) => lerp(v, B.look[i], tl));

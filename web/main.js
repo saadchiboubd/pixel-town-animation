@@ -128,20 +128,42 @@ const street = add(new THREE.PlaneGeometry(7.4, 30), streetMat, 0, 0.015, 24, wo
 for (const s of [-1, 1]) { const al = add(new THREE.PlaneGeometry(16, 3.4), streetMat, s * 8.5, 0.012, -6.5, world, { cast: false }); al.rotation.x = -Math.PI / 2; al.rotation.z = s * 0.5; }
 
 // ep4: circular ring streets around the fountain (houses face the centre)
-for (const [ri, ro] of [[24.5, 30.5], [40, 44], [64, 68], [88, 92], [112, 116], [136, 140], [19, 20.2]]) {
-  const st = add(new THREE.RingGeometry(ri, ro, 72), streetMat, 0, 0.02, 0, world, { cast: false });
+for (const [ri, ro] of [[24.5, 30.5], [40, 44], [58, 62], [80, 84], [102, 106], [124, 128], [146, 150], [19, 20.2]]) {
+  const st = add(new THREE.RingGeometry(ri, ro, 72, 1, 0.32, 2.5), streetMat, 0, 0.02, 0, world, { cast: false });
   st.rotation.x = -Math.PI / 2;
-  const kerb = add(new THREE.RingGeometry(ro, ro + 0.35, 72), texM(P.plazaStone(23), 1, 1), 0, 0.035, 0, world, { cast: false });
+  const kerb = add(new THREE.RingGeometry(ro, ro + 0.35, 72, 1, 0.32, 2.5), texM(P.plazaStone(23), 1, 1), 0, 0.035, 0, world, { cast: false });
   kerb.rotation.x = -Math.PI / 2;
 }
-for (const [ri, ro] of [[20.2, 24.5], [30.5, 40], [44, 64], [68, 88], [92, 112], [116, 136], [140, 168]]) {
-  const gnd = add(new THREE.RingGeometry(ri, ro, 72), texM(P.grass(6), 24, 24), 0, 0.012, 0, world, { cast: false });
+for (const [ri, ro] of [[20.2, 24.5], [30.5, 40], [44, 58], [62, 80], [84, 102], [106, 124], [128, 146], [150, 172]]) {
+  const gnd = add(new THREE.RingGeometry(ri, ro, 72, 1, 0.32, 2.5), ri < 44 ? texM(P.grass(6), 24, 24) : texM(P.sand(21), 24, 24), 0, 0.012, 0, world, { cast: false });
   gnd.rotation.x = -Math.PI / 2;
 }
 // radial paths fountain -> rings
 for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.24;
   const path = add(new THREE.PlaneGeometry(3, 150), texM(P.plazaStone(23), 1, 20), Math.cos(a) * 92, 0.025, Math.sin(a) * 92, world, { cast: false });
   path.rotation.x = -Math.PI / 2; path.rotation.z = -a + Math.PI / 2; }
+// grass wedges ONLY under the three close sectors (quarter circle, north)
+for (const phiDeg of [-50, 0, 50]) {
+  const phi = phiDeg * Math.PI / 180, dx = Math.sin(phi), dz = -Math.cos(phi);
+  const wedge = add(new THREE.PlaneGeometry(78, 122), texM(P.grass(6), 16, 24), dx * 112, 0.018, dz * 112, world, { cast: false });
+  wedge.rotation.x = -Math.PI / 2; wedge.rotation.z = -phi;
+}
+// Saad fix: own wide roads from plaza to FAR stadium (SW) and FAR mall (SE)
+for (const [tx, tz] of [[STADIUM.x, STADIUM.z + 40], [MALL.x, MALL.z - 16]]) {
+  const len = Math.hypot(tx, tz), a = Math.atan2(tz, tx);
+  const road = add(new THREE.PlaneGeometry(len, 11), streetMat, tx / 2, 0.03, tz / 2, world, { cast: false });
+  road.rotation.x = -Math.PI / 2; road.rotation.z = -a;
+  for (let d = 26; d < len - 8; d += 14) {
+    const dash = add(new THREE.PlaneGeometry(6, 0.55), new THREE.MeshBasicMaterial({ color: '#f4ead2', fog: true }),
+      Math.cos(a) * d, 0.045, Math.sin(a) * d, world, { cast: false });
+    dash.rotation.x = -Math.PI / 2; dash.rotation.z = -a;
+  }
+  for (let d = 34; d < len - 14; d += 30) for (const sgn of [-1, 1]) {
+    const lx = Math.cos(a) * d - Math.sin(a) * 7.5 * sgn, lz = Math.sin(a) * d + Math.cos(a) * 7.5 * sgn;
+    add(new THREE.CylinderGeometry(0.14, 0.18, 6.4, 7), M.wood, lx, 3.2, lz, world);
+    add(new THREE.SphereGeometry(0.42, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff3c8', fog: true }), lx, 6.6, lz, world, { cast: false });
+  }
+}
 // dunes + far mountains
 { const r = P.rng(61);
   const duneM = toon({ color: '#dfc08a' }), duneM2 = toon({ color: '#d4af74' }), mountM = toon({ color: '#9a8aa8' });
@@ -362,7 +384,7 @@ const houses3d = CITY.houses.map((h) => {
 });
 
 // ---------- clock tower (north landmark) ----------
-const tower = new THREE.Group(); tower.position.set(-42, 0, -32); world.add(tower); // v3 side landmark on terrace, clear of rows
+const tower = new THREE.Group(); tower.position.set(0, 0, -17); tower.scale.setScalar(0.88); world.add(tower); // Saad fix: clock tower in CITY CENTRE by fountain
 const towerBodyMat = toon({ map: P.tex(plasterTex, 2, 4), color: '#b0a08a' });
 const towerTrimMat = toon({ color: '#7a6a54' });
 add(tbox(5.2, 13, 5.2, 2.4), towerBodyMat, 0, 6.5, 0, tower);
@@ -377,7 +399,7 @@ add(new THREE.CircleGeometry(1.78, 28), clockMat, 0, 10.9, 2.75, tower, { cast: 
 const towerWinMat = new THREE.MeshBasicMaterial({ color: '#23202c', fog: true });
 for (const wy of [3.4, 6.2, 8.6]) add(box(0.8, 1.3, 0.12), towerWinMat, 0, wy, 2.63, tower, { cast: false });
 add(box(1.5, 2.6, 0.16), M.door, 0, 1.3, 2.63, tower, { cast: false });
-const towerGlow = makeGlow(-42, 17.7, -24, 9);
+const towerGlow = makeGlow(0, 15.6, -17, 9);
 // tower flag (waving cloth)
 add(new THREE.CylinderGeometry(0.06, 0.06, 3.4, 6), M.wood, 0, 20.6, 0, tower);
 const flagMat = toon({ color: '#c23b2e', side: THREE.DoubleSide });
