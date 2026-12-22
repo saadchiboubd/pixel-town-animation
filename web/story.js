@@ -233,23 +233,27 @@ const houseDefs = [
   [215, "@sara359263", "#35c2a0", 2, null],
   [216, "@1_x_youssf_x_1", "#5b7fd0", 0, null]
 ];
-// sector geometry: phi measured from north, rotating east around fountain
-// Saad fix 2026-12-22: sectors CLOSE together like a quarter circle around
-// fountain (centres -50/0/+50deg, no empty gaps); circle completes at 500.
-const SECTORS = [{ phi: -50 * Math.PI / 180, first: 1, rows: 10 }, { phi: 0, first: 101, rows: 10 }, { phi: 50 * Math.PI / 180, first: 201, rows: 10 }];
-const R0 = 66, ROW_D = 11, COL_D = 6.4;
-const sectorDir = (phi) => [Math.sin(phi), -Math.cos(phi)];       // outward from fountain
-const sectorTan = (phi) => [Math.cos(phi), Math.sin(phi)];        // along the row
+// v3 circular layout (Saad): houses ADJACENT/touching in concentric arc rows
+// forming a filled quarter-disc around the fountain — no square blocks, no
+// empty corners. Row counts grow with radius so arc spacing stays ~6.1.
+const SECTORS = [{ phi: -40 * Math.PI / 180, first: 1 }, { phi: 0, first: 101 }, { phi: 40 * Math.PI / 180, first: 201 }];
+const ROW_COUNTS = [16, 18, 20, 22, 24, 26, 28, 30, 32]; // =216
+const sectorDir = (phi) => [Math.sin(phi), -Math.cos(phi)];
+const sectorTan = (phi) => [Math.cos(phi), Math.sin(phi)];
+const POS = [];
+ROW_COUNTS.forEach((count, row) => {
+  const v = 64 + row * 6.2, span = count * 6.1 / v; // ~87-98deg, centred north
+  for (let col = 0; col < count; col++) {
+    const phi = -span / 2 + (col + 0.5) * (span / count), d = sectorDir(phi);
+    POS.push({ x: d[0] * v, z: d[1] * v, row, col, phi });
+  }
+});
 export const CITY = {
   houses: houseDefs.map(([n, name, color, roof, role], i) => {
-    const sec = n <= 100 ? SECTORS[0] : n <= 200 ? SECTORS[1] : SECTORS[2];
-    const k = n - sec.first, row = Math.floor(k / 10), col = k % 10;
-    const u = (col - 4.5) * COL_D, v = R0 + row * ROW_D + (u * u) / 220; // slight arc bend
-    const d = sectorDir(sec.phi), t = sectorTan(sec.phi);
-    const x = d[0] * v + t[0] * u, z = d[1] * v + t[1] * u;
-    const rot = Math.atan2(-x, -z); // facade + sign face the fountain
+    const { x, z, row, col } = POS[i];
+    const rot = Math.atan2(-x, -z);
     return { i, n, x, z, y: 0, rot, name, color, roof, back: false, founder: n <= 100, role,
-      sector: n <= 100 ? 0 : n <= 200 ? 1 : 2, row, col, w: role ? 6.8 : 5.6, d: 4.6, h: role ? 7.2 : 6.0 + (i % 3) * 0.6 };
+      sector: 1, row, col, w: 5.95, d: 5.7, h: role ? 7.2 : 6.0 + (i % 3) * 0.6 };
   }),
   stalls: [0,1,2,3,4,5].map((i) => { const a = 2.2 + i * 0.42;
     return { i, x: Math.cos(a)*14.5, z: Math.sin(a)*14.5, rot: Math.atan2(-Math.cos(a), -Math.sin(a)),
@@ -294,12 +298,12 @@ export const contestAt = (f) => ({
     f >= FIN_A ? 0.55 * smooth(ramp(f, FIN_A, FIN_A + 60)) : 0),
 });
 const PRESETS = {
-  arrival: { az: 118, el: 34, sky: '#c4d6f2', ground: '#9a8262', hemi: 1.12, sun: '#ffe9c4', sunI: 2.45, fog: '#e2d4b4', fogNear: 120, fogFar: 1100,
+  arrival: { az: 118, el: 34, sky: '#c4d6f2', ground: '#5c8a48', hemi: 1.12, sun: '#ffe9c4', sunI: 2.45, fog: '#d8e6c4', fogNear: 120, fogFar: 1100,
     skyTop: '#4a90d8', skyHor: '#f0dcb0', sat: 0.95, waterDeep: '#2c6c8c', waterShal: '#5aaec4', glint: '#effaff', vig: 0.2, shadowExt: 46 },
-  day: { az: 135, el: 48, sky: '#c4d6f2', ground: '#8a8262', hemi: 1.18, sun: '#fff1dc', sunI: 2.55, fog: '#cadcf0', fogNear: 140, fogFar: 1300,
+  day: { az: 135, el: 48, sky: '#c4d6f2', ground: '#55853f', hemi: 1.18, sun: '#fff1dc', sunI: 2.55, fog: '#cadcf0', fogNear: 140, fogFar: 1300,
     skyTop: '#3f80d4', skyHor: '#c3daf2', sat: 1.12, waterDeep: '#2c6c8c', waterShal: '#5aaec4', glint: '#effaff', vig: 0.18, shadowExt: 48 },
   // ep.5 fix: softened golden — was a heavy orange wash over sky/sand/fog
-  golden: { az: 62, el: 24, sky: '#c4d2ea', ground: '#8a7c60', hemi: 1.12, sun: '#ffd9a8', sunI: 2.55, fog: '#e2d2b4', fogNear: 160, fogFar: 1300,
+  golden: { az: 62, el: 24, sky: '#c4d2ea', ground: '#6a8a4c', hemi: 1.12, sun: '#ffd9a8', sunI: 2.55, fog: '#e6dfba', fogNear: 160, fogFar: 1300,
     skyTop: '#5f8fd2', skyHor: '#eed3ac', sunDisc: '#fff0c8', sunSize: 0.003, sat: 1.08, gain: '#fff8ee', waterDeep: '#2e5a86', waterShal: '#6ab0c8', glint: '#ffe2a8', vig: 0.18, shadowExt: 48 },
 };
 export const LIGHTS = PRESETS;
@@ -319,8 +323,8 @@ const stopCam = (s) => {
   const cx = hs.reduce((v,h)=>v+h.x,0)/hs.length, cz = hs.reduce((v,h)=>v+h.z,0)/hs.length;
   const phi = SECTORS[hs[0].sector].phi, d = sectorDir(phi);
   const rows = new Set(hs.map(h=>h.row)).size;
-  const dist = 78, hgt = 30; // ep.6: wider stops, all new names readable, none cropped
-  return { pos: [cx - d[0]*dist, hgt, cz - d[1]*dist], look: [cx, 5.2, cz], fov: 72 };
+  const dist = 98, hgt = 52; // v3 circular disc: higher/wider stops, names readable
+  return { pos: [cx - d[0]*dist, hgt, cz - d[1]*dist], look: [cx, 5.2, cz], fov: 64 };
 };
 const KEYS = [
   { f: 0,              pos: [STADIUM.x + 58, 46, STADIUM.z + 148], look: [STADIUM.x, 4, STADIUM.z], fov: 62 },
@@ -354,7 +358,7 @@ export const camAt = (f) => {
     // Diagonal projected width is narrower, so all 197 + fountain + stadium +
     // mall stay in frame closer; facades of both sectors face this camera.
     // Look eases to centre faster than position so the city is centred by f1900.
-    const B = { pos: [-196, 172, 292], look: [-12, -10, -6], fov: 62 }; // finale: quarter-circle sectors + far stadium/mall + centre tower
+    const B = { pos: [-118, 108, 192], look: [-8, -6, -2], fov: 62 }; // finale: quarter-circle sectors + far stadium/mall + centre tower
     c = mixCam(A, B, t);
     const tl = smooth(Math.min(1, u * 1.7));
     c.look = A.look.map((v, i) => lerp(v, B.look[i], tl));

@@ -12,7 +12,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(40, W / H, 0.08, 1500);
+const camera = new THREE.PerspectiveCamera(40, W / H, 1.5, 1400) // v3: near plane raised -> depth precision, no ground z-fight flicker;
 const rx = (a) => a * Math.PI / 180;
 
 // ---------- materials ----------
@@ -118,44 +118,39 @@ const waterMat = new THREE.ShaderMaterial({
 });
 
 // ground, plaza, street
-const sandMat = texM(P.sand(21), 46, 46);
-const ground = add(new THREE.CircleGeometry(460, 48), sandMat, 0, -0.03, 20, world, { cast: false }); ground.rotation.x = -Math.PI / 2;
+const grassMat = texM(P.grass(6), 90, 90);
+const ground = add(new THREE.CircleGeometry(520, 64), grassMat, 0, -0.3, 20, world, { cast: false }); ground.rotation.x = -Math.PI / 2;
 const plazaMat = texM(P.plazaStone(23), 1, 1);
-const plaza = add(new THREE.CircleGeometry(19, 48), plazaMat, PLAZA[0], 0.02, PLAZA[1], world, { cast: false }); plaza.rotation.x = -Math.PI / 2;
+const plaza = add(new THREE.CircleGeometry(19, 48), plazaMat, PLAZA[0], -0.06, PLAZA[1], world, { cast: false }); plaza.rotation.x = -Math.PI / 2;
 const streetMat = texM(P.cracked(22), 4, 20);
-const street = add(new THREE.PlaneGeometry(7.4, 30), streetMat, 0, 0.015, 24, world, { cast: false }); street.rotation.x = -Math.PI / 2;
+const street = add(new THREE.PlaneGeometry(7.4, 30), streetMat, 0, -0.08, 24, world, { cast: false }); street.rotation.x = -Math.PI / 2;
 // side alleys to the arc
-for (const s of [-1, 1]) { const al = add(new THREE.PlaneGeometry(16, 3.4), streetMat, s * 8.5, 0.012, -6.5, world, { cast: false }); al.rotation.x = -Math.PI / 2; al.rotation.z = s * 0.5; }
+for (const s of [-1, 1]) { const al = add(new THREE.PlaneGeometry(16, 3.4), streetMat, s * 8.5, -0.1, -6.5, world, { cast: false }); al.rotation.x = -Math.PI / 2; al.rotation.z = s * 0.5; }
 
 // ep4: circular ring streets around the fountain (houses face the centre)
-for (const [ri, ro] of [[24.5, 30.5], [40, 44], [58, 62], [80, 84], [102, 106], [124, 128], [146, 150], [19, 20.2]]) {
-  const st = add(new THREE.RingGeometry(ri, ro, 72, 1, 0.32, 2.5), streetMat, 0, 0.02, 0, world, { cast: false });
+for (const [ri, ro] of [[24.5, 30.5], [40, 44], [54, 58], [19, 20.2]]) {
+  const st = add(new THREE.RingGeometry(ri, ro, 96, 1, 0.45, 2.24), streetMat, 0, -0.12, 0, world, { cast: false });
   st.rotation.x = -Math.PI / 2;
-  const kerb = add(new THREE.RingGeometry(ro, ro + 0.35, 72, 1, 0.32, 2.5), texM(P.plazaStone(23), 1, 1), 0, 0.035, 0, world, { cast: false });
+  const kerb = add(new THREE.RingGeometry(ro, ro + 0.35, 96, 1, 0.45, 2.24), texM(P.plazaStone(23), 1, 1), 0, -0.08, 0, world, { cast: false });
   kerb.rotation.x = -Math.PI / 2;
 }
-for (const [ri, ro] of [[20.2, 24.5], [30.5, 40], [44, 58], [62, 80], [84, 102], [106, 124], [128, 146], [150, 172]]) {
-  const gnd = add(new THREE.RingGeometry(ri, ro, 72, 1, 0.32, 2.5), ri < 44 ? texM(P.grass(6), 24, 24) : texM(P.sand(21), 24, 24), 0, 0.012, 0, world, { cast: false });
+for (const [ri, ro] of [[20.2, 24.5], [30.5, 40], [44, 54], [58, 62]]) {
+  const gnd = add(new THREE.RingGeometry(ri, ro, 96, 1, 0.45, 2.24), texM(P.grass(ri < 44 ? 6 : 16), 30, 30), 0, -0.2, 0, world, { cast: false });
   gnd.rotation.x = -Math.PI / 2;
 }
 // radial paths fountain -> rings
 for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.24;
-  const path = add(new THREE.PlaneGeometry(3, 150), texM(P.plazaStone(23), 1, 20), Math.cos(a) * 92, 0.025, Math.sin(a) * 92, world, { cast: false });
+  const path = add(new THREE.PlaneGeometry(3, 62), texM(P.plazaStone(23), 1, 10), Math.cos(a) * 31, -0.16, Math.sin(a) * 92, world, { cast: false });
   path.rotation.x = -Math.PI / 2; path.rotation.z = -a + Math.PI / 2; }
-// grass wedges ONLY under the three close sectors (quarter circle, north)
-for (const phiDeg of [-50, 0, 50]) {
-  const phi = phiDeg * Math.PI / 180, dx = Math.sin(phi), dz = -Math.cos(phi);
-  const wedge = add(new THREE.PlaneGeometry(78, 122), texM(P.grass(6), 16, 24), dx * 112, 0.018, dz * 112, world, { cast: false });
-  wedge.rotation.x = -Math.PI / 2; wedge.rotation.z = -phi;
-}
+// v3: no wedges — whole ground is green, sectors are a closed fan
 // Saad fix: own wide roads from plaza to FAR stadium (SW) and FAR mall (SE)
 for (const [tx, tz] of [[STADIUM.x, STADIUM.z + 40], [MALL.x, MALL.z - 16]]) {
   const len = Math.hypot(tx, tz), a = Math.atan2(tz, tx);
-  const road = add(new THREE.PlaneGeometry(len, 11), streetMat, tx / 2, 0.03, tz / 2, world, { cast: false });
+  const road = add(new THREE.PlaneGeometry(len, 11), streetMat, tx / 2, -0.1, tz / 2, world, { cast: false });
   road.rotation.x = -Math.PI / 2; road.rotation.z = -a;
   for (let d = 26; d < len - 8; d += 14) {
     const dash = add(new THREE.PlaneGeometry(6, 0.55), new THREE.MeshBasicMaterial({ color: '#f4ead2', fog: true }),
-      Math.cos(a) * d, 0.045, Math.sin(a) * d, world, { cast: false });
+      Math.cos(a) * d, -0.04, Math.sin(a) * d, world, { cast: false });
     dash.rotation.x = -Math.PI / 2; dash.rotation.z = -a;
   }
   for (let d = 34; d < len - 14; d += 30) for (const sgn of [-1, 1]) {
@@ -166,13 +161,13 @@ for (const [tx, tz] of [[STADIUM.x, STADIUM.z + 40], [MALL.x, MALL.z - 16]]) {
 }
 // dunes + far mountains
 { const r = P.rng(61);
-  const duneM = toon({ color: '#dfc08a' }), duneM2 = toon({ color: '#d4af74' }), mountM = toon({ color: '#9a8aa8' });
+  const duneM = toon({ color: '#6f9a4c' }), duneM2 = toon({ color: '#5f8c42' }), mountM = toon({ color: '#9a8aa8' });
   for (let i = 0; i < 12; i++) { const a = r() * Math.PI * 2, d = 250 + r() * 170;
     const h = add(new THREE.SphereGeometry(34 + r() * 42, 18, 10), i % 2 ? duneM : duneM2, Math.cos(a) * d, -14 - r() * 8, Math.sin(a) * d - 30, world, { cast: false }); h.scale.y = 0.42 + r() * 0.25; }
   for (let i = 0; i < 10; i++) { const a = Math.PI + (r() - 0.5) * 2.2, d = 640 + r() * 200, hh = 55 + r() * 55;
     add(new THREE.ConeGeometry(90 + r() * 60, hh, 7), mountM, Math.sin(a) * d, hh / 2 - 6, -Math.cos(a) * d - 60, world, { cast: false }); }
   // rocks + dry bushes
-  const rockM = toon({ color: '#a08a6e' }), bushM = toon({ color: '#8a7a4e' });
+  const rockM = toon({ color: '#8a9484' }), bushM = toon({ color: '#4f7c38' });
   for (let i = 0; i < 20; i++) { const x = (r() - 0.5) * 90, z = 22 - r() * 70; if (Math.hypot(x, z + 4) < 13 || Math.abs(x) < 5) continue;
     const m = add(new THREE.IcosahedronGeometry(0.28 + r() * 0.55, 0), i % 3 ? rockM : bushM, x, 0.18, z, world); m.scale.y = 0.65; m.rotation.set(r() * 3, r() * 3, 0); }
 }
@@ -189,7 +184,7 @@ const makeGlow = (x, y, z, s) => {
 const plasterTex = P.plasterTint(31);
 const ROOF_COLS = ['#b8542e', '#12808a', '#8a5a9a'];
 const houses3d = CITY.houses.map((h) => {
-  const g = new THREE.Group(); g.position.set(h.x, h.y || 0, h.z); g.rotation.y = h.rot; world.add(g);
+  const g = new THREE.Group(); g.position.set(h.x, 0.05, h.z); g.rotation.y = h.rot; world.add(g);
   const bodyMat = toon({ map: P.tex(plasterTex, 1.6, 1.6), color: '#b8a88e' });
   add(tbox(h.w, h.h, h.d, 2.2), bodyMat, 0, h.h / 2, 0, g);
   const trimMat = toon({ color: '#8a7a62' });
