@@ -1,16 +1,15 @@
-// Follower City ep.6 — stadium FINISHED, contest announced, 216 residents.
-// ORDER (Saad): finished stadium first -> contest (empty statue pedestal,
-// boys vs girls, NO match played) -> how to join -> NEW houses 198-216 at
-// END (old houses stay in world, not featured) -> finale. Sectors: 1-100 and
-// 101-200 done, 201-216 third sector; full circle only at 500.
+// Follower City ep.7 — THE MATCH: boys vs girls 11v11 in the finished stadium,
+// boys win 3-2 with a last-minute (90') winner, statue celebration on the
+// pedestal, then NEW residents 217-231 at END (organized list overlay).
+// Teams/scorers from ../teams.json. 231 residents total.
 // STYLE-LOCK: Enzo voice, music -16.5dB / SFX -17.7dB, names only above
 // houses, one continuous camera, 1080x1920 30fps, no birds, grounded y=0.
 import { M, idle, blinkAt, q, clamp, lerp, ramp } from './motion.js';
 export const FPS = 30, DECK = 0;
 // Segment durations in frames @30fps. TOTAL 1350f = 45s matched to Enzo voice_ep6.wav 42.72s (voice ends ~2.3s before end, no stretch); to re-time edit DUR only (anchors derive from it).
-export const DUR = { stad: 200, contest: 440, join: 330, stop: 220, fin: 240 }; // =1650f/55s voice 52.75s
-export const STOPS = [[198,207],[208,216]];
-export const TOTAL = DUR.stad + DUR.contest + DUR.join + DUR.stop * STOPS.length + DUR.fin;
+export const DUR = { entry: 437, match: 2406, statue: 365, stop: 182, fin: 73 }; // =3645f/121.5s @30fps, voice_ep7 119.18s
+export const STOPS = [[217,224],[225,231]];
+export const TOTAL = DUR.entry + DUR.match + DUR.statue + DUR.stop * STOPS.length + DUR.fin; // 3000
 export const SHOTS = [{ id: 'one', a: 0, b: TOTAL - 1 }];
 export const shotAt = (f) => SHOTS[0];
 const smooth = M.smooth;
@@ -231,13 +230,28 @@ const houseDefs = [
   [213, "@hatima___59", "#f2b230", 0, null],
   [214, "@ayoub_lbrihi", "#9a6fe0", 1, null],
   [215, "@sara359263", "#35c2a0", 2, null],
-  [216, "@1_x_youssf_x_1", "#5b7fd0", 0, null]
+    [216, "@1_x_youssf_x_1", "#5b7fd0", 0, null],
+  [217, "@abdlmalkbkh", "#e85a4a", 1, null],
+  [218, "@d___kkake", "#2ea88a", 2, null],
+  [219, "@imadbizgane", "#5cb8e8", 0, null],
+  [220, "@farah82699", "#d94f7a", 1, "doctor"],
+  [221, "@x_yassine_ly", "#e8a13a", 2, null],
+  [222, "@yassir.ait.messaad", "#7ac74f", 0, null],
+  [223, "@chorok7024", "#4a6fd0", 1, null],
+  [224, "@soufian_8304", "#3a9ad8", 2, null],
+  [225, "@anwar_ait_oubaali1", "#e86a2a", 0, null],
+  [226, "@yaakoub_481", "#3f9a4a", 1, null],
+  [227, "@zahra_abaar", "#e86a92", 2, null],
+  [228, "@na__vvvser__10", "#12808a", 0, null],
+  [229, "@amn13009", "#f2b230", 1, null],
+  [230, "@abdellah_kz1", "#9a6fe0", 2, null],
+  [231, "@rhino.69645660", "#35c2a0", 0, null]
 ];
 // v3 circular layout (Saad): houses ADJACENT/touching in concentric arc rows
 // forming a filled quarter-disc around the fountain — no square blocks, no
 // empty corners. Row counts grow with radius so arc spacing stays ~6.1.
 const SECTORS = [{ phi: -40 * Math.PI / 180, first: 1 }, { phi: 0, first: 101 }, { phi: 40 * Math.PI / 180, first: 201 }];
-const ROW_COUNTS = [16, 18, 20, 22, 24, 26, 28, 30, 32]; // =216
+const ROW_COUNTS = [16, 18, 20, 22, 24, 26, 28, 30, 32, 15]; // =231 (last row = new 217-231)
 const sectorDir = (phi) => [Math.sin(phi), -Math.cos(phi)];
 const sectorTan = (phi) => [Math.cos(phi), Math.sin(phi)];
 const POS = [];
@@ -276,38 +290,180 @@ for (let i = 0; i < 14; i++) { const phi = -0.95 + i * 0.145, d = sectorDir(phi)
   TREES.push({ x: d[0]*52, z: d[1]*52, s: 0.9 + (i % 3) * 0.12 }); }
 export const doorPos = (h, out = 1.15) => [h.x + Math.sin(h.rot)*(h.d/2+out), h.z + Math.cos(h.rot)*(h.d/2+out)];
 
-// ---------- timeline (adjust DUR to match Enzo voice; TOTAL derives) ----------
-// finished stadium -> contest announcement -> how to join -> new houses -> finale
-export const STAD_A = 0;
-export const CON_A = DUR.stad;
-export const JOIN_A = CON_A + DUR.contest;
-export const TOUR_A = JOIN_A + DUR.join;
-export const FIN_A = TOUR_A + DUR.stop * STOPS.length;
-export const PEDESTAL = [STADIUM.x, STADIUM.z + 48];   // empty statue pedestal in front of stadium (x,z)
-const HOUSE_ON = CITY.houses.map((h) => TOUR_A + STOPS.findIndex(([a, b]) => h.n >= a && h.n <= b) * DUR.stop + 50);
+// ---------- timeline: entry/lineup -> match (5 goals, 3-2) -> statue -> new residents ----------
+export const ENTRY_A = 0;
+export const MATCH_A = DUR.entry;                       // 360 kickoff
+export const STATUE_A = MATCH_A + DUR.match;            // 2340
+export const TOUR_A = STATUE_A + DUR.statue;            // 2640
+export const FIN_A = TOUR_A + DUR.stop * STOPS.length;  // 2940
+export const PEDESTAL = [STADIUM.x, STADIUM.z + 48];
+const HOUSE_ON = CITY.houses.map((h) => TOUR_A + STOPS.findIndex(([a, b]) => h.n >= a && h.n <= b) * DUR.stop + 40);
 export const houseOn = (i) => HOUSE_ON[i];
 const WHO = ['hero','sara','yassine','omar','lina','nour','karim','salma','adam','rami','dounia','bilal','ines','civA','civB','civC','workA','workB'];
 export const RESIDENTS = CITY.houses
   .filter((h) => h.i % 5 === 0 || h.role)
   .map((h, k) => ({ who: WHO[k % WHO.length], house: h.i, appear: 5, seed: 3 + k }));
+export const NEW_RESIDENTS = CITY.houses.filter((h) => h.n >= 217).map((h) => ({ n: h.n, name: h.name }));
 
-// ---------- contest state: confetti only (NO match, pedestal stays EMPTY) ----------
-export const contestAt = (f) => ({
-  confetti: Math.max(
-    smooth(ramp(f, CON_A + 30, CON_A + 100)) * (f < TOUR_A ? 0.8 : 0.25),
-    f >= FIN_A ? 0.55 * smooth(ramp(f, FIN_A, FIN_A + 60)) : 0),
+// ---------- teams (../teams.json) ----------
+export const BOYS = ['_marwantentaoui_','_1_ilyas','its__adem.br2011','soufian_8304','si__rayen____m','zemouriatef','mimoune__46__barekoka','abdellah_kz1','1_x_youssf_x_1','x_yassine_ly','v1__abdo___22'];
+export const GIRLS = ['chochita_chams','nihalll_elf','stiticha_fvvt','chorok7024','sinjo.xx.1111','maryam163070','zahra_abaar','inas28499','sara359263','maryamblbaroudi','khawla91324'];
+// formation in pitch-local coords (x: -27..27 goal to goal, z: -15..15 width).
+// Boys defend -x, attack +x. Girls mirrored. [x,z] per shirt order above.
+const FORM = [[-24.5,0],[-17,-9],[-18.5,-3],[-18.5,3.5],[-17,9.5],[-9,-6],[-10,1],[-9,7],[-3,-8],[-2.5,0.5],[-3.5,8.5]];
+// scorers are forwards: swap formation slots so marwan/adem/yassine + chochita/nihall lead the line
+const BOYS_SLOT = [9,1,10,5,2,3,4,6,7,8,0];   // player i -> formation slot (v1__abdo___22 = GK)
+const GIRLS_SLOT = [8,9,5,1,10,2,3,4,6,7,0];  // khawla91324 = GK
+const slotPos = (team, i) => { const sl = FORM[(team === 'boys' ? BOYS_SLOT : GIRLS_SLOT)[i]];
+  return team === 'boys' ? [sl[0], sl[1]] : [-sl[0], -sl[1]]; };
+// pitch local -> world (stadium group rotation.y = STADIUM.rot)
+const COSR = Math.cos(STADIUM.rot), SINR = Math.sin(STADIUM.rot);
+export const pitchToWorld = (lx, lz) => [STADIUM.x + lx * COSR + lz * SINR, STADIUM.z - lx * SINR + lz * COSR];
+
+// match clock: 0' at MATCH_A, 90' at MATCH_A+1940, then on-pitch celebration to STATUE_A
+export const CLOCK_END = MATCH_A + 1940;
+export const minuteAt = (f) => f < MATCH_A ? 0 : Math.min(90, (f - MATCH_A) / (CLOCK_END - MATCH_A) * 90);
+const frameOfMinute = (m) => Math.round(MATCH_A + m / 90 * (CLOCK_END - MATCH_A));
+// goals from teams.json: girls 12', boys 28', girls 51', boys 74', boys 90' winner
+export const GOALS = [
+  { min: 12, team: 'girls', scorer: 'chochita_chams',    score: [0, 1] },
+  { min: 28, team: 'boys',  scorer: '_marwantentaoui_', score: [1, 1] },
+  { min: 51, team: 'girls', scorer: 'nihalll_elf',      score: [1, 2] },
+  { min: 74, team: 'boys',  scorer: 'its__adem.br2011', score: [2, 2] },
+  { min: 90, team: 'boys',  scorer: 'x_yassine_ly',     score: [3, 2] },
+].map((g) => ({ ...g, f: frameOfMinute(g.min) }));
+const scorerIdx = (g) => (g.team === 'boys' ? BOYS : GIRLS).indexOf(g.scorer);
+// attack build-up: passing chain (player indices) ending with the scorer shooting
+const ATTACKS = GOALS.map((g, gi) => {
+  const si = scorerIdx(g), dir = g.team === 'boys' ? 1 : -1;
+  const mates = [7, 3, 5, 1, 8, 6, 2, 4, 9, 10].filter((i) => i !== si);
+  const chain = [mates[gi % 4], mates[(gi + 3) % 7], mates[(gi + 5) % 9], si];
+  // waypoints the ball visits (pitch local), last = shot spot, then net
+  const wp = chain.map((pi, k) => { const [bx, bz] = slotPos(g.team, pi);
+    return [dir * (4 + k * 5.2), bz * 0.55 + (k % 2 ? 2.5 : -2.5) * (g.team === 'boys' ? 1 : -1)]; });
+  wp[3] = [dir * 20.5, (gi % 2 ? -3.2 : 3.2)];
+  return { ...g, si, dir, chain, wp, net: [dir * 27.8, (gi % 2 ? -2.2 : 2.2)], a0: g.f - 165 };
 });
+const goalAt = (f) => ATTACKS.find((g) => f >= g.a0 && f < g.f + 105) || null;
+
+// ball position (pitch local + height) for any frame
+function ballLocal(f) {
+  if (f < MATCH_A) { // entry: ball waits on the centre spot
+    const u = smooth(ramp(f, MATCH_A - 40, MATCH_A)); return { x: 0, z: 0, y: 0.55, holder: null };
+  }
+  const g = goalAt(f);
+  if (g) {
+    if (f < g.f - 16) { // passing chain: ball hops waypoint to waypoint, players run onto it
+      const t = (f - g.a0) / (g.f - 16 - g.a0) * 3, k = Math.min(2, Math.floor(t)), u = smooth(t - k);
+      const A = k === 0 ? [g.dir * -2, 0] : g.wp[k - 1], B = g.wp[k];
+      const hold = (t - k) > 0.72; // brief dribble hold at each receiver
+      return { x: lerp(A[0], B[0], hold ? 1 : u), z: lerp(A[1], B[1], hold ? 1 : u),
+               y: 0.55 + Math.sin((hold ? 1 : u) * Math.PI) * 0.5, holder: hold ? [g.team, g.chain[k]] : null, attack: g };
+    }
+    if (f < g.f) { // the shot
+      const u = ramp(f, g.f - 16, g.f), A = g.wp[3];
+      return { x: lerp(A[0], g.net[0], u * u), z: lerp(A[1], g.net[1], u),
+               y: 0.55 + Math.sin(u * Math.PI) * 1.1, holder: null, attack: g, shot: true };
+    }
+    // in the net, then carried back to centre for kickoff
+    const u = smooth(ramp(f, g.f + 55, g.f + 105));
+    return { x: lerp(g.net[0], 0, u), z: lerp(g.net[1], 0, u), y: 0.55, holder: null, attack: g };
+  }
+  if (f >= CLOCK_END) return { x: 0, z: 0, y: 0.55, holder: null }; // full time
+  // open play: ball circulates in midfield, possession swaps every ~150f
+  const seg = Math.floor((f - MATCH_A) / 46), u = smooth(ramp(f, MATCH_A + seg * 46, MATCH_A + (seg + 1) * 46));
+  const pt = (s) => { const r1 = Math.sin(s * 12.9898) * 43758.5453, r2 = Math.sin(s * 78.233) * 12543.21;
+    return [((r1 - Math.floor(r1)) - 0.5) * 26, ((r2 - Math.floor(r2)) - 0.5) * 17]; };
+  const A = seg === 0 ? [0, 0] : pt(seg), B = pt(seg + 1);
+  let x = lerp(A[0], B[0], u), z = lerp(A[1], B[1], u);
+  const prev = [...ATTACKS].reverse().find((g2) => f >= g2.f + 105 && f < g2.f + 150);
+  if (prev) { const w = smooth(ramp(f, prev.f + 105, prev.f + 150)); x *= w; z *= w; } // restart from centre, no teleport
+  return { x, z, y: 0.55 + Math.sin(u * Math.PI) * 0.45, holder: null };
+}
+
+// one player's pitch-local position + state
+function playerLocal(f, team, i, ball) {
+  const [hx, hz] = slotPos(team, i), dir = team === 'boys' ? 1 : -1;
+  if (f < MATCH_A) { // entry: tunnel (south touchline) -> lineup row -> formation
+    const lineX = (i - 5) * 3.1, lineZ = team === 'boys' ? -3.4 : 3.4;
+    const u1 = smooth(ramp(f, 15 + i * 7 + (team === 'girls' ? 35 : 0), 150 + i * 7 + (team === 'girls' ? 35 : 0)));
+    const u2 = smooth(ramp(f, MATCH_A - 75, MATCH_A - 8));
+    const x = lerp(lerp(lineX * 0.4, lineX, u1), hx, u2);
+    const z = lerp(lerp(19.5, lineZ, u1), hz, u2);
+    return { x, z, run: (u1 > 0 && u1 < 1) || (u2 > 0 && u2 < 1) ? 1 : 0, celeb: 0 };
+  }
+  const g = goalAt(f);
+  if (g && f >= g.f && f < g.f + 95) { // goal celebration / disappointment
+    if (team === g.team) {
+      const [sx, sz] = g.wp[3];
+      if (i === g.si) return { x: sx + g.dir * 2.2, z: sz + Math.sin((f - g.f) * 0.3) * 1.2, run: 0.4, celeb: 1 };
+      const a = i / 11 * Math.PI * 2, u = smooth(ramp(f, g.f, g.f + 45));
+      return { x: lerp(hx + ball.x * 0.2, sx + Math.cos(a) * 5.5, u), z: lerp(hz, sz + Math.sin(a) * 4.2, u), run: u < 1 ? 1 : 0, celeb: u };
+    }
+    return { x: hx * 0.92, z: hz, run: 0, celeb: -1 }; // heads down
+  }
+  if (f >= CLOCK_END) { // full time: boys celebrate centre, girls applaud
+    if (team === 'boys') { const a = i / 11 * Math.PI * 2;
+      return { x: Math.cos(a) * 6, z: Math.sin(a) * 4.5, run: 0.3, celeb: 1 }; }
+    return { x: 13 + (i % 6) * 2.4 - 6, z: 9.5 + Math.floor(i / 6) * 2.6, run: 0, celeb: 0.5 };
+  }
+  // open play / attack: team shape shifts with the ball, nearest players press/run
+  let x = hx + ball.x * 0.30 + Math.sin(f * 0.021 + i * 1.7 + (team === 'girls' ? 9 : 0)) * 1.1;
+  let z = hz + ball.z * 0.22 + Math.cos(f * 0.017 + i * 2.3) * 0.9;
+  let run = 0.55;
+  if (i === 10) { x = hx; z = clamp(ball.z * 0.45, -3, 3); run = 0.15; } // GK tracks ball
+  if (g && team === g.team) { // attackers sprint to their waypoint / support runs
+    const k = g.chain.indexOf(i);
+    if (k >= 0 && k < 3) { const u = smooth(ramp(f, g.a0 + k * 42, g.a0 + k * 42 + 46));
+      x = lerp(x, g.wp[k][0], u); z = lerp(z, g.wp[k][1], u); run = 1; }
+    if (i === g.si) { const u = smooth(ramp(f, g.f - 85, g.f - 16));
+      x = lerp(x, g.wp[3][0], u); z = lerp(z, g.wp[3][1], u); run = 1; }
+  }
+  if (g && team !== g.team && i !== 10) { // defenders drop toward their goal
+    x = lerp(x, -g.dir * (17 + (i % 4) * 2.2), 0.55); run = 0.8;
+  }
+  return { x: clamp(x, -26, 26), z: clamp(z, -14.2, 14.2), run, celeb: 0 };
+}
+
+// full match state for main.js (HUD, sprites, ball, flags, crowd)
+export function matchAt(f) {
+  const ball = ballLocal(f);
+  const [bx, bz] = pitchToWorld(ball.x, ball.z);
+  const players = [];
+  for (const team of ['boys', 'girls']) (team === 'boys' ? BOYS : GIRLS).forEach((name, i) => {
+    const p = playerLocal(f, team, i, ball), [wx, wz] = pitchToWorld(p.x, p.z);
+    players.push({ name, team, i, lx: p.x, lz: p.z, x: wx, z: wz, run: p.run, celeb: p.celeb, gk: i === 10 });
+  });
+  // referees: centre ref follows play diagonally; linesmen patrol touchlines
+  const refLocal = f < MATCH_A ? [0, 0] : [ball.x * 0.55, clamp(-ball.z * 0.7, -9, 9)];
+  const refs = [
+    { name: 'الحكم', lx: refLocal[0], lz: refLocal[1], flag: false },
+    { name: 'حكم مساعد', lx: clamp(ball.x * 0.8, -24, 24), lz: -16.2, flag: true },
+    { name: 'حكم مساعد', lx: clamp(-ball.x * 0.8, -24, 24), lz: 16.2, flag: true },
+  ].map((r) => { const [wx, wz] = pitchToWorld(r.lx, r.lz); return { ...r, x: wx, z: wz }; });
+  const scored = GOALS.filter((g) => f >= g.f);
+  const score = scored.length ? scored[scored.length - 1].score : [0, 0];
+  const lastGoal = scored.length && f - scored[scored.length - 1].f < 100 ? scored[scored.length - 1] : null;
+  const excitement = f < MATCH_A ? 0.75
+    : lastGoal ? 1 : (goalAt(f)?.shot ? 0.9 : f >= CLOCK_END ? 1 : 0.35 + 0.2 * Math.sin(f * 0.05));
+  return { ball: { lx: ball.x, lz: ball.z, x: bx, z: bz, y: ball.y }, players, refs,
+    minute: minuteAt(f), score, lastGoal, excitement,
+    phase: f < MATCH_A ? 'entry' : f < CLOCK_END ? 'match' : f < STATUE_A ? 'fulltime'
+      : f < TOUR_A ? 'statue' : f < FIN_A ? 'tour' : 'fin' };
+}
+export const contestAt = (f) => { const m = matchAt(f);
+  return { confetti: m.phase === 'entry' ? 0.7 : m.lastGoal ? 1 : m.phase === 'statue' ? 1
+    : m.phase === 'fulltime' || m.phase === 'fin' ? 0.7 : 0.12, excitement: m.excitement,
+    statue: smooth(ramp(f, STATUE_A + 25, STATUE_A + 95)) }; };
+
 const PRESETS = {
-  arrival: { az: 118, el: 34, sky: '#c4d6f2', ground: '#5c8a48', hemi: 1.12, sun: '#ffe9c4', sunI: 2.45, fog: '#d8e6c4', fogNear: 120, fogFar: 1100,
-    skyTop: '#4a90d8', skyHor: '#f0dcb0', sat: 0.95, waterDeep: '#2c6c8c', waterShal: '#5aaec4', glint: '#effaff', vig: 0.2, shadowExt: 46 },
   day: { az: 135, el: 48, sky: '#c4d6f2', ground: '#55853f', hemi: 1.18, sun: '#fff1dc', sunI: 2.55, fog: '#cadcf0', fogNear: 140, fogFar: 1300,
-    skyTop: '#3f80d4', skyHor: '#c3daf2', sat: 1.12, waterDeep: '#2c6c8c', waterShal: '#5aaec4', glint: '#effaff', vig: 0.18, shadowExt: 48 },
-  // ep.5 fix: softened golden — was a heavy orange wash over sky/sand/fog
+    skyTop: '#3f80d4', skyHor: '#c3daf2', sat: 1.12, waterDeep: '#2c6c8c', waterShal: '#5aaec4', glint: '#effaff', vig: 0.18, shadowExt: 52 },
   golden: { az: 62, el: 24, sky: '#c4d2ea', ground: '#6a8a4c', hemi: 1.12, sun: '#ffd9a8', sunI: 2.55, fog: '#e6dfba', fogNear: 160, fogFar: 1300,
-    skyTop: '#5f8fd2', skyHor: '#eed3ac', sunDisc: '#fff0c8', sunSize: 0.003, sat: 1.08, gain: '#fff8ee', waterDeep: '#2e5a86', waterShal: '#6ab0c8', glint: '#ffe2a8', vig: 0.18, shadowExt: 48 },
+    skyTop: '#5f8fd2', skyHor: '#eed3ac', sunDisc: '#fff0c8', sunSize: 0.003, sat: 1.08, gain: '#fff8ee', waterDeep: '#2e5a86', waterShal: '#6ab0c8', glint: '#ffe2a8', vig: 0.18, shadowExt: 52 },
 };
 export const LIGHTS = PRESETS;
-const LKEYS = [[0,'day'],[CON_A,'day'],[FIN_A,'day'],[FIN_A + Math.round(DUR.fin * 0.55),'golden'],[TOTAL - 1,'golden']];
+const LKEYS = [[0,'day'],[STATUE_A,'day'],[FIN_A,'golden'],[TOTAL - 1,'golden']];
 const hexLerp = (a,b,t) => { const pa=[1,3,5].map(i=>parseInt(a.slice(i,i+2),16)), pb=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));
   return '#'+pa.map((v,i)=>Math.round(lerp(v,pb[i],t)).toString(16).padStart(2,'0')).join(''); };
 export const lightFor = (S, f) => {
@@ -317,54 +473,55 @@ export const lightFor = (S, f) => {
   for (const k of Object.keys(B)) L[k]=typeof B[k]==='number'?lerp(A[k]??B[k],B[k],t):(String(B[k]).startsWith('#')?hexLerp(A[k]||B[k],B[k],t):B[k]);
   return L;
 };
-// ---------- camera: one continuous slow move, stops on each ~30 ----------
+// ---------- camera: one continuous move ----------
 const stopCam = (s) => {
   const [a, b] = STOPS[s], hs = CITY.houses.slice(a - 1, b);
   const cx = hs.reduce((v,h)=>v+h.x,0)/hs.length, cz = hs.reduce((v,h)=>v+h.z,0)/hs.length;
-  const phi = SECTORS[hs[0].sector].phi, d = sectorDir(phi);
-  const rows = new Set(hs.map(h=>h.row)).size;
-  const dist = 98, hgt = 52; // v3 circular disc: higher/wider stops, names readable
-  return { pos: [cx - d[0]*dist, hgt, cz - d[1]*dist], look: [cx, 5.2, cz], fov: 64 };
+  const d = sectorDir(Math.atan2(cx, -cz));
+  // from the city side, look pulled toward centre so the new outer row sits
+  // in the upper frame and the city (not empty grass) fills the middle
+  return { pos: [cx - d[0]*74, 47, cz - d[1]*74], look: [cx - d[0]*34, 3, cz - d[1]*34], fov: 62 };
 };
-const KEYS = [
-  { f: 0,              pos: [STADIUM.x + 58, 46, STADIUM.z + 148], look: [STADIUM.x, 4, STADIUM.z], fov: 62 },
-  { f: CON_A,          pos: [STADIUM.x - 44, 20, STADIUM.z + 66], look: [STADIUM.x, 5, STADIUM.z + 10], fov: 62 },
-  { f: CON_A + 130,    pos: [PEDESTAL[0], 9, PEDESTAL[1] + 58], look: [PEDESTAL[0], 4.2, PEDESTAL[1]], fov: 58 },
-  { f: JOIN_A,         pos: [PEDESTAL[0] - 30, 10, PEDESTAL[1] + 48], look: [PEDESTAL[0], 4.2, PEDESTAL[1]], fov: 58 },
-  { f: JOIN_A + 130,   pos: [PEDESTAL[0] + 30, 9, PEDESTAL[1] + 52], look: [PEDESTAL[0], 4.6, PEDESTAL[1]], fov: 58 },
-  { f: TOUR_A,         pos: [-24, 44, 205], look: [0, 3, -30], fov: 62 },
-];
-const mixCam = (A, B, u) => ({ pos: A.pos.map((v,i)=>lerp(v,B.pos[i],u)),
-  look: A.look.map((v,i)=>lerp(v,B.look[i],u)), fov: lerp(A.fov, B.fov, u) });
 export const camAt = (f) => {
   let c;
-  if (f < TOUR_A) {
-    let a = KEYS[0], b = KEYS[KEYS.length-1];
-    for (let i=0;i<KEYS.length-1;i++) if (f>=KEYS[i].f && f<=KEYS[i+1].f) { a=KEYS[i]; b=KEYS[i+1]; break; }
-    c = mixCam(a, b, smooth(ramp(f, a.f, b.f)));
-  } else if (f < FIN_A) {
+  if (f < MATCH_A) { // entry: wide stadium -> push to the lineup rows
+    const A = { pos: [STADIUM.x + 34, 52, STADIUM.z + 118], look: [STADIUM.x, 3, STADIUM.z], fov: 62 };
+    const B = { pos: [STADIUM.x, 20, STADIUM.z + 52], look: [STADIUM.x, 2.2, STADIUM.z], fov: 54 };
+    c = mixCam(A, B, smooth(ramp(f, 0, MATCH_A - 70)));
+  } else if (f < STATUE_A) { // broadcast view, pans with the ball, pushes in on goals
+    const m = matchAt(f), lx = m.ball.lx;
+    const push = m.lastGoal ? smooth(ramp(f, m.lastGoal.f, m.lastGoal.f + 30)) * (1 - smooth(ramp(f, m.lastGoal.f + 70, m.lastGoal.f + 100))) : 0;
+    const focusX = STADIUM.x + lx * 0.62, dist = 80 - push * 24, hgt = 42 - push * 15;
+    const u = smooth(ramp(f, MATCH_A, MATCH_A + 60));
+    const A = { pos: [STADIUM.x, 20, STADIUM.z + 52], look: [STADIUM.x, 2.2, STADIUM.z], fov: 54 };
+    const B = { pos: [focusX, hgt, STADIUM.z + dist], look: [focusX, 0.5, STADIUM.z - 4], fov: 50 };
+    c = mixCam(A, B, u);
+  } else if (f < TOUR_A) { // statue celebration at the pedestal
+    const A = { pos: [STADIUM.x + 10, 26, STADIUM.z + 84], look: [STADIUM.x, 2, STADIUM.z], fov: 62 };
+    const B = { pos: [PEDESTAL[0] - 11, 8, PEDESTAL[1] + 38], look: [PEDESTAL[0], 4.6, PEDESTAL[1]], fov: 56 };
+    const C2 = { pos: [PEDESTAL[0] + 12, 7.5, PEDESTAL[1] + 34], look: [PEDESTAL[0], 4.8, PEDESTAL[1]], fov: 56 };
+    c = f < STATUE_A + 110 ? mixCam(A, B, smooth(ramp(f, STATUE_A, STATUE_A + 110)))
+      : mixCam(B, C2, smooth(ramp(f, STATUE_A + 110, TOUR_A)));
+  } else if (f < FIN_A) { // new-resident stops, near-still holds so names read
     const s = Math.min(STOPS.length - 1, Math.floor((f - TOUR_A) / DUR.stop)), t = (f - TOUR_A) - s * DUR.stop;
     const cur = stopCam(s);
-    if (t < 45) { const prev = s === 0 ? KEYS[KEYS.length-1] : stopCam(s - 1);
-      c = mixCam(prev, cur, smooth(t / 45));
-    } else { // HOLD: near-still slow drift so names can be read/searched
-      const u = (t - 45) / (DUR.stop - 45), phi = SECTORS[CITY.houses[STOPS[s][0]-1].sector].phi, tn = sectorTan(phi);
-      c = { pos: [cur.pos[0] + tn[0]*Math.sin(u*Math.PI)*2.2, cur.pos[1] + Math.sin(u*Math.PI)*1.2,
-                   cur.pos[2] + tn[1]*Math.sin(u*Math.PI)*2.2], look: cur.look, fov: cur.fov };
+    if (t < 50) { const prev = s === 0
+        ? { pos: [PEDESTAL[0] + 12, 7.5, PEDESTAL[1] + 34], look: [PEDESTAL[0], 4.8, PEDESTAL[1]], fov: 56 }
+        : stopCam(s - 1);
+      c = mixCam(prev, cur, smooth(t / 50));
+    } else {
+      const u = (t - 50) / (DUR.stop - 50);
+      c = { pos: [cur.pos[0] + Math.sin(u * Math.PI) * 2.4, cur.pos[1] + Math.sin(u * Math.PI) * 1.2, cur.pos[2]],
+            look: cur.look, fov: cur.fov };
     }
-  } else {
-    const A = stopCam(STOPS.length - 1), u = (f - FIN_A) / (TOTAL - 1 - FIN_A), t = smooth(u);
-    // ep.5 fix: closer SW-diagonal finale (was [0,168,368] due south, houses tiny).
-    // Diagonal projected width is narrower, so all 197 + fountain + stadium +
-    // mall stay in frame closer; facades of both sectors face this camera.
-    // Look eases to centre faster than position so the city is centred by f1900.
-    const B = { pos: [-118, 108, 192], look: [-8, -6, -2], fov: 62 }; // finale: quarter-circle sectors + far stadium/mall + centre tower
-    c = mixCam(A, B, t);
-    const tl = smooth(Math.min(1, u * 1.7));
-    c.look = A.look.map((v, i) => lerp(v, B.look[i], tl));
+  } else { // finale pull-back over the whole city
+    const A = stopCam(STOPS.length - 1), B = { pos: [-118, 108, 192], look: [-8, -6, -2], fov: 62 };
+    c = mixCam(A, B, smooth(ramp(f, FIN_A, TOTAL - 1)));
   }
   c.shadowAt = c.look; return c;
 };
+const mixCam = (A, B, u) => ({ pos: A.pos.map((v,i)=>lerp(v,B.pos[i],u)),
+  look: A.look.map((v,i)=>lerp(v,B.look[i],u)), fov: lerp(A.fov, B.fov, u) });
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 export const dofAt=(f)=>{ const C=camAt(f); return { focus: dist(C.pos,C.look), cinf: 1.1 }; };
 export const worldAt = (f) => {
@@ -374,82 +531,94 @@ export const worldAt = (f) => {
   houses: CITY.houses.map((h)=>{
     if (s < 0) return 1;
     const inStop = (k) => h.n >= STOPS[k][0] && h.n <= STOPS[k][1];
-    if (t < 45 && s > 0) { const u = smooth(t/45);
+    if (t < 50 && s > 0) { const u = smooth(t/50);
       return lerp(inStop(s-1) ? 1 : 0.32, inStop(s) ? 1 : 0.32, u); }
     return inStop(s) ? 1 : 0.32;
   }),
-  gold: CITY.houses.map((h)=> h.founder ? 0.22 : (h.n >= 198 && s >= 0 ? 0.35 : 0)),
+  gold: CITY.houses.map((h)=> h.founder ? 0.22 : (h.n >= 217 && s >= 0 ? 0.35 : 0)),
   crowns: CITY.houses.map(()=>0),
-  stalls: CITY.stalls.map(()=>1),
-  lamps: CITY.lamps.map(()=>1),
-  fountain: 1,
-  flags: 1,
-  palms: 1,
-  tower: 1,
-  smoke: 1,
-  trees: 1,
-  stadBuild: 1,                              // stadium FINISHED
-  mallBuild: 0.8 + 0.1 * ramp(f, 0, TOTAL),  // mall still building, progressing slightly
-  contest: contestAt(f),
-  tumble: null, shutter: 0, f,
+  stalls: CITY.stalls.map(()=>1), lamps: CITY.lamps.map(()=>1),
+  fountain: 1, flags: 1, palms: 1, tower: 1, smoke: 1, trees: 1,
+  stadBuild: 1, mallBuild: 0.9 + 0.1 * ramp(f, 0, TOTAL),
+  contest: contestAt(f), tumble: null, shutter: 0, f,
   };
 };
-const R=(T,who,o,pos,extra={})=>({key:(typeof who==='string'?who:who.tunic)+JSON.stringify(o),draw:(p)=>T.romanFront(p,who,o),x:pos[0],y:pos[1]||0,z:pos[2],ground:0,...extra});
+// ---------- actors ----------
+const R=(T,who,o,pos,extra={})=>({key:(extra.name||(typeof who==='string'?who:who.tunic))+JSON.stringify(o),draw:(p)=>T.romanFront(p,who,o),x:pos[0],y:pos[1]||0,z:pos[2],ground:0,...extra});
 const waveOpts=(f,seed)=>({R:'wave',wv:q(Math.sin(Math.floor(f/3)*0.55+seed),2)});
 const clapOpts=(f,seed)=>({L:'clap',R:'clap',clap:q(0.5+0.5*Math.sin(Math.floor(f/2)*0.62+seed*1.7),2)});
+const SKINS = ['#f5c9a0','#e8b088','#c99067','#a8744c','#8a5c3a','#ecd0b6'];
+const HAIRS = ['#1e1714','#2b1a12','#5a3b2a','#241426','#7a4a26','#3b2a20'];
+const kitFor = (team, i, gk) => gk
+  ? { tunic: team === 'boys' ? '#f2c230' : '#2e8a5c', skin: SKINS[i % 6], hair: HAIRS[i % 6], pants: '#22242a' }
+  : team === 'boys'
+    ? { tunic: '#1e5ad8', skin: SKINS[i % 6], hair: HAIRS[(i + 2) % 6], pants: '#f4f1ea' }   // blue kit, white shorts
+    : { tunic: '#e83a7a', skin: SKINS[(i + 3) % 6], hair: HAIRS[(i + 1) % 6], pants: '#2e2e38' }; // pink kit
+const REF_KIT = { tunic: '#22242e', skin: '#e8b088', hair: '#1e1714', pants: '#14141a' };
 export const actorsAt=(f,T)=>{
-  const out=[], fq=Math.floor(f/3)*3, tint=f>FIN_A+120?'#ffe2c8':'#ffffff';
-  for (const r of RESIDENTS){
-    const h=CITY.houses[r.house], id=idle(fq,r.seed), dirx=Math.sin(h.rot), dirz=Math.cos(h.rot);
-    const tang=Math.sin(f*0.011+r.seed*1.7)*2.6;
-    const x=h.x+dirx*5.2 - dirz*tang, z=h.z+dirz*5.2 + dirx*tang;
-    const walking=Math.abs(Math.cos(f*0.011+r.seed*1.7))>0.3;
-    const celebrate=f>FIN_A+60, featured=!!h.role;
-    const o={seed:r.seed,expr:celebrate?'laugh':(fq+r.seed)%150<60?'grin':'smile',blink:blinkAt(fq,r.seed),
-      bob:q(id.bob+(walking?Math.abs(Math.sin(f*0.57+r.seed))*0.05:0),3),tilt:q(id.tilt,1),headTilt:q(id.headTilt,1),
-      step:walking?q((f/11+r.seed*0.37)%1,2):0,
-      ...(celebrate?{L:'up',R:'up'}:featured?waveOpts(f,r.seed):walking?{L:'hang',R:'hang'}:waveOpts(f,r.seed+40))};
-    out.push(R(T,r.who,o,[x,0,z],{s:0.98,tint,order:2}));
-  }
-  // mall crew keeps building (stadium is FINISHED: no stadium crew/crane)
-  const crews=[];
-  for (let i=0;i<8;i++) crews.push({who:i%2?'workB':'workA',x:MALL.x-14+i*4,z:MALL.z-14,seed:80+i,pose:i%3?'reach':'lift'});
-  for (let i=0;i<6;i++) crews.push({who:['sara','lina','nour','salma','dounia','ines'][i],x:MALL.x-10+i*4.2,z:MALL.z-19.5,seed:95+i,pose:'wave'});
-  for (const c of crews){
-    const id=idle(fq,c.seed), lift=q(0.5+0.5*Math.sin(f*0.09+c.seed),2);
-    const o={seed:c.seed,expr:'grin',blink:blinkAt(fq,c.seed),
-      bob:q(id.bob+Math.abs(Math.sin(f*0.12+c.seed))*0.03,3),
-      tilt:q(id.tilt+(c.pose==='reach'?4:0),1),headTilt:q(id.headTilt,1),step:0,lift,
-      ...(c.pose==='wave'?waveOpts(f,c.seed):c.pose==='lift'?{L:'lift',R:'lift'}:{L:'reach',R:'reach'})};
-    out.push(R(T,c.who,o,[c.x,0,c.z],{s:1.28,tint,order:2}));
-  }
-  // ---- CONTEST cast at the empty pedestal (present until tour; NO match) ----
-  if (f < TOUR_A) {
-    const BOYS=['hero','yassine','omar','karim','adam','rami','bilal','civA','workA','workB','hero'];
-    const GIRLS=['sara','lina','nour','salma','dounia','ines','civB','civC','sara','lina','nour'];
-    const team=(list,side,tintC,seed0)=>{
-      list.forEach((who,i)=>{
-        const row=Math.floor(i/6), k=i%6;
-        const x=PEDESTAL[0]+side*(7.5+k*2.6), z=PEDESTAL[1]+2.5-row*3.2;
-        const seed=seed0+i, id=idle(fq,seed);
-        const bounce=Math.abs(Math.sin(f*0.3+seed))*0.09;
-        const o={seed,expr:i%3?'grin':'laugh',blink:blinkAt(fq,seed),
-          bob:q(id.bob+bounce,3),tilt:q(id.tilt,1),headTilt:q(id.headTilt,1),step:0,
-          ...(i%4===1?clapOpts(f,seed):waveOpts(f,seed))};
-        out.push(R(T,who,o,[x,0,z],{s:1.5,tint:tintC,order:3}));
-      }); };
-    team(BOYS,-1,'#cfe4ff',400);   // boys left, blue tint
-    team(GIRLS,1,'#ffd6e8',450);   // girls right, pink tint
-    // crowd arcs behind camera-side of pedestal, clapping/waving (join segment)
-    for (let i=0;i<24;i++){
-      const row=Math.floor(i/12), k=i%12;
-      const x=PEDESTAL[0]-16.5+k*3, z=PEDESTAL[1]+15+row*3.4;
-      const seed=500+i, id=idle(fq,seed);
-      const o={seed,expr:'grin',blink:blinkAt(fq,seed),
-        bob:q(id.bob+Math.abs(Math.sin(f*0.28+seed))*0.07,3),tilt:q(id.tilt,1),headTilt:q(id.headTilt,1),step:0,
-        ...(f>=JOIN_A?waveOpts(f,seed):clapOpts(f,seed))};
-      out.push(R(T,WHO[(i*5)%WHO.length],o,[x,0,z],{s:1.35+row*0.12,tint,order:2}));
+  const out=[], fq=Math.floor(f/3)*3, tint='#ffffff';
+  const m = matchAt(f);
+  if (f < STATUE_A) {
+    // 22 players
+    for (const pl of m.players) {
+      const seed = 600 + (pl.team === 'girls' ? 40 : 0) + pl.i, id = idle(fq, seed);
+      const celeb = pl.celeb > 0.4, sad = pl.celeb < 0;
+      const o = { seed, expr: celeb ? 'laugh' : sad ? 'neutral' : (fq + seed) % 150 < 60 ? 'grin' : 'smile',
+        blink: blinkAt(fq, seed),
+        bob: q(id.bob + (pl.run > 0.1 ? Math.abs(Math.sin(f * 0.62 + seed)) * 0.055 * pl.run : 0)
+             + (celeb ? Math.abs(Math.sin(f * 0.42 + seed)) * 0.1 : 0), 3),
+        tilt: q(id.tilt + (sad ? 5 : pl.run * 2.5), 1), headTilt: q(id.headTilt + (sad ? 8 : 0), 1),
+        step: pl.run > 0.1 ? q((f / 9 + seed * 0.37) % 1, 2) : 0,
+        ...(celeb ? { L: 'up', R: 'up' } : pl.celeb === 0.5 ? clapOpts(f, seed) : { L: 'hang', R: 'hang' }) };
+      out.push(R(T, kitFor(pl.team, pl.i, pl.gk), o, [pl.x, 0, pl.z],
+        { s: 1.18, tint, order: 3, name: pl.name }));
     }
+    // 3 referees (centre + 2 linesmen; flags are 3D in main.js)
+    m.refs.forEach((r, ri) => {
+      const seed = 700 + ri, id = idle(fq, seed);
+      const pointing = m.lastGoal && ri === 0;
+      const o = { seed, expr: 'smile', blink: blinkAt(fq, seed), bob: q(id.bob, 3),
+        tilt: q(id.tilt, 1), headTilt: q(id.headTilt, 1),
+        step: f >= MATCH_A && f < CLOCK_END ? q((f / 11 + ri) % 1, 2) : 0,
+        ...(pointing ? { L: 'hang', R: 'point' } : ri > 0 ? { L: 'hang', R: 'up' } : { L: 'hang', R: 'hang' }) };
+      out.push(R(T, REF_KIT, o, [r.x, 0, r.z], { s: 1.18, tint, order: 3, name: 'ref' + ri }));
+    });
+  }
+  if (f >= STATUE_A && f < TOUR_A) {
+    // statue celebration: golden winner figure rises on the pedestal, boys around, girls applaud
+    const rise = smooth(ramp(f, STATUE_A + 25, STATUE_A + 95));
+    const o = { seed: 800, expr: 'laugh', blink: 0, bob: 0, tilt: 0, headTilt: 0, step: 0, L: 'up', R: 'up' };
+    out.push(R(T, { tunic: '#e8b84a', skin: '#ffd94a', hair: '#c9922e', pants: '#c9922e', crown: true, scarf: '#c23b2e' },
+      o, [PEDESTAL[0], 4.15 - (1 - rise) * 2.6, PEDESTAL[1]], { s: 1.9 * Math.max(0.01, rise), tint: '#ffe9a8', order: 4, name: 'statue' }));
+    BOYS.forEach((name, i) => { const a = i / 11 * Math.PI * 2, seed = 600 + i, id = idle(fq, seed);
+      const o2 = { seed, expr: 'laugh', blink: blinkAt(fq, seed),
+        bob: q(id.bob + Math.abs(Math.sin(f * 0.42 + seed)) * 0.1, 3), tilt: q(id.tilt, 1), headTilt: q(id.headTilt, 1), step: 0, L: 'up', R: 'up' };
+      out.push(R(T, kitFor('boys', i, i === 10), o2,
+        [PEDESTAL[0] + Math.cos(a) * 8.5, 0, PEDESTAL[1] + Math.sin(a) * 6.5], { s: 1.3, tint, order: 3, name: 'cel-' + name })); });
+    GIRLS.forEach((name, i) => { const seed = 640 + i, id = idle(fq, seed);
+      const o2 = { seed, expr: 'grin', blink: blinkAt(fq, seed), bob: q(id.bob, 3),
+        tilt: q(id.tilt, 1), headTilt: q(id.headTilt, 1), step: 0, ...clapOpts(f, seed) };
+      out.push(R(T, kitFor('girls', i, i === 10), o2,
+        [PEDESTAL[0] - 15 + (i % 6) * 6, 0, PEDESTAL[1] + 13.5 + Math.floor(i / 6) * 3.4], { s: 1.25, tint, order: 3, name: 'cel-' + name })); });
+  }
+  if (f >= TOUR_A - 60) {
+    // city residents + mall crew for the tour/finale
+    for (const r of RESIDENTS){
+      const h=CITY.houses[r.house], id=idle(fq,r.seed), dirx=Math.sin(h.rot), dirz=Math.cos(h.rot);
+      const tang=Math.sin(f*0.011+r.seed*1.7)*2.6;
+      const x=h.x+dirx*5.2 - dirz*tang, z=h.z+dirz*5.2 + dirx*tang;
+      const walking=Math.abs(Math.cos(f*0.011+r.seed*1.7))>0.3;
+      const celebrate=f>FIN_A, featured=!!h.role;
+      const o={seed:r.seed,expr:celebrate?'laugh':(fq+r.seed)%150<60?'grin':'smile',blink:blinkAt(fq,r.seed),
+        bob:q(id.bob+(walking?Math.abs(Math.sin(f*0.57+r.seed))*0.05:0),3),tilt:q(id.tilt,1),headTilt:q(id.headTilt,1),
+        step:walking?q((f/11+r.seed*0.37)%1,2):0,
+        ...(celebrate?{L:'up',R:'up'}:featured?waveOpts(f,r.seed):walking?{L:'hang',R:'hang'}:waveOpts(f,r.seed+40))};
+      out.push(R(T,r.who,o,[x,0,z],{s:0.98,tint,order:2}));
+    }
+    for (let i=0;i<8;i++){ const seed=80+i, id=idle(fq,seed), lift=q(0.5+0.5*Math.sin(f*0.09+seed),2);
+      const o={seed,expr:'grin',blink:blinkAt(fq,seed),bob:q(id.bob,3),tilt:q(id.tilt,1),headTilt:q(id.headTilt,1),step:0,lift,
+        ...(i%3?{L:'reach',R:'reach'}:{L:'lift',R:'lift'})};
+      out.push(R(T,i%2?'workB':'workA',o,[MALL.x-14+i*4,0,MALL.z-14],{s:1.28,tint,order:2})); }
   }
   return out;
 };
@@ -457,10 +626,13 @@ const FX=(key,draw,pos,s,extra={})=>({key,draw,x:pos[0],y:pos[1],z:pos[2],s,blob
 export const fxAt=(f,T)=>{
   const out=[];
   for (const h of CITY.houses){ const t0=HOUSE_ON[h.i];
-    if (f>=t0 && f<t0+26){ const [dx,dz]=doorPos(h,0.7), t=q((f-t0)/26,2);
+    if (h.n >= 217 && f>=t0 && f<t0+26){ const [dx,dz]=doorPos(h,0.7), t=q((f-t0)/26,2);
       out.push(FX('spark'+t,(p)=>T.fxSparkle(p,t),[dx,2.2,dz],1.7)); } }
-  if (f>=FIN_A+40) for (let i=0;i<=7;i++){ const t0=FIN_A+50+i*22;
-    if (f>=t0 && f<t0+40){ const h=CITY.houses[[0,30,60,99,133,150,197,215][i]], t=q((f-t0)/40,2);
+  const m = matchAt(f);
+  if (m.lastGoal && f - m.lastGoal.f < 45) { const t = q((f - m.lastGoal.f) / 45, 2);
+    out.push(FX('goalburst'+t,(p)=>T.fxBurst(p,t,'#ffd94a'),[m.ball.x,3.4,m.ball.z],3.2)); }
+  if (f>=FIN_A) for (let i=0;i<=7;i++){ const t0=FIN_A+i*7;
+    if (f>=t0 && f<t0+40){ const h=CITY.houses[[0,30,60,99,150,199,220,230][i]], t=q((f-t0)/40,2);
       out.push(FX('gspark'+t,(p)=>T.fxSparkle(p,t,'#ffe98a'),[h.x,h.h+1.6,h.z],2.4)); } }
   return out;
 };

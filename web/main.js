@@ -1,7 +1,7 @@
 import * as THREE from './lib/three.module.js';
 import * as T from './toon.js';
 import * as P from './paint.js';
-import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt, fxAt, CITY, PLAZA, STADIUM, MALL, TREES, PEDESTAL } from './story.js';
+import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt, fxAt, CITY, PLAZA, STADIUM, MALL, TREES, PEDESTAL, matchAt, BOYS, GIRLS, NEW_RESIDENTS, MATCH_A, STATUE_A, TOUR_A, FIN_A, CLOCK_END } from './story.js';
 
 const W = 1080, H = 1920; // v2 native res (was 900x1600 upscaled = pixelated)
 const canvas = document.getElementById('c');
@@ -604,6 +604,11 @@ function crane(x, z, rot, hgt = 22) {
   return { g, jib, load, cable };
 }
 // stadium: green pitch, white lines, goals, partial stands rising (just started)
+const ballG = new THREE.Group(); world.add(ballG); // ep.7 animated match ball (world coords from story.matchAt)
+{ const bm = add(new THREE.SphereGeometry(0.58, 16, 12), toon({ color: '#ffffff' }), 0, 0, 0, ballG);
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, b = (i % 3 - 1) * 0.8;
+    add(new THREE.SphereGeometry(0.2, 8, 6), toon({ color: '#22242a' }),
+      Math.cos(a) * Math.cos(b) * 0.52, Math.sin(b) * 0.52, Math.sin(a) * Math.cos(b) * 0.52, ballG, { cast: false }); } }
 const stadium = new THREE.Group(); stadium.position.set(STADIUM.x, 0, STADIUM.z); stadium.rotation.y = STADIUM.rot; world.add(stadium);
 {
   const pitch = add(new THREE.CircleGeometry(26, 40), texM(P.grass(6), 18, 18), 0, 0.04, 0, stadium, { cast: false });
@@ -616,14 +621,37 @@ const stadium = new THREE.Group(); stadium.position.set(STADIUM.x, 0, STADIUM.z)
   for (const s of [-1, 1]) { add(box(0.35, 0.03, 18), lineM, s * 20, 0.07, 0, stadium, { cast: false });
     add(box(14, 0.03, 0.35), lineM, s * 27, 0.07, -9, stadium, { cast: false });
     add(box(14, 0.03, 0.35), lineM, s * 27, 0.07, 9, stadium, { cast: false }); }
-  for (const s of [-1, 1]) { // goals
-    add(box(0.22, 2.6, 0.22), lineM, s * 27, 1.3, -3.4, stadium); add(box(0.22, 2.6, 0.22), lineM, s * 27, 1.3, 3.4, stadium);
-    add(box(0.22, 0.22, 7), lineM, s * 27, 2.6, 0, stadium);
+  // ep.7 professional markings: boundary, penalty + six-yard boxes, spots
+  for (const s of [-1, 1]) {
+    add(box(54.4, 0.03, 0.35), lineM, 0, 0.07, s * 15, stadium, { cast: false });       // touchlines
+    add(box(0.35, 0.03, 30.4), lineM, s * 27, 0.07, 0, stadium, { cast: false });       // goal lines
+    add(box(0.35, 0.03, 19), lineM, s * 18.5, 0.07, 0, stadium, { cast: false });       // penalty box front
+    for (const zz of [-9.5, 9.5]) add(box(8.5, 0.03, 0.35), lineM, s * 22.75, 0.07, zz, stadium, { cast: false });
+    add(box(0.35, 0.03, 11), lineM, s * 23.8, 0.07, 0, stadium, { cast: false });       // six-yard front
+    for (const zz of [-5.5, 5.5]) add(box(3.2, 0.03, 0.35), lineM, s * 25.4, 0.07, zz, stadium, { cast: false });
+    const spot = add(new THREE.CircleGeometry(0.42, 14), lineM, s * 21, 0.075, 0, stadium, { cast: false });
+    spot.rotation.x = -Math.PI / 2;                                                      // penalty spot
+    for (const zz of [-15, 15]) { const arc = add(new THREE.RingGeometry(1.5, 1.85, 12, 1, 0, Math.PI / 2), lineM, s * 27, 0.07, zz, stadium, { cast: false });
+      arc.rotation.x = -Math.PI / 2; arc.rotation.z = s > 0 ? (zz > 0 ? Math.PI : Math.PI / 2) : (zz > 0 ? -Math.PI / 2 : 0); } // corner arcs
+    // corner flags
+    for (const zz of [-15, 15]) { add(new THREE.CylinderGeometry(0.05, 0.05, 1.7, 6), toon({ color: '#f2c230' }), s * 27, 0.85, zz, stadium, { cast: false });
+      add(new THREE.PlaneGeometry(0.85, 0.55), toon({ color: '#c23b2e', side: THREE.DoubleSide }), s * 27 - s * 0.42, 1.45, zz, stadium, { cast: false }); }
   }
-  const ball = add(new THREE.SphereGeometry(0.55, 12, 9), toon({ color: '#ffffff' }), 0, 0.55, 0, stadium); // ball at centre spot
-  add(new THREE.SphereGeometry(0.2, 8, 6), toon({ color: '#22242a' }), 0.3, 0.85, 0.3, stadium);
+  const cspot = add(new THREE.CircleGeometry(0.45, 14), lineM, 0, 0.075, 0, stadium, { cast: false });
+  cspot.rotation.x = -Math.PI / 2;
+  const netM = new THREE.MeshBasicMaterial({ color: '#ffffff', wireframe: true, transparent: true, opacity: 0.4, fog: true });
+  for (const s of [-1, 1]) { // goals with nets
+    add(box(0.24, 2.7, 0.24), lineM, s * 27, 1.35, -3.4, stadium); add(box(0.24, 2.7, 0.24), lineM, s * 27, 1.35, 3.4, stadium);
+    add(box(0.24, 0.24, 7.05), lineM, s * 27, 2.7, 0, stadium);
+    const back = add(new THREE.PlaneGeometry(6.8, 2.6, 10, 4), netM, s * 28.7, 1.3, 0, stadium, { cast: false });
+    back.rotation.y = Math.PI / 2; back.userData.ndSkip = true;
+    for (const zz of [-3.4, 3.4]) { const side = add(new THREE.PlaneGeometry(1.7, 2.6, 3, 4), netM, s * 27.85, 1.3, zz, stadium, { cast: false });
+      side.userData.ndSkip = true; }
+    const top = add(new THREE.PlaneGeometry(1.7, 6.8, 3, 10), netM, s * 27.85, 2.62, 0, stadium, { cast: false });
+    top.rotation.x = Math.PI / 2; top.rotation.z = Math.PI / 2; top.userData.ndSkip = true;
+  }
 }
-const standSegs = [];
+const standSegs = []; const crowdParts = []; // ep.7 crowd bounce
 for (let i = 0; i < 28; i++) {
   const a = i / 28 * Math.PI * 2;
   const seg = new THREE.Group();
@@ -637,14 +665,20 @@ for (let i = 0; i < 28; i++) {
     for (let r2 = 0; r2 < rows; r2++) for (let k = 0; k < 10; k++) {
       const head = add(new THREE.SphereGeometry(0.34, 8, 6), toon({ color: ['#e8c8a8','#c89878','#8a5c3c','#f2d8b8'][(i+k+r2)%4] }),
         -3.6 + k * 0.8 + (r3()-0.5)*0.25, 1.55 + r2 * 1.1, -r2 * 1.5, seg, { cast: false });
-      add(box(0.62, 0.62, 0.4), toon({ color: ['#c23b2e','#3a6ad8','#f2b230','#3f9a4a','#e86a92','#ffffff'][(i*3+k+r2)%6] }),
-        head.position.x, 0.95 + r2 * 1.1, -r2 * 1.5, seg, { cast: false }); } }
+      const body = add(box(0.62, 0.62, 0.4), toon({ color: ['#c23b2e','#3a6ad8','#f2b230','#3f9a4a','#e86a92','#ffffff'][(i*3+k+r2)%6] }),
+        head.position.x, 0.95 + r2 * 1.1, -r2 * 1.5, seg, { cast: false });
+      crowdParts.push({ m: head, y0: head.position.y, ph: (i * 7 + k * 3 + r2 * 5) % 6.28 });
+      crowdParts.push({ m: body, y0: body.position.y, ph: (i * 7 + k * 3 + r2 * 5) % 6.28 }); } }
   add(box(8.4, 0.45, 0.5), toon({ color: '#f4ead2' }), 0, 5.9, -6.2, seg); // finished top rim
   standSegs.push({ seg, i });
 }
-const stadSign = bigSign('ملعب المدينة ⚽', '#1e5a34', 15);
-stadSign.position.set(STADIUM.x, 9, STADIUM.z + 33); stadSign.rotation.y = Math.PI; world.add(stadSign);
-for (const px of [-6, 6]) add(new THREE.CylinderGeometry(0.18, 0.22, 9, 8), M.wood, STADIUM.x + px, 4.5, STADIUM.z + 33.3, world);
+// ep.7 chant banners on the far stand, facing the broadcast camera
+for (const [txt, bg, bx] of [['الدراري! الدراري! 💙', '#1e3a6a', -17], ['مدينة السكان 🏙️', '#1e5a34', 0], ['البنات! البنات! 🩷', '#8a2e52', 17]]) {
+  const bn = bigSign(txt, bg, 15); bn.position.set(STADIUM.x + bx, 8.8, STADIUM.z - 31.5); world.add(bn); }
+const fgSigns = []; // ep.7 foreground signs hidden during the match (they block the pitch)
+const stadSign = bigSign('ملعب المدينة ⚽', '#1e5a34', 15); fgSigns.push(stadSign);
+stadSign.position.set(STADIUM.x, 9, STADIUM.z + 33); world.add(stadSign); // faces the south camera
+for (const px of [-6, 6]) fgSigns.push(add(new THREE.CylinderGeometry(0.18, 0.22, 9, 8), M.wood, STADIUM.x + px, 4.5, STADIUM.z + 33.3, world));
 // ep.5 fix: stadium crane on the FAR (SE) side, smaller — was in the camera's
 // foreground at f200 (huge pole + dark counterweight); NE spot fell out of frame.
 // From the f200 camera this reads background-left of the sign, jib over the stands.
@@ -674,14 +708,14 @@ for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2;
 makeGlow(PEDESTAL[0], 4.6, PEDESTAL[1], 8).material.opacity = 0.45;
 // boys vs girls banners + join sign (face the south camera)
 for (const [txt, bg, bx] of [['الدراري ⚽', '#1e3a6a', -13.5], ['البنات ⚽', '#8a2e52', 13.5]]) {
-  const bn = bigSign(txt, bg, 10); bn.position.set(PEDESTAL[0] + bx, 8.6, PEDESTAL[1] - 3); world.add(bn);
-  for (const px of [-4, 4]) add(new THREE.CylinderGeometry(0.16, 0.2, 8.6, 8), M.wood, PEDESTAL[0] + bx + px, 4.3, PEDESTAL[1] - 3.3, world); }
-{ const js = bigSign('بغيت نلعب ⚽', '#1e5a34', 11); js.position.set(PEDESTAL[0], 10.8, PEDESTAL[1] - 4); world.add(js);
-  for (const px of [-4.4, 4.4]) add(new THREE.CylinderGeometry(0.16, 0.2, 10.8, 8), M.wood, PEDESTAL[0] + px, 5.4, PEDESTAL[1] - 4.3, world); }
+  const bn = bigSign(txt, bg, 10); bn.position.set(PEDESTAL[0] + bx, 8.6, PEDESTAL[1] - 3); world.add(bn); fgSigns.push(bn);
+  for (const px of [-4, 4]) fgSigns.push(add(new THREE.CylinderGeometry(0.16, 0.2, 8.6, 8), M.wood, PEDESTAL[0] + bx + px, 4.3, PEDESTAL[1] - 3.3, world)); }
+{ const js = bigSign('النهائي الكبير ⚽', '#1e5a34', 11); js.position.set(PEDESTAL[0], 10.8, PEDESTAL[1] - 4); world.add(js); fgSigns.push(js);
+  for (const px of [-4.4, 4.4]) fgSigns.push(add(new THREE.CylinderGeometry(0.16, 0.2, 10.8, 8), M.wood, PEDESTAL[0] + px, 5.4, PEDESTAL[1] - 4.3, world)); }
 { const cols = ['#c23b2e','#f2c230','#12808a','#e86a92','#3f9a4a','#3a6ad8'];
   for (let i = 0; i <= 16; i++) { const t = i / 16, bx = PEDESTAL[0] - 18 + t * 36, by = 12.6 - Math.sin(t * Math.PI) * 1.6;
     const tri = add(new THREE.ConeGeometry(0.55, 1.25, 3), toon({ color: cols[i % 6], side: THREE.DoubleSide }), bx, by, PEDESTAL[1] - 3.6, world, { cast: false });
-    tri.rotation.x = Math.PI; tri.scale.z = 0.18; } }
+    tri.rotation.x = Math.PI; tri.scale.z = 0.18; fgSigns.push(tri); } }
 const crane1 = crane(STADIUM.x + 38, STADIUM.z + 10, 2.88, 20); crane1.g.visible = false; // stadium finished: crane gone
 const crane2 = crane(MALL.x + 26, MALL.z - 4, -0.7, 23);
 // mall: frame + partial walls + shop fronts (makeup / clothes for the girls)
@@ -723,7 +757,8 @@ const confetti = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.24, 0.36),
   new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: true }), CONF_N);
 confetti.userData.ndSkip = true; confetti.frustumCulled = false; confetti.renderOrder = 5; world.add(confetti);
 const confSeeds = Array.from({ length: CONF_N }, (_, i) => {
-  const r = P.rng(500 + i); return { x: PEDESTAL[0] + (r() - 0.5) * 44, z: PEDESTAL[1] + (r() - 0.5) * 26, ph: r() * 14, sp: 0.75 + r() * 0.6, rot: r() * 6.28 };
+  const r = P.rng(500 + i); return i % 2 ? { x: STADIUM.x + (r() - 0.5) * 62, z: STADIUM.z + (r() - 0.5) * 38, ph: r() * 14, sp: 0.75 + r() * 0.6, rot: r() * 6.28 }
+    : { x: PEDESTAL[0] + (r() - 0.5) * 44, z: PEDESTAL[1] + (r() - 0.5) * 26, ph: r() * 14, sp: 0.75 + r() * 0.6, rot: r() * 6.28 };
 });
 { const cols = ['#e86a2a', '#d94f7a', '#f2c230', '#3f9a4a', '#3a9ad8', '#9a6fe0', '#ffd94a'];
   confSeeds.forEach((c, i) => confetti.setColorAt(i, C(cols[i % cols.length])));
@@ -812,6 +847,23 @@ function worldState(S, f) {
       confetti.setMatrixAt(i, _m4); }
     if (confetti.visible) confetti.instanceMatrix.needsUpdate = true;
   }
+  // ep.7 match props: ball, linesmen flags, trophy, crowd bounce
+  { const m = matchAt(f);
+    ballG.position.set(m.ball.x, m.ball.y, m.ball.z);
+    ballG.rotation.z = -f * 0.09; ballG.rotation.x = f * 0.045;
+    ballG.visible = f < STATUE_A;
+    flagGs.forEach((fg, i) => { const r = m.refs[i + 1];
+      fg.position.set(r.x + 0.85, 0, r.z); fg.visible = f < STATUE_A;
+      fg.rotation.y = Math.sin(f * 0.22 + i * 2) * 0.5;
+      fg.rotation.z = m.lastGoal ? -0.9 + Math.sin(f * 0.5) * 0.25 : -0.25; }); // flag up on a goal
+    trophyG.visible = S.contest.statue > 0.02;
+    trophyG.scale.setScalar(Math.max(0.01, S.contest.statue) * (1 + 0.04 * Math.sin(f * 0.2)));
+    trophyG.rotation.y = f * 0.02;
+    for (const o of fgSigns) o.visible = f < MATCH_A || f >= STATUE_A;
+    stadSign.visible = f < MATCH_A; // stadium sign would clutter the statue backdrop
+    const amp = 0.05 + 0.34 * S.contest.excitement;
+    for (const cp of crowdParts) cp.m.position.y = cp.y0 + Math.abs(Math.sin(f * 0.34 + cp.ph)) * amp;
+  }
   // tumbleweed
   if (S.tumble) { tumble.visible = true;
     tumble.position.set(S.tumble.x, 0.52 + Math.abs(Math.sin(f * 0.16)) * 0.24, S.tumble.z); tumble.scale.setScalar(1.18);
@@ -820,6 +872,43 @@ function worldState(S, f) {
   for (const c of clouds) c.position.x = c.userData.x0 + Math.sin(f * 0.0016 + c.userData.x0) * 14;
   for (const gl of glows) gl.quaternion.copy(camera.quaternion);
 }
+
+// ---------- ep.7 linesmen flags, trophy, player name sprites ----------
+const flagGs = [0, 1].map(() => {
+  const g = new THREE.Group(); world.add(g);
+  add(new THREE.CylinderGeometry(0.045, 0.045, 1.9, 6), toon({ color: '#f4ead2' }), 0, 1.55, 0, g, { cast: false });
+  const fc = document.createElement('canvas'); fc.width = fc.height = 96; const fg2 = fc.getContext('2d');
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { fg2.fillStyle = (x + y) % 2 ? '#f2c230' : '#c23b2e'; fg2.fillRect(x * 24, y * 24, 24, 24); }
+  const flag = add(new THREE.PlaneGeometry(1.05, 0.8), new THREE.MeshBasicMaterial({ map: P.tex(fc), side: THREE.DoubleSide, fog: true }), 0.55, 2.15, 0, g, { cast: false });
+  flag.userData.ndSkip = true; return g;
+});
+const trophyG = new THREE.Group(); trophyG.position.set(PEDESTAL[0] + 2.35, 4.15, PEDESTAL[1] + 0.9); world.add(trophyG);
+{ const gold = toon({ color: '#e8b84a' }), goldD = toon({ color: '#c9922e' });
+  add(new THREE.CylinderGeometry(0.85, 0.45, 1.15, 18), gold, 0, 1.15, 0, trophyG);
+  add(new THREE.TorusGeometry(0.85, 0.09, 8, 22), goldD, 0, 1.72, 0, trophyG).rotation.x = Math.PI / 2;
+  for (const sx of [-1, 1]) { const h = add(new THREE.TorusGeometry(0.42, 0.09, 8, 16, Math.PI), gold, sx * 0.88, 1.25, 0, trophyG);
+    h.rotation.z = sx > 0 ? -Math.PI / 2 : Math.PI / 2; }
+  add(new THREE.CylinderGeometry(0.16, 0.22, 0.55, 10), goldD, 0, 0.35, 0, trophyG);
+  add(box(0.95, 0.22, 0.95), goldD, 0, 0.1, 0, trophyG); }
+// small clear name pill above every player's (and referee's) head
+function nameSprite(name, bg) {
+  const c = document.createElement('canvas'); c.width = 768; c.height = 176; const g = c.getContext('2d');
+  g.fillStyle = bg; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 10;
+  g.beginPath(); g.roundRect(10, 16, 748, 144, 72); g.fill(); g.stroke();
+  g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  let size = 98; g.font = `900 ${size}px Arial, sans-serif`;
+  while (g.measureText(name).width > 700 && size > 44) { size -= 4; g.font = `900 ${size}px Arial, sans-serif`; }
+  g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 7; g.shadowOffsetY = 4;
+  g.fillText(name, 384, 94);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: true, fog: false }));
+  const w = Math.min(7.4, Math.max(4.8, 3.2 + name.length * 0.27));
+  sp.scale.set(w, w * 176 / 768, 1); sp.renderOrder = 8; sp.userData.ndSkip = true; scene.add(sp); return sp;
+}
+const playerSprites = [...BOYS.map((n) => nameSprite(n, 'rgba(20,58,140,.88)')),
+                       ...GIRLS.map((n) => nameSprite(n, 'rgba(150,30,84,.88)'))];
+const refSprites = ['الحكم', 'حكم مساعد', 'حكم مساعد'].map((n) => nameSprite(n, 'rgba(28,28,36,.88)'));
 
 // ---------- cards ----------
 const CW = 600, CH = 1000, CM = 2.25; // canvas px, card height in metres (design 600x1000 -> 2.25 m)
@@ -894,6 +983,82 @@ const dofScene = fs(new THREE.ShaderMaterial({ uniforms: dofU, vertexShader: `va
 // final copy with sRGB handled by the renderer output (we render to screen with linear->sRGB in the shader chunk)
 dofScene.children[0].material.toneMapped = false;
 
+// ---------- ep.7 broadcast HUD (scorebug/clock, lineup cards, goal banner, new-resident list) ----------
+const hudCanvas = document.createElement('canvas'); hudCanvas.width = W; hudCanvas.height = H;
+const hudG = hudCanvas.getContext('2d');
+const hudTex = new THREE.CanvasTexture(hudCanvas); hudTex.colorSpace = THREE.SRGBColorSpace;
+const hudScene = fs(new THREE.MeshBasicMaterial({ map: hudTex, transparent: true, depthTest: false, depthWrite: false }));
+hudScene.children[0].material.toneMapped = false;
+let hudKey = '';
+function rr(g, x, y, w, h, r, fill, stroke) { g.beginPath(); g.roundRect(x, y, w, h, r);
+  if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 4; g.stroke(); } }
+function txt(g, t, x, y, size, col = '#fff', align = 'center', weight = 900) {
+  g.font = `${weight} ${size}px Arial, sans-serif`; g.textAlign = align; g.textBaseline = 'middle';
+  g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8; g.shadowOffsetY = 3; g.fillStyle = col; g.fillText(t, x, y);
+  g.shadowBlur = 0; g.shadowOffsetY = 0; }
+function drawHUD(f, m) {
+  const minute = Math.floor(m.minute);
+  const key = [m.phase, minute, m.score.join('-'), m.lastGoal ? m.lastGoal.f : 0,
+    f < MATCH_A ? Math.floor(f / 10) : 0, f >= TOUR_A ? Math.floor((f - TOUR_A) / 150) : 0].join('|');
+  if (key === hudKey) return; hudKey = key;
+  const g = hudG; g.clearRect(0, 0, W, H);
+  // scorebug + match clock (entry onwards, until the tour)
+  if (f >= 40 && f < TOUR_A) {
+    rr(g, 120, 44, 840, 104, 26, 'rgba(16,18,28,.86)', 'rgba(255,255,255,.85)');
+    rr(g, 140, 60, 240, 72, 18, '#1e5ad8'); txt(g, 'الدراري', 260, 98, 46);
+    rr(g, 700, 60, 240, 72, 18, '#e83a7a'); txt(g, 'البنات', 820, 98, 46);
+    txt(g, `${m.score[0]} - ${m.score[1]}`, 500, 98, 62, '#ffd94a');
+    rr(g, 596, 60, 92, 72, 18, '#f2c230'); txt(g, `${minute}'`, 642, 100, 42, '#221a08');
+  }
+  if (f < 150) { // opening title
+    rr(g, 90, 210, 900, 170, 34, 'rgba(16,18,28,.82)', '#ffd94a');
+    txt(g, '⚽ ماتش الدراري ضد البنات ⚽', 540, 272, 58, '#ffd94a');
+    txt(g, '11 ضد 11 — الفائز عندو تمثال 🏆', 540, 338, 40);
+  }
+  if (f >= 120 && f < MATCH_A - 25) { // entry lineup cards: 11 + 11
+    rr(g, 60, 430, 960, 1060, 36, 'rgba(14,16,26,.88)', 'rgba(255,255,255,.9)');
+    txt(g, 'تشكيلة الماتش 📋', 540, 492, 54, '#ffd94a');
+    rr(g, 590, 540, 390, 66, 18, '#1e5ad8'); txt(g, '💙 الدراري', 785, 575, 42);
+    rr(g, 100, 540, 390, 66, 18, '#e83a7a'); txt(g, '🩷 البنات', 295, 575, 42);
+    BOYS.forEach((n, i) => { const y = 656 + i * 72;
+      txt(g, `${i + 1}`, 950, y, 34, '#ffd94a', 'center');
+      txt(g, n, 915, y, n.length > 17 ? 27 : 32, '#fff', 'right', 700); });
+    GIRLS.forEach((n, i) => { const y = 656 + i * 72;
+      txt(g, `${i + 1}`, 460, y, 34, '#ffd94a', 'center');
+      txt(g, n, 425, y, n.length > 17 ? 27 : 32, '#fff', 'right', 700); });
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(540, 630); g.lineTo(540, 1440); g.stroke();
+  }
+  if (m.lastGoal) { // goal banner
+    const gg = m.lastGoal, boys = gg.team === 'boys';
+    rr(g, 110, 640, 860, 300, 40, boys ? 'rgba(20,58,140,.92)' : 'rgba(150,30,84,.92)', '#ffd94a');
+    txt(g, '⚽ هدف! ⚽', 540, 728, 96, '#ffd94a');
+    txt(g, `@${gg.scorer}`, 540, 822, gg.scorer.length > 16 ? 44 : 54);
+    txt(g, `${boys ? 'الدراري' : 'البنات'} — الدقيقة \u2066${gg.min}'\u2069  •  \u2066${gg.score[0]} - ${gg.score[1]}\u2069`, 540, 890, 42);
+  }
+  if (m.phase === 'fulltime' || m.phase === 'statue') {
+    rr(g, 90, 190, 900, 180, 36, 'rgba(20,58,140,.92)', '#ffd94a');
+    txt(g, '🏆 الدراري ربحو \u20663 - 2\u2069 🏆', 540, 258, 62, '#ffd94a');
+    txt(g, m.phase === 'statue' ? 'التمثال ديال الفائز 🏆' : 'هدف الفوز فآخر دقيقة ⚽', 540, 328, 42);
+  }
+  if (f >= TOUR_A) { // new residents 217-231, organized list
+    const stop = Math.min(1, Math.floor((f - TOUR_A) / 150));
+    rr(g, 60, 1270, 960, 570, 36, 'rgba(14,16,26,.88)', '#ffd94a');
+    txt(g, '🏠 سكان جداد فالمدينة 🏠', 540, 1332, 48, '#ffd94a');
+    NEW_RESIDENTS.forEach((r, i) => {
+      const col = i < 8 ? 0 : 1, row = i < 8 ? i : i - 8;
+      const x0 = col === 0 ? 590 : 100, y = 1404 + row * 54;
+      const hot = (stop === 0 && r.n <= 224) || (stop === 1 && r.n >= 225) || f >= FIN_A;
+      if (hot) rr(g, x0 - 8, y - 27, 406, 54, 14, 'rgba(242,194,48,.28)');
+      txt(g, `${r.n}`, x0 + 372, y, 34, '#ffd94a', 'center');
+      txt(g, r.name, x0 + 330, y, r.name.length > 17 ? 26 : 31, '#fff', 'right', 700);
+    });
+    txt(g, 'مرحبا بيكم فمدينة السكان 🎉', 540, 1804, 36);
+  }
+  hudTex.needsUpdate = true;
+}
+
+
 // ---------- per-frame state ----------
 const tmpV = new THREE.Vector3();
 function applyLight(L, f) {
@@ -929,7 +1094,7 @@ function drawActors(list, cam) {
 
 const swapForNd = (on) => {
   scene.traverse((o) => {
-    if (!o.isMesh) return;
+    if (!o.isMesh && !o.isSprite) return; // ep.7: sprites too, else ink blackens their white text
     if (on) {
       o.userData.mat0 = o.material;
       if (o.userData.ndSkip) { o.userData.vis0 = o.visible; o.visible = false; return; }
@@ -952,6 +1117,11 @@ window.renderFrame = (f) => {
   const W_ = worldAt(f); worldState(W_, f);
   placeSun(L, new THREE.Vector3(...(C.shadowAt || C.look)));
   drawActors([...actorsAt(f, T), ...fxAt(f, T)], camera);
+  { const m = matchAt(f), show = f < STATUE_A; // name sprites above heads, placed BEFORE the colour pass
+    playerSprites.forEach((sp, i) => { const pl = m.players[i];
+      sp.visible = show; if (show) sp.position.set(pl.x, 3.6, pl.z); });
+    refSprites.forEach((sp, i) => { const r = m.refs[i];
+      sp.visible = show; if (show) sp.position.set(r.x, 3.6, r.z); }); }
   sky.position.copy(camera.position);
   for (const c of clouds) c.quaternion.copy(camera.quaternion);
   // pass A: colour
@@ -969,7 +1139,10 @@ window.renderFrame = (f) => {
   // lens
   dofU.focus.value = D.focus; dofU.cinf.value = D.cinf; dofU.near.value = D.near ?? 1;
   renderer.setRenderTarget(null); renderer.render(dofScene, fsCam);
+  // ep.7 broadcast HUD composite (sprites were placed before pass A)
+  { drawHUD(f, matchAt(f));
+    renderer.autoClear = false; renderer.render(hudScene, fsCam); renderer.autoClear = true; }
   return true;
 };
-window.TOTAL = TOTAL;
+window.TOTAL = TOTAL; window.matchAt = matchAt;
 window.ready = true;
