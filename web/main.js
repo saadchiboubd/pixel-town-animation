@@ -1,7 +1,7 @@
 import * as THREE from './lib/three.module.js';
 import * as T from './toon.js';
 import * as P from './paint.js';
-import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt, fxAt, CITY, PLAZA, STADIUM, MALL, TREES, PEDESTAL, matchAt, BOYS, GIRLS, NEW_RESIDENTS, MATCH_A, STATUE_A, TOUR_A, FIN_A, CLOCK_END } from './story.js';
+import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt, fxAt, CITY, PLAZA, STADIUM, MALL, TREES, PEDESTAL, matchAt, BOYS, GIRLS, NEW_RESIDENTS, DUR, MATCH_A, STATUE_A, TOUR_A, FIN_A, CLOCK_END } from './story.js';
 
 const W = 1080, H = 1920; // v2 native res (was 900x1600 upscaled = pixelated)
 const canvas = document.getElementById('c');
@@ -999,7 +999,8 @@ function txt(g, t, x, y, size, col = '#fff', align = 'center', weight = 900) {
 function drawHUD(f, m) {
   const minute = Math.floor(m.minute);
   const key = [m.phase, minute, m.score.join('-'), m.lastGoal ? m.lastGoal.f : 0,
-    f < MATCH_A ? Math.floor(f / 10) : 0, f >= TOUR_A ? Math.floor((f - TOUR_A) / 150) : 0].join('|');
+    f < 120 ? 0 : f < 210 ? 1 : f < MATCH_A - 25 ? 2 : 3,
+    f >= TOUR_A ? Math.min(2, Math.floor((f - TOUR_A) / DUR.stop)) : 0].join('|');
   if (key === hudKey) return; hudKey = key;
   const g = hudG; g.clearRect(0, 0, W, H);
   // scorebug + match clock (entry onwards, until the tour)
@@ -1010,7 +1011,7 @@ function drawHUD(f, m) {
     txt(g, `${m.score[0]} - ${m.score[1]}`, 500, 98, 62, '#ffd94a');
     rr(g, 596, 60, 92, 72, 18, '#f2c230'); txt(g, `${minute}'`, 642, 100, 42, '#221a08');
   }
-  if (f < 150) { // opening title
+  if (f < 210) { // opening title
     rr(g, 90, 210, 900, 170, 34, 'rgba(16,18,28,.82)', '#ffd94a');
     txt(g, '⚽ ماتش الدراري ضد البنات ⚽', 540, 272, 58, '#ffd94a');
     txt(g, '11 ضد 11 — الفائز عندو تمثال 🏆', 540, 338, 40);
@@ -1041,19 +1042,30 @@ function drawHUD(f, m) {
     txt(g, '🏆 الدراري ربحو \u20663 - 2\u2069 🏆', 540, 258, 62, '#ffd94a');
     txt(g, m.phase === 'statue' ? 'التمثال ديال الفائز 🏆' : 'هدف الفوز فآخر دقيقة ⚽', 540, 328, 42);
   }
-  if (f >= TOUR_A) { // new residents 217-231, organized list
-    const stop = Math.min(1, Math.floor((f - TOUR_A) / 150));
+  if (f >= TOUR_A && f < FIN_A) { // new residents 217-231, organized list
+    const stop = Math.min(1, Math.floor((f - TOUR_A) / DUR.stop));
     rr(g, 60, 1270, 960, 570, 36, 'rgba(14,16,26,.88)', '#ffd94a');
     txt(g, '🏠 سكان جداد فالمدينة 🏠', 540, 1332, 48, '#ffd94a');
     NEW_RESIDENTS.forEach((r, i) => {
       const col = i < 8 ? 0 : 1, row = i < 8 ? i : i - 8;
       const x0 = col === 0 ? 590 : 100, y = 1404 + row * 54;
-      const hot = (stop === 0 && r.n <= 224) || (stop === 1 && r.n >= 225) || f >= FIN_A;
+      const hot = (stop === 0 && r.n <= 224) || (stop === 1 && r.n >= 225);
       if (hot) rr(g, x0 - 8, y - 27, 406, 54, 14, 'rgba(242,194,48,.28)');
       txt(g, `${r.n}`, x0 + 372, y, 34, '#ffd94a', 'center');
       txt(g, r.name, x0 + 330, y, r.name.length > 17 ? 26 : 31, '#fff', 'right', 700);
     });
     txt(g, 'مرحبا بيكم فمدينة السكان 🎉', 540, 1804, 36);
+  }
+  if (f >= FIN_A) { // finale: next episode school + police centre, credit + volunteer call
+    rr(g, 60, 1090, 960, 720, 36, 'rgba(14,16,26,.9)', '#ffd94a');
+    txt(g, 'الحلقة الجاية 🏫👮', 540, 1168, 54, '#ffd94a');
+    txt(g, 'مدرسة + مركز شرطة', 540, 1248, 66);
+    txt(g, 'بفضل اقتراح:', 540, 1332, 40, '#cfd8ff');
+    txt(g, '🏫 @yassin_iko_01', 540, 1402, 48);
+    txt(g, '👮 @yvvvhyvva', 540, 1472, 48);
+    txt(g, 'خصنا أساتذة وضباط!', 540, 1562, 54, '#ffd94a');
+    txt(g, 'اكتب اسمك + أستاذ / ضابط', 540, 1652, 56);
+    txt(g, 'في التعليقات 👇', 540, 1732, 44);
   }
   hudTex.needsUpdate = true;
 }

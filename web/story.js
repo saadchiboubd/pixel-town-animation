@@ -6,10 +6,12 @@
 // houses, one continuous camera, 1080x1920 30fps, no birds, grounded y=0.
 import { M, idle, blinkAt, q, clamp, lerp, ramp } from './motion.js';
 export const FPS = 30, DECK = 0;
-// Segment durations in frames @30fps. TOTAL 1350f = 45s matched to Enzo voice_ep6.wav 42.72s (voice ends ~2.3s before end, no stretch); to re-time edit DUR only (anchors derive from it).
-export const DUR = { entry: 437, match: 2406, statue: 365, stop: 182, fin: 73 }; // =3645f/121.5s @30fps, voice_ep7 119.18s
+// Voice-cue sync @30fps (old voice, new ending similar length): kickoff 21.5s,
+// goals 30.0/40.8/53.0/62.9/73.6s, statue line 80s, new residents 89.3s,
+// next-episode line 101.2s, total ~121.5s. Finale card opens at FIN_A=3031.
+export const DUR = { entry: 645, match: 1755, statue: 279, stop: 176, fin: 614 }; // 645+1755+279+176*2+614 = 3645f/121.5s
 export const STOPS = [[217,224],[225,231]];
-export const TOTAL = DUR.entry + DUR.match + DUR.statue + DUR.stop * STOPS.length + DUR.fin; // 3000
+export const TOTAL = DUR.entry + DUR.match + DUR.statue + DUR.stop * STOPS.length + DUR.fin; // 3645
 export const SHOTS = [{ id: 'one', a: 0, b: TOTAL - 1 }];
 export const shotAt = (f) => SHOTS[0];
 const smooth = M.smooth;
@@ -292,10 +294,10 @@ export const doorPos = (h, out = 1.15) => [h.x + Math.sin(h.rot)*(h.d/2+out), h.
 
 // ---------- timeline: entry/lineup -> match (5 goals, 3-2) -> statue -> new residents ----------
 export const ENTRY_A = 0;
-export const MATCH_A = DUR.entry;                       // 360 kickoff
-export const STATUE_A = MATCH_A + DUR.match;            // 2340
-export const TOUR_A = STATUE_A + DUR.statue;            // 2640
-export const FIN_A = TOUR_A + DUR.stop * STOPS.length;  // 2940
+export const MATCH_A = DUR.entry;                       // 645 kickoff (21.5s)
+export const STATUE_A = MATCH_A + DUR.match;            // 2400 statue line (80s)
+export const TOUR_A = STATUE_A + DUR.statue;            // 2679 new residents (89.3s)
+export const FIN_A = TOUR_A + DUR.stop * STOPS.length;  // 3031 finale / next-episode card (~101.2s)
 export const PEDESTAL = [STADIUM.x, STADIUM.z + 48];
 const HOUSE_ON = CITY.houses.map((h) => TOUR_A + STOPS.findIndex(([a, b]) => h.n >= a && h.n <= b) * DUR.stop + 40);
 export const houseOn = (i) => HOUSE_ON[i];
@@ -320,119 +322,303 @@ const slotPos = (team, i) => { const sl = FORM[(team === 'boys' ? BOYS_SLOT : GI
 const COSR = Math.cos(STADIUM.rot), SINR = Math.sin(STADIUM.rot);
 export const pitchToWorld = (lx, lz) => [STADIUM.x + lx * COSR + lz * SINR, STADIUM.z - lx * SINR + lz * COSR];
 
-// match clock: 0' at MATCH_A, 90' at MATCH_A+1940, then on-pitch celebration to STATUE_A
-export const CLOCK_END = MATCH_A + 1940;
-export const minuteAt = (f) => f < MATCH_A ? 0 : Math.min(90, (f - MATCH_A) / (CLOCK_END - MATCH_A) * 90);
-const frameOfMinute = (m) => Math.round(MATCH_A + m / 90 * (CLOCK_END - MATCH_A));
-// goals from teams.json: girls 12', boys 28', girls 51', boys 74', boys 90' winner
+// Goals at explicit voice-cue frames @30fps: 30.0/40.8/53.0/62.9/73.6s.
 export const GOALS = [
-  { min: 12, team: 'girls', scorer: 'chochita_chams',    score: [0, 1] },
-  { min: 28, team: 'boys',  scorer: '_marwantentaoui_', score: [1, 1] },
-  { min: 51, team: 'girls', scorer: 'nihalll_elf',      score: [1, 2] },
-  { min: 74, team: 'boys',  scorer: 'its__adem.br2011', score: [2, 2] },
-  { min: 90, team: 'boys',  scorer: 'x_yassine_ly',     score: [3, 2] },
-].map((g) => ({ ...g, f: frameOfMinute(g.min) }));
+  { min: 12, team: 'girls', scorer: 'chochita_chams',    score: [0, 1], f: 900 },
+  { min: 28, team: 'boys',  scorer: '_marwantentaoui_', score: [1, 1], f: 1224 },
+  { min: 51, team: 'girls', scorer: 'nihalll_elf',      score: [1, 2], f: 1590 },
+  { min: 74, team: 'boys',  scorer: 'its__adem.br2011', score: [2, 2], f: 1887 },
+  { min: 90, team: 'boys',  scorer: 'x_yassine_ly',     score: [3, 2], f: 2208 },
+];
+export const CLOCK_END = GOALS[GOALS.length - 1].f; // 2208: 90' winner, then celebration to STATUE_A
+// Minute display interpolates between the goal cues, so the clock reads
+// exactly 12/28/51/74/90 when each goal is announced.
+const MINUTE_KEYS = [[MATCH_A, 0], ...GOALS.map((g) => [g.f, g.min])];
+export const minuteAt = (f) => {
+  if (f <= MATCH_A) return 0;
+  for (let i = 1; i < MINUTE_KEYS.length; i++) {
+    const [fa, ma] = MINUTE_KEYS[i - 1], [fb, mb] = MINUTE_KEYS[i];
+    if (f <= fb) return lerp(ma, mb, (f - fa) / (fb - fa));
+  }
+  return 90;
+};
 const scorerIdx = (g) => (g.team === 'boys' ? BOYS : GIRLS).indexOf(g.scorer);
-// attack build-up: passing chain (player indices) ending with the scorer shooting
+const ATTACK_LEN = 118; // build-up ending in the shot exactly on the goal cue
 const ATTACKS = GOALS.map((g, gi) => {
   const si = scorerIdx(g), dir = g.team === 'boys' ? 1 : -1;
-  const mates = [7, 3, 5, 1, 8, 6, 2, 4, 9, 10].filter((i) => i !== si);
-  const chain = [mates[gi % 4], mates[(gi + 3) % 7], mates[(gi + 5) % 9], si];
-  // waypoints the ball visits (pitch local), last = shot spot, then net
-  const wp = chain.map((pi, k) => { const [bx, bz] = slotPos(g.team, pi);
-    return [dir * (4 + k * 5.2), bz * 0.55 + (k % 2 ? 2.5 : -2.5) * (g.team === 'boys' ? 1 : -1)]; });
-  wp[3] = [dir * 20.5, (gi % 2 ? -3.2 : 3.2)];
-  return { ...g, si, dir, chain, wp, net: [dir * 27.8, (gi % 2 ? -2.2 : 2.2)], a0: g.f - 165 };
+  const shotZ = gi % 2 ? -3.2 : 3.2;
+  // waypoints: chain[0] start, two receivers, shot spot
+  const wp = [[dir * -6, gi % 2 ? -2 : 2],
+              [dir * 3, gi % 2 ? 4.5 : -4.5],
+              [dir * 14.5, gi % 2 ? -4 : 4],
+              [dir * 20.5, shotZ]];
+  // chain picked by proximity to each waypoint, so receivers are already
+  // near their lane (support runs bring them the rest of the way)
+  const pickNear = (pt, exclude) => Array.from({ length: 10 }, (_, i) => i)
+    .filter((i) => i !== si && !exclude.includes(i))
+    .sort((a, b) => Math.hypot(slotPos(g.team, a)[0] - pt[0], slotPos(g.team, a)[1] - pt[1])
+                  - Math.hypot(slotPos(g.team, b)[0] - pt[0], slotPos(g.team, b)[1] - pt[1]))[0];
+  const c0 = pickNear(wp[0], []), c1 = pickNear(wp[1], [c0]), c2 = pickNear(wp[2], [c0, c1]);
+  const chain = [c0, c1, c2, si];
+  return { ...g, si, dir, chain, wp, net: [dir * 27.8, gi % 2 ? -2.2 : 2.2], a0: g.f - ATTACK_LEN };
 });
 const goalAt = (f) => ATTACKS.find((g) => f >= g.a0 && f < g.f + 105) || null;
 
+// ---------- touch sequence: one continuous possession story ----------
+// Every frame of play is a dribble (holder runs WITH the ball), a pass
+// (passer kicks, receiver runs onto it) or the shot. Open play: the team
+// that conceded kicks off, circulates, then loses it to chain[0] (the
+// interception feeds the attack), so ball and players never teleport.
+const otherTeam = (t) => t === 'boys' ? 'girls' : 'boys';
+const rankedIdx = (team, pt, exclude = new Set()) => Array.from({ length: 11 }, (_, i) => i)
+  .filter((i) => i !== 10 && !exclude.has(i))
+  .sort((a, b) => Math.hypot(slotPos(team, a)[0] - pt[0], slotPos(team, a)[1] - pt[1])
+                - Math.hypot(slotPos(team, b)[0] - pt[0], slotPos(team, b)[1] - pt[1]));
+const TOUCHES = [];
+function addTouch(t0, t1, kind, team, idx, from, to, extra = {}) {
+  const touch = { t0, t1, kind, team, idx, from, to, n: TOUCHES.length, ...extra };
+  const mid = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
+  const possTeam = extra.receiverTeam || team; // who ends up with the ball
+  if (extra.receiverTeam && extra.receiverTeam !== team) {
+    // interception: the losing team presses the receiver, winners support him
+    const def = rankedIdx(team, to, new Set([idx]));
+    touch.press = def[0]; touch.cover = def[1];
+    touch.support = rankedIdx(possTeam, to, new Set([extra.receiver])).slice(0, 3);
+  } else {
+    const def = rankedIdx(otherTeam(team), mid);
+    touch.press = def[0]; touch.cover = def[1];
+    touch.support = rankedIdx(team, mid, new Set([idx, extra.receiver ?? -1])).slice(0, 3);
+  }
+  TOUCHES.push(touch); return touch;
+}
+GOALS.forEach((g, gi) => {
+  const atk = ATTACKS[gi], dir = atk.dir, side = gi % 2 ? 1 : -1;
+  const startT = gi === 0 ? MATCH_A : GOALS[gi - 1].f + 105; // after ball returns to centre
+  const D = atk.a0 - startT, kickTeam = otherTeam(g.team);
+  const centre = gi === 0 ? [dir * 0.9, 0] : [0, 0]; // kickoff holder stands behind the ball
+  const kickIdx = rankedIdx(kickTeam, [0, 0])[0];
+  const mateIdx = rankedIdx(kickTeam, [-dir * 14, -side * 5], new Set([kickIdx]))[0];
+  const mate2Idx = rankedIdx(kickTeam, [-dir * 15, side * 6], new Set([kickIdx, mateIdx]))[0];
+  const stages = [
+    { kind: 'dribble', team: kickTeam, idx: kickIdx, from: centre, to: [-dir * 6, side * 3], w: 30 },
+    { kind: 'pass', team: kickTeam, idx: kickIdx, from: [-dir * 6, side * 3], to: [-dir * 14, -side * 5], receiver: mateIdx, w: 12 },
+    { kind: 'dribble', team: kickTeam, idx: mateIdx, from: [-dir * 14, -side * 5], to: [-dir * 9, side * 2], w: 26 },
+  ];
+  if (D > 115) stages.push(
+    { kind: 'pass', team: kickTeam, idx: mateIdx, from: [-dir * 9, side * 2], to: [-dir * 15, side * 6], receiver: mate2Idx, w: 12 },
+    { kind: 'dribble', team: kickTeam, idx: mate2Idx, from: [-dir * 15, side * 6], to: [-dir * 10, -side * 2], w: 24 });
+  const last = stages[stages.length - 1];
+  stages.push({ kind: 'pass', team: kickTeam, idx: last.idx, from: last.to, to: atk.wp[0],
+                receiver: atk.chain[0], receiverTeam: g.team, w: 13 }); // intercepted: attack starts
+  const passDur = 15, nPass = stages.filter((st) => st.kind === 'pass').length;
+  const dribbleW = stages.filter((st) => st.kind === 'dribble').reduce((v, st) => v + st.w, 0);
+  const durs = stages.map((st) => st.kind === 'pass' ? passDur
+    : Math.max(12, Math.round((D - passDur * nPass) * st.w / dribbleW)));
+  durs[0] += D - durs.reduce((v, d) => v + d, 0); // rounding lands on first dribble
+  let t = startT;
+  stages.forEach((st, si2) => {
+    addTouch(t, t + durs[si2], st.kind, st.team, st.idx, st.from, st.to,
+             { receiver: st.receiver, receiverTeam: st.receiverTeam });
+    t += durs[si2];
+  });
+  const c = atk.chain, wp = atk.wp, recvSpot = [dir * 19, wp[3][1] * 1.25];
+  const atkStages = [
+    ['dribble', c[0], wp[0], [dir * -1, wp[0][1] * 0.6], 22, null],
+    ['pass',    c[0], [dir * -1, wp[0][1] * 0.6], wp[1], 14, c[1]],
+    ['dribble', c[1], wp[1], [dir * 8.5, wp[1][1] * 0.55], 18, null],
+    ['pass',    c[1], [dir * 8.5, wp[1][1] * 0.55], wp[2], 14, c[2]],
+    ['dribble', c[2], wp[2], [dir * 17.5, wp[2][1] * 0.6], 14, null],
+    ['pass',    c[2], [dir * 17.5, wp[2][1] * 0.6], recvSpot, 12, c[3]],
+    ['dribble', c[3], recvSpot, wp[3], 10, null],
+    ['shot',    c[3], wp[3], atk.net, 14, null],
+  ];
+  t = atk.a0;
+  for (const [kind, idx, from, to, dur, receiver] of atkStages) {
+    addTouch(t, t + dur, kind, g.team, idx, from, to, { receiver: receiver ?? undefined });
+    t += dur;
+  }
+});
+const touchAt = (f) => TOUCHES.find((t) => f >= t.t0 && f < t.t1) || null;
+ATTACKS.forEach((a) => { a.joiners = rankedIdx(a.team, a.wp[3]).slice(0, 6); });
+const pathPoint = (touch, u) => { const uu = lerp(u, smooth(u), 0.35);
+  return [lerp(touch.from[0], touch.to[0], uu), lerp(touch.from[1], touch.to[1], uu)]; };
+const ballPoint = (touch, f) => { // ball xz during a touch (dribble = just ahead of holder)
+  const u = clamp((f - touch.t0) / (touch.t1 - touch.t0));
+  if (touch.kind === 'dribble') {
+    const p = pathPoint(touch, u), dx = touch.to[0] - touch.from[0], dz = touch.to[1] - touch.from[1];
+    const len = Math.hypot(dx, dz) || 1, tap = Math.sin((f - touch.t0) * 0.55);
+    return [p[0] + dx / len * 0.95 - dz / len * tap * 0.28, p[1] + dz / len * 0.95 + dx / len * tap * 0.28];
+  }
+  const uu = touch.kind === 'shot' ? u * u : u * u * (3 - 2 * u);
+  return [lerp(touch.from[0], touch.to[0], uu), lerp(touch.from[1], touch.to[1], uu)];
+};
+
 // ball position (pitch local + height) for any frame
 function ballLocal(f) {
-  if (f < MATCH_A) { // entry: ball waits on the centre spot
-    const u = smooth(ramp(f, MATCH_A - 40, MATCH_A)); return { x: 0, z: 0, y: 0.55, holder: null };
-  }
+  if (f < MATCH_A) return { x: 0, z: 0, y: 0.55, holder: null }; // centre spot
   const g = goalAt(f);
-  if (g) {
-    if (f < g.f - 16) { // passing chain: ball hops waypoint to waypoint, players run onto it
-      const t = (f - g.a0) / (g.f - 16 - g.a0) * 3, k = Math.min(2, Math.floor(t)), u = smooth(t - k);
-      const A = k === 0 ? [g.dir * -2, 0] : g.wp[k - 1], B = g.wp[k];
-      const hold = (t - k) > 0.72; // brief dribble hold at each receiver
-      return { x: lerp(A[0], B[0], hold ? 1 : u), z: lerp(A[1], B[1], hold ? 1 : u),
-               y: 0.55 + Math.sin((hold ? 1 : u) * Math.PI) * 0.5, holder: hold ? [g.team, g.chain[k]] : null, attack: g };
-    }
-    if (f < g.f) { // the shot
-      const u = ramp(f, g.f - 16, g.f), A = g.wp[3];
-      return { x: lerp(A[0], g.net[0], u * u), z: lerp(A[1], g.net[1], u),
-               y: 0.55 + Math.sin(u * Math.PI) * 1.1, holder: null, attack: g, shot: true };
-    }
-    // in the net, then carried back to centre for kickoff
+  if (g && f >= g.f && f < g.f + 105) { // in the net, then back to centre for kickoff
     const u = smooth(ramp(f, g.f + 55, g.f + 105));
-    return { x: lerp(g.net[0], 0, u), z: lerp(g.net[1], 0, u), y: 0.55, holder: null, attack: g };
+    return { x: lerp(g.net[0], 0, u), z: lerp(g.net[1], 0, u), y: 0.55, holder: null, receiver: null, attack: g };
   }
   if (f >= CLOCK_END) return { x: 0, z: 0, y: 0.55, holder: null }; // full time
-  // open play: ball circulates in midfield, possession swaps every ~150f
-  const seg = Math.floor((f - MATCH_A) / 46), u = smooth(ramp(f, MATCH_A + seg * 46, MATCH_A + (seg + 1) * 46));
-  const pt = (s) => { const r1 = Math.sin(s * 12.9898) * 43758.5453, r2 = Math.sin(s * 78.233) * 12543.21;
-    return [((r1 - Math.floor(r1)) - 0.5) * 26, ((r2 - Math.floor(r2)) - 0.5) * 17]; };
-  const A = seg === 0 ? [0, 0] : pt(seg), B = pt(seg + 1);
-  let x = lerp(A[0], B[0], u), z = lerp(A[1], B[1], u);
-  const prev = [...ATTACKS].reverse().find((g2) => f >= g2.f + 105 && f < g2.f + 150);
-  if (prev) { const w = smooth(ramp(f, prev.f + 105, prev.f + 150)); x *= w; z *= w; } // restart from centre, no teleport
-  return { x, z, y: 0.55 + Math.sin(u * Math.PI) * 0.45, holder: null };
+  const touch = touchAt(f);
+  if (!touch) return { x: 0, z: 0, y: 0.55, holder: null };
+  const u = clamp((f - touch.t0) / (touch.t1 - touch.t0)), [x, z] = ballPoint(touch, f);
+  const y = touch.kind === 'dribble' ? 0.55 + Math.abs(Math.sin((f - touch.t0) * 0.55)) * 0.14
+    : 0.55 + Math.sin(u * Math.PI) * (touch.kind === 'shot' ? 1.1 : 0.35);
+  return { x, z, y, touch, shot: touch.kind === 'shot',
+           holder: touch.kind === 'dribble' ? [touch.team, touch.idx] : null,
+           receiver: touch.kind === 'pass' ? [touch.receiverTeam || touch.team, touch.receiver] : null,
+           attack: g || undefined };
 }
+
+// one player's target during one touch: holder dribbles with the ball,
+// nearest opponent presses, second covers, teammates make support runs,
+// the next receiver runs onto the pass before it is played.
+function touchTarget(f, touch, team, i) {
+  const [hx, hz] = slotPos(team, i), teamDir = team === 'boys' ? 1 : -1;
+  const [bx, bz] = ballPoint(touch, f), u = clamp((f - touch.t0) / (touch.t1 - touch.t0));
+  const possTeam = touch.receiverTeam || touch.team, attacking = team === possTeam;
+  const base = [hx + bx * 0.30 + Math.sin(f * 0.021 + i * 1.7 + (team === 'girls' ? 9 : 0)) * 0.7,
+                hz + bz * 0.22 + Math.cos(f * 0.017 + i * 2.3) * 0.6];
+  let pos = base, run = 0.62, kick = 0;
+  if (i === 10) { // GK tracks the ball; dives at the shot
+    if (touch.kind === 'shot' && team !== touch.team)
+      return { x: touch.to[0] - Math.sign(touch.to[0]) * 3, z: lerp(0, touch.to[1], smooth(u)), run: 1, kick: 0, celeb: 0 };
+    return { x: hx, z: clamp(bz * 0.45, -3, 3), run: 0.3, kick: 0, celeb: 0 };
+  }
+  const isHolder = touch.kind === 'dribble' && team === touch.team && i === touch.idx;
+  const isPasser = touch.kind !== 'dribble' && team === touch.team && i === touch.idx;
+  const isReceiver = touch.kind === 'pass' && team === possTeam && i === touch.receiver;
+  let anticip = null;
+  for (let k = touch.n + 1; k <= touch.n + 3; k++) {
+    const up = TOUCHES[k];
+    if (up && up.kind === 'pass' && team === (up.receiverTeam || up.team) && i === up.receiver) { anticip = up; break; }
+  }
+  const prev = TOUCHES[touch.n - 1];
+  const wasPasser = prev && prev.kind === 'pass' && team === prev.team && i === prev.idx;
+  if (isHolder) { pos = pathPoint(touch, u); run = 0.95; }
+  else if (isPasser) { // kick + follow-through step toward the pass
+    const dx = touch.to[0] - touch.from[0], dz = touch.to[1] - touch.from[1], len = Math.hypot(dx, dz) || 1;
+    const step = smooth(ramp(f, touch.t0, touch.t0 + 12)) * 0.9;
+    pos = [touch.from[0] + dx / len * step, touch.from[1] + dz / len * step];
+    run = 0.55; kick = clamp(1 - (f - touch.t0) / (touch.kind === 'shot' ? 13 : 11));
+  } else if (isReceiver) { // run onto the ball, arriving with it
+    const dx = touch.to[0] - touch.from[0], dz = touch.to[1] - touch.from[1], len = Math.hypot(dx, dz) || 1;
+    const wait = [touch.to[0] - dx / len * 2.1, touch.to[1] - dz / len * 2.1];
+    const w = smooth(ramp(f, touch.t0, touch.t1 - 2));
+    pos = [lerp(wait[0], touch.to[0], w), lerp(wait[1], touch.to[1], w)]; run = 0.95;
+  } else if (anticip) { // anticipation run to the waiting point, started three touches early
+    const dx = anticip.to[0] - anticip.from[0], dz = anticip.to[1] - anticip.from[1], len = Math.hypot(dx, dz) || 1;
+    const wait = [anticip.to[0] - dx / len * 2.1, anticip.to[1] - dz / len * 2.1];
+    const start = TOUCHES[Math.max(0, anticip.n - 3)].t0;
+    const w = smooth(ramp(f, start, anticip.t0 - 2));
+    pos = [lerp(base[0], wait[0], w), lerp(base[1], wait[1], w)]; run = 1;
+  } else if (!attacking && i === touch.press) { // nearest opponent presses the ball
+    const px = touch.kind === 'pass' ? lerp(bx, touch.to[0], 0.55) : bx;
+    const pz = touch.kind === 'pass' ? lerp(bz, touch.to[1], 0.55) : bz;
+    pos = [px - teamDir * 2.3, pz + clamp(hz - pz, -1, 1) * 0.8]; run = 1;
+  } else if (!attacking && i === touch.cover) { // second defender covers goal-side
+    pos = [lerp(bx, -teamDir * 20, 0.38), lerp(hz, bz, 0.45)]; run = 0.85;
+  } else if (attacking && touch.support.includes(i)) { // support run ahead / wide of the ball
+    const rank = touch.support.indexOf(i), laneSide = hz >= (touch.from[1] + touch.to[1]) / 2 ? 1 : -1; // static per touch: no lane flip
+    pos = [clamp(base[0] + teamDir * (3.5 + rank * 1.5) + (bx - base[0]) * 0.18, -24, 24),
+           clamp(lerp(base[1], bz + laneSide * (3.5 + rank * 2), 0.45), -13, 13)]; run = 0.9;
+  } else if (wasPasser) { // passer follows his pass into a support run
+    pos = [lerp(prev.from[0] + teamDir * 4.5, base[0], smooth(u)), lerp(prev.from[1], base[1], smooth(u))];
+    run = 0.85;
+  } else if (!attacking) { // defence drops toward its goal as the ball advances
+    const deep = (bx * -teamDir) > 0 ? 0.32 : 0.12;
+    pos = [lerp(base[0], -teamDir * 17, deep), base[1]]; run = 0.78;
+  } else { pos = [base[0] + teamDir * 1.6, base[1]]; run = 0.68; }
+  return { x: clamp(pos[0], -26, 26), z: clamp(pos[1], -14.2, 14.2), run, kick, celeb: 0 };
+}
+const entryForm = (team, i) => {
+  if (team === TOUCHES[0].team && i === TOUCHES[0].idx) return TOUCHES[0].from; // kickoff holder
+  if (team !== TOUCHES[0].team && i === TOUCHES[0].press) return [(team === 'boys' ? 1 : -1) * -3.2, 1.6];
+  return slotPos(team, i);
+};
+function matchPosAt(f, team, i) {
+  const touch = touchAt(f) || TOUCHES.find((t) => t.t0 > f) || TOUCHES[TOUCHES.length - 1];
+  const cur = touchTarget(Math.min(f, touch.t1 - 1), touch, team, i);
+  const entryKey = team === touch.team && i === touch.idx; // holder only; presser settles in
+  if (touch.n === 0 && !entryKey && f - touch.t0 < 30) { // settle from entry formation into first roles
+    const [ex, ez] = entryForm(team, i), w = smooth((f - touch.t0) / 30);
+    return { x: lerp(ex, cur.x, w), z: lerp(ez, cur.z, w), run: Math.max(cur.run, 0.75 * (1 - w)), kick: cur.kick, celeb: 0 };
+  }
+  const prev = TOUCHES[touch.n - 1];
+  // Crossfade role changes from the actual previous position so nobody snaps
+  // between jobs; holder/receiver/passer settle in 6f to stay with the ball.
+  let anticipating = false;
+  for (let k = touch.n + 1; k <= touch.n + 3; k++) {
+    const up = TOUCHES[k];
+    if (up && up.kind === 'pass' && team === (up.receiverTeam || up.team) && i === up.receiver) anticipating = true;
+  }
+  const keyRole = anticipating || (team === touch.team && i === touch.idx)
+    || (touch.kind === 'pass' && team === (touch.receiverTeam || touch.team) && i === touch.receiver);
+  if (prev && prev.t1 === touch.t0) {
+    const before = matchPosAt(touch.t0 - 1, team, i);
+    const dist = Math.hypot(cur.x - before.x, cur.z - before.z);
+    const blend = keyRole ? clamp(dist / 0.9, 4, 14) : clamp(dist / 0.28, 14, 80);
+    if (f - touch.t0 >= blend) return cur;
+    const w = smooth((f - touch.t0) / blend);
+    return { x: lerp(before.x, cur.x, w), z: lerp(before.z, cur.z, w),
+             run: Math.max(cur.run, before.run * (1 - w)), kick: cur.kick, celeb: 0 };
+  }
+  return cur;
+}
+const fulltimePos = (team, i) => team === 'boys'
+  ? { x: Math.cos(i / 11 * Math.PI * 2) * 6, z: Math.sin(i / 11 * Math.PI * 2) * 4.5, run: 0.3, kick: 0, celeb: 1 }
+  : { x: 13 + (i % 6) * 2.4 - 6, z: 9.5 + Math.floor(i / 6) * 2.6, run: 0, kick: 0, celeb: 0.5 };
 
 // one player's pitch-local position + state
 function playerLocal(f, team, i, ball) {
-  const [hx, hz] = slotPos(team, i), dir = team === 'boys' ? 1 : -1;
-  if (f < MATCH_A) { // entry: tunnel (south touchline) -> lineup row -> formation
+  const [hx, hz] = slotPos(team, i), teamDir = team === 'boys' ? 1 : -1;
+  if (f < MATCH_A) { // entry: tunnel -> lineup row (held for the lineup card) -> formation
     const lineX = (i - 5) * 3.1, lineZ = team === 'boys' ? -3.4 : 3.4;
-    const u1 = smooth(ramp(f, 15 + i * 7 + (team === 'girls' ? 35 : 0), 150 + i * 7 + (team === 'girls' ? 35 : 0)));
-    const u2 = smooth(ramp(f, MATCH_A - 75, MATCH_A - 8));
-    const x = lerp(lerp(lineX * 0.4, lineX, u1), hx, u2);
-    const z = lerp(lerp(19.5, lineZ, u1), hz, u2);
-    return { x, z, run: (u1 > 0 && u1 < 1) || (u2 > 0 && u2 < 1) ? 1 : 0, celeb: 0 };
+    const u1 = smooth(ramp(f, 25 + i * 9 + (team === 'girls' ? 45 : 0), 300 + i * 9 + (team === 'girls' ? 45 : 0)));
+    const u2 = smooth(ramp(f, MATCH_A - 90, MATCH_A - 10));
+    const form = entryForm(team, i);
+    const x = lerp(lerp(lineX * 0.4, lineX, u1), form[0], u2);
+    const z = lerp(lerp(19.5, lineZ, u1), form[1], u2);
+    return { x, z, run: (u1 > 0 && u1 < 1) || (u2 > 0 && u2 < 1) ? 0.75 : 0, kick: 0, celeb: 0 };
   }
-  const g = goalAt(f);
-  if (g && f >= g.f && f < g.f + 95) { // goal celebration / disappointment
-    if (team === g.team) {
+  const g = ATTACKS.find((a) => f >= a.f && f < a.f + 125);
+  if (g) { // goal celebration / disappointment, blended in and back out to play
+    let celebPos;
+    if (team === g.team && i === g.si) {
       const [sx, sz] = g.wp[3];
-      if (i === g.si) return { x: sx + g.dir * 2.2, z: sz + Math.sin((f - g.f) * 0.3) * 1.2, run: 0.4, celeb: 1 };
-      const a = i / 11 * Math.PI * 2, u = smooth(ramp(f, g.f, g.f + 45));
-      return { x: lerp(hx + ball.x * 0.2, sx + Math.cos(a) * 5.5, u), z: lerp(hz, sz + Math.sin(a) * 4.2, u), run: u < 1 ? 1 : 0, celeb: u };
+      celebPos = { x: sx + g.dir * 2.2, z: sz + Math.sin((f - g.f) * 0.3) * 1.2, run: 0.4, kick: 0, celeb: 1 };
+    } else if (team === g.team && g.joiners.includes(i)) { // nearest teammates mob the scorer
+      const [sx, sz] = g.wp[3], a = g.joiners.indexOf(i) / g.joiners.length * Math.PI * 2;
+      celebPos = { x: sx + Math.cos(a) * 5.5, z: sz + Math.sin(a) * 4.2, run: 0.6, kick: 0, celeb: 1 };
+    } else if (team === g.team) celebPos = { x: hx, z: hz, run: 0.3, kick: 0, celeb: 1 }; // celebrate in place
+    else celebPos = { x: hx * 0.92, z: hz, run: 0, kick: 0, celeb: -1 }; // heads down
+    const before = matchPosAt(g.f - 1, team, i), wIn = smooth(ramp(f, g.f, g.f + 38));
+    let pos = { x: lerp(before.x, celebPos.x, wIn), z: lerp(before.z, celebPos.z, wIn),
+                run: Math.max(celebPos.run, before.run * (1 - wIn)), kick: 0,
+                celeb: lerp(0, celebPos.celeb, wIn) };
+    if (f > g.f + 62) { // drift back to kickoff shape / full-time circle
+      const after = g.f === CLOCK_END ? fulltimePos(team, i) : matchPosAt(f, team, i);
+      const wOut = smooth(ramp(f, g.f + 62, g.f + 122));
+      pos = { x: lerp(pos.x, after.x, wOut), z: lerp(pos.z, after.z, wOut),
+              run: Math.max(pos.run, after.run * wOut), kick: 0, celeb: lerp(pos.celeb, after.celeb, wOut) };
     }
-    return { x: hx * 0.92, z: hz, run: 0, celeb: -1 }; // heads down
+    return pos;
   }
-  if (f >= CLOCK_END) { // full time: boys celebrate centre, girls applaud
-    if (team === 'boys') { const a = i / 11 * Math.PI * 2;
-      return { x: Math.cos(a) * 6, z: Math.sin(a) * 4.5, run: 0.3, celeb: 1 }; }
-    return { x: 13 + (i % 6) * 2.4 - 6, z: 9.5 + Math.floor(i / 6) * 2.6, run: 0, celeb: 0.5 };
-  }
-  // open play / attack: team shape shifts with the ball, nearest players press/run
-  let x = hx + ball.x * 0.30 + Math.sin(f * 0.021 + i * 1.7 + (team === 'girls' ? 9 : 0)) * 1.1;
-  let z = hz + ball.z * 0.22 + Math.cos(f * 0.017 + i * 2.3) * 0.9;
-  let run = 0.55;
-  if (i === 10) { x = hx; z = clamp(ball.z * 0.45, -3, 3); run = 0.15; } // GK tracks ball
-  if (g && team === g.team) { // attackers sprint to their waypoint / support runs
-    const k = g.chain.indexOf(i);
-    if (k >= 0 && k < 3) { const u = smooth(ramp(f, g.a0 + k * 42, g.a0 + k * 42 + 46));
-      x = lerp(x, g.wp[k][0], u); z = lerp(z, g.wp[k][1], u); run = 1; }
-    if (i === g.si) { const u = smooth(ramp(f, g.f - 85, g.f - 16));
-      x = lerp(x, g.wp[3][0], u); z = lerp(z, g.wp[3][1], u); run = 1; }
-  }
-  if (g && team !== g.team && i !== 10) { // defenders drop toward their goal
-    x = lerp(x, -g.dir * (17 + (i % 4) * 2.2), 0.55); run = 0.8;
-  }
-  return { x: clamp(x, -26, 26), z: clamp(z, -14.2, 14.2), run, celeb: 0 };
+  if (f >= CLOCK_END) return fulltimePos(team, i);
+  return matchPosAt(f, team, i);
 }
 
 // full match state for main.js (HUD, sprites, ball, flags, crowd)
-export function matchAt(f) {
+function matchAtRaw(f) {
   const ball = ballLocal(f);
   const [bx, bz] = pitchToWorld(ball.x, ball.z);
   const players = [];
   for (const team of ['boys', 'girls']) (team === 'boys' ? BOYS : GIRLS).forEach((name, i) => {
     const p = playerLocal(f, team, i, ball), [wx, wz] = pitchToWorld(p.x, p.z);
-    players.push({ name, team, i, lx: p.x, lz: p.z, x: wx, z: wz, run: p.run, celeb: p.celeb, gk: i === 10 });
+    players.push({ name, team, i, lx: p.x, lz: p.z, x: wx, z: wz, run: p.run, kick: p.kick || 0, celeb: p.celeb, gk: i === 10 });
   });
   // referees: centre ref follows play diagonally; linesmen patrol touchlines
   const refLocal = f < MATCH_A ? [0, 0] : [ball.x * 0.55, clamp(-ball.z * 0.7, -9, 9)];
@@ -445,16 +631,21 @@ export function matchAt(f) {
   const score = scored.length ? scored[scored.length - 1].score : [0, 0];
   const lastGoal = scored.length && f - scored[scored.length - 1].f < 100 ? scored[scored.length - 1] : null;
   const excitement = f < MATCH_A ? 0.75
-    : lastGoal ? 1 : (goalAt(f)?.shot ? 0.9 : f >= CLOCK_END ? 1 : 0.35 + 0.2 * Math.sin(f * 0.05));
-  return { ball: { lx: ball.x, lz: ball.z, x: bx, z: bz, y: ball.y }, players, refs,
+    : lastGoal ? 1 : (ball.shot ? 0.9 : f >= CLOCK_END ? 1 : 0.35 + 0.2 * Math.sin(f * 0.05));
+  return { ball: { lx: ball.x, lz: ball.z, x: bx, z: bz, y: ball.y, holder: ball.holder, receiver: ball.receiver }, players, refs,
     minute: minuteAt(f), score, lastGoal, excitement,
     phase: f < MATCH_A ? 'entry' : f < CLOCK_END ? 'match' : f < STATUE_A ? 'fulltime'
       : f < TOUR_A ? 'statue' : f < FIN_A ? 'tour' : 'fin' };
 }
+let matchCache = { f: -1, val: null };
+export function matchAt(f) {
+  if (matchCache.f === f) return matchCache.val;
+  const val = matchAtRaw(f); matchCache = { f, val }; return val;
+}
 export const contestAt = (f) => { const m = matchAt(f);
   return { confetti: m.phase === 'entry' ? 0.7 : m.lastGoal ? 1 : m.phase === 'statue' ? 1
     : m.phase === 'fulltime' || m.phase === 'fin' ? 0.7 : 0.12, excitement: m.excitement,
-    statue: smooth(ramp(f, STATUE_A + 25, STATUE_A + 95)) }; };
+    statue: smooth(ramp(f, STATUE_A + 5, STATUE_A + 55)) }; };
 
 const PRESETS = {
   day: { az: 135, el: 48, sky: '#c4d6f2', ground: '#55853f', hemi: 1.18, sun: '#fff1dc', sunI: 2.55, fog: '#cadcf0', fogNear: 140, fogFar: 1300,
@@ -463,7 +654,7 @@ const PRESETS = {
     skyTop: '#5f8fd2', skyHor: '#eed3ac', sunDisc: '#fff0c8', sunSize: 0.003, sat: 1.08, gain: '#fff8ee', waterDeep: '#2e5a86', waterShal: '#6ab0c8', glint: '#ffe2a8', vig: 0.18, shadowExt: 52 },
 };
 export const LIGHTS = PRESETS;
-const LKEYS = [[0,'day'],[STATUE_A,'day'],[FIN_A,'golden'],[TOTAL - 1,'golden']];
+const LKEYS = [[0,'day'],[FIN_A,'day'],[FIN_A + 240,'golden'],[TOTAL - 1,'golden']];
 const hexLerp = (a,b,t) => { const pa=[1,3,5].map(i=>parseInt(a.slice(i,i+2),16)), pb=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));
   return '#'+pa.map((v,i)=>Math.round(lerp(v,pb[i],t)).toString(16).padStart(2,'0')).join(''); };
 export const lightFor = (S, f) => {
@@ -487,11 +678,11 @@ export const camAt = (f) => {
   if (f < MATCH_A) { // entry: wide stadium -> push to the lineup rows
     const A = { pos: [STADIUM.x + 34, 52, STADIUM.z + 118], look: [STADIUM.x, 3, STADIUM.z], fov: 62 };
     const B = { pos: [STADIUM.x, 20, STADIUM.z + 52], look: [STADIUM.x, 2.2, STADIUM.z], fov: 54 };
-    c = mixCam(A, B, smooth(ramp(f, 0, MATCH_A - 70)));
+    c = mixCam(A, B, smooth(ramp(f, 170, MATCH_A - 60)));
   } else if (f < STATUE_A) { // broadcast view, pans with the ball, pushes in on goals
     const m = matchAt(f), lx = m.ball.lx;
     const push = m.lastGoal ? smooth(ramp(f, m.lastGoal.f, m.lastGoal.f + 30)) * (1 - smooth(ramp(f, m.lastGoal.f + 70, m.lastGoal.f + 100))) : 0;
-    const focusX = STADIUM.x + lx * 0.62, dist = 80 - push * 24, hgt = 42 - push * 15;
+    const focusX = STADIUM.x + lx * 0.62, dist = 64 - push * 18, hgt = 34 - push * 12;
     const u = smooth(ramp(f, MATCH_A, MATCH_A + 60));
     const A = { pos: [STADIUM.x, 20, STADIUM.z + 52], look: [STADIUM.x, 2.2, STADIUM.z], fov: 54 };
     const B = { pos: [focusX, hgt, STADIUM.z + dist], look: [focusX, 0.5, STADIUM.z - 4], fov: 50 };
@@ -516,7 +707,7 @@ export const camAt = (f) => {
     }
   } else { // finale pull-back over the whole city
     const A = stopCam(STOPS.length - 1), B = { pos: [-118, 108, 192], look: [-8, -6, -2], fov: 62 };
-    c = mixCam(A, B, smooth(ramp(f, FIN_A, TOTAL - 1)));
+    c = mixCam(A, B, smooth(ramp(f, FIN_A, FIN_A + 260))); // pull back, then hold under the finale card
   }
   c.shadowAt = c.look; return c;
 };
@@ -568,7 +759,8 @@ export const actorsAt=(f,T)=>{
         bob: q(id.bob + (pl.run > 0.1 ? Math.abs(Math.sin(f * 0.62 + seed)) * 0.055 * pl.run : 0)
              + (celeb ? Math.abs(Math.sin(f * 0.42 + seed)) * 0.1 : 0), 3),
         tilt: q(id.tilt + (sad ? 5 : pl.run * 2.5), 1), headTilt: q(id.headTilt + (sad ? 8 : 0), 1),
-        step: pl.run > 0.1 ? q((f / 9 + seed * 0.37) % 1, 2) : 0,
+        step: pl.run > 0.1 ? q((f * (0.045 + 0.075 * pl.run) + seed * 0.37) % 1, 2) : 0,
+        run: q(pl.run, 2), kick: q(pl.kick || 0, 2),
         ...(celeb ? { L: 'up', R: 'up' } : pl.celeb === 0.5 ? clapOpts(f, seed) : { L: 'hang', R: 'hang' }) };
       out.push(R(T, kitFor(pl.team, pl.i, pl.gk), o, [pl.x, 0, pl.z],
         { s: 1.18, tint, order: 3, name: pl.name }));
@@ -580,16 +772,17 @@ export const actorsAt=(f,T)=>{
       const o = { seed, expr: 'smile', blink: blinkAt(fq, seed), bob: q(id.bob, 3),
         tilt: q(id.tilt, 1), headTilt: q(id.headTilt, 1),
         step: f >= MATCH_A && f < CLOCK_END ? q((f / 11 + ri) % 1, 2) : 0,
+        run: f >= MATCH_A && f < CLOCK_END ? 0.6 : 0, kick: 0,
         ...(pointing ? { L: 'hang', R: 'point' } : ri > 0 ? { L: 'hang', R: 'up' } : { L: 'hang', R: 'hang' }) };
       out.push(R(T, REF_KIT, o, [r.x, 0, r.z], { s: 1.18, tint, order: 3, name: 'ref' + ri }));
     });
   }
   if (f >= STATUE_A && f < TOUR_A) {
     // statue celebration: golden winner figure rises on the pedestal, boys around, girls applaud
-    const rise = smooth(ramp(f, STATUE_A + 25, STATUE_A + 95));
+    const rise = smooth(ramp(f, STATUE_A + 5, STATUE_A + 55));
     const o = { seed: 800, expr: 'laugh', blink: 0, bob: 0, tilt: 0, headTilt: 0, step: 0, L: 'up', R: 'up' };
     out.push(R(T, { tunic: '#e8b84a', skin: '#ffd94a', hair: '#c9922e', pants: '#c9922e', crown: true, scarf: '#c23b2e' },
-      o, [PEDESTAL[0], 4.15 - (1 - rise) * 2.6, PEDESTAL[1]], { s: 1.9 * Math.max(0.01, rise), tint: '#ffe9a8', order: 4, name: 'statue' }));
+      o,  [PEDESTAL[0], 3.1 - (1 - rise) * 1.2, PEDESTAL[1]], { s: 2.1 * Math.max(0.35, rise), tint: '#ffe9a8', order: 4, name: 'statue' }));
     BOYS.forEach((name, i) => { const a = i / 11 * Math.PI * 2, seed = 600 + i, id = idle(fq, seed);
       const o2 = { seed, expr: 'laugh', blink: blinkAt(fq, seed),
         bob: q(id.bob + Math.abs(Math.sin(f * 0.42 + seed)) * 0.1, 3), tilt: q(id.tilt, 1), headTilt: q(id.headTilt, 1), step: 0, L: 'up', R: 'up' };
@@ -611,7 +804,7 @@ export const actorsAt=(f,T)=>{
       const celebrate=f>FIN_A, featured=!!h.role;
       const o={seed:r.seed,expr:celebrate?'laugh':(fq+r.seed)%150<60?'grin':'smile',blink:blinkAt(fq,r.seed),
         bob:q(id.bob+(walking?Math.abs(Math.sin(f*0.57+r.seed))*0.05:0),3),tilt:q(id.tilt,1),headTilt:q(id.headTilt,1),
-        step:walking?q((f/11+r.seed*0.37)%1,2):0,
+        step:walking?q((f/11+r.seed*0.37)%1,2):0,run:walking?0.55:0,kick:0,
         ...(celebrate?{L:'up',R:'up'}:featured?waveOpts(f,r.seed):walking?{L:'hang',R:'hang'}:waveOpts(f,r.seed+40))};
       out.push(R(T,r.who,o,[x,0,z],{s:0.98,tint,order:2}));
     }
