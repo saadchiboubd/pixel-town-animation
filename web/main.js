@@ -83,7 +83,7 @@ sky.userData.sky = true; scene.add(sky);
 // ---------- lights ----------
 const hemi = new THREE.HemisphereLight('#ffffff', '#ffffff', 1); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffffff', 2); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03; sun.shadow.radius = 2;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.09; sun.shadow.radius = 2;
 scene.add(sun); scene.add(sun.target);
 scene.fog = new THREE.Fog('#ffffff', 40, 600);
 
@@ -235,7 +235,7 @@ const houses3d = CITY.houses.map((h) => {
   if (h.role) {
     const FZ = h.d / 2; // facade plane
     const label = (txt, bg, lz = 0.62, ly = 2.4) => { const lm = new THREE.MeshBasicMaterial({ map: P.tex(P.signBoard(txt, bg)), fog: true });
-      lm.map.wrapS = lm.map.wrapT = THREE.ClampToEdgeWrapping; lm.map.anisotropy = 8;
+      lm.map.wrapS = lm.map.wrapT = THREE.ClampToEdgeWrapping; lm.map.anisotropy = 16;
       add(box(4.5, 1.18, 0.08), M.wood, 0, ly, FZ + lz, g, { cast: false });
       add(new THREE.PlaneGeometry(4.32, 1.08), lm, 0, ly, FZ + lz + 0.05, g, { cast: false }); };
     const awning = (c1, c2) => { const am = new THREE.MeshToonMaterial({ gradientMap: grad, map: P.tex(P.awning(c1, c2), 3, 1), side: THREE.DoubleSide });
@@ -567,7 +567,7 @@ const saplings = TREES.map((tr, i) => {
 });
 function bigSign(txt, bg, w = 16) {
   const lm = new THREE.MeshBasicMaterial({ map: P.tex(P.signBoard(txt, bg)), fog: true });
-  lm.map.wrapS = lm.map.wrapT = THREE.ClampToEdgeWrapping; lm.map.anisotropy = 8;
+  lm.map.wrapS = lm.map.wrapT = THREE.ClampToEdgeWrapping; lm.map.anisotropy = 16;
   const grp = new THREE.Group();
   add(box(w + 0.4, w / 4 + 0.4, 0.25), M.wood, 0, 0, -0.15, grp, { cast: false });
   add(new THREE.PlaneGeometry(w, w / 4), lm, 0, 0, 0, grp, { cast: false });
@@ -814,7 +814,7 @@ roadSign('مركز الشرطة 👮', '#1e3a8a', POLICE.x - 34, POLICE.z + 30, 
   bg2.font = '700 64px Arial, sans-serif'; bg2.fillStyle = '#cfe8ff';
   bg2.fillText('العلم نور', 700, 455);
   const boardTex = new THREE.CanvasTexture(bc); boardTex.colorSpace = THREE.SRGBColorSpace;
-  boardTex.wrapS = boardTex.wrapT = THREE.ClampToEdgeWrapping; boardTex.anisotropy = 8;
+  boardTex.wrapS = boardTex.wrapT = THREE.ClampToEdgeWrapping; boardTex.anisotropy = 16;
   add(box(21, 9, 0.5), M.wood, 0, 7.6, -15.6, g, { cast: false });
   add(new THREE.PlaneGeometry(19.5, 8.2), new THREE.MeshBasicMaterial({ map: boardTex, fog: true }), 0, 7.6, -15.3, g, { cast: false });
   // side posters
@@ -947,15 +947,15 @@ roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
 
   // ===== grounds: forecourt, driveway, ER lane, parking, markings =====
   const pave = B(96, 0.35, 42, toon({ color: '#b9c2c9' }), 0, 0.05, -38); pave.receiveShadow = true;
-  B(96, 0.4, 3, tealD, 0, 0.08, -18.6);                                   // building apron stripe
-  B(15, 0.42, 40, toon({ color: '#4a5058' }), 0, 0.1, -38);             // central driveway asphalt
-  B(13, 0.42, 34, toon({ color: '#5a4a4e' }), -19, 0.1, -36);           // ER lane
-  for (let i = 0; i < 6; i++) B(0.55, 0.46, 3.2, whiteM, 0, 0.12, -24 - i * 6);   // driveway dashes
-  for (let i = 0; i < 5; i++) B(0.55, 0.46, 3.2, redM, -19, 0.12, -26 - i * 6);   // ER lane dashes
-  for (let i = 0; i < 7; i++) B(1.6, 0.46, 5.5, whiteM, -6.3 + i * 2.1, 0.13, -27); // zebra crossing
-  B(30, 0.42, 30, toon({ color: '#565e66' }), 31, 0.1, -38);            // parking asphalt (east)
-  for (let i = 0; i < 6; i++) { B(0.4, 0.46, 11, whiteM, 18.5 + i * 5, 0.12, -30); B(0.4, 0.46, 11, whiteM, 18.5 + i * 5, 0.12, -47); }
-  B(30, 0.46, 0.5, whiteM, 31, 0.12, -38.5);
+  B(96, 0.4, 3, tealD, 0, 0.22, -18.6);                                   // building apron stripe
+  B(15, 0.42, 40, toon({ color: '#4a5058', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 0, 0.34, -38);             // central driveway asphalt
+  B(13, 0.42, 34, toon({ color: '#5a4a4e', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), -19, 0.34, -36);           // ER lane
+  for (let i = 0; i < 6; i++) B(0.55, 0.46, 3.2, whiteM, 0, 0.55, -24 - i * 6);   // driveway dashes
+  for (let i = 0; i < 5; i++) B(0.55, 0.46, 3.2, redM, -19, 0.55, -26 - i * 6);   // ER lane dashes
+  for (let i = 0; i < 7; i++) B(1.6, 0.46, 5.5, whiteM, -6.3 + i * 2.1, 0.55, -27); // zebra crossing
+  B(30, 0.42, 30, toon({ color: '#565e66', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 31, 0.34, -38);            // parking asphalt (east)
+  for (let i = 0; i < 6; i++) { B(0.4, 0.46, 11, whiteM, 18.5 + i * 5, 0.55, -30); B(0.4, 0.46, 11, whiteM, 18.5 + i * 5, 0.55, -47); }
+  B(30, 0.46, 0.5, whiteM, 31, 0.55, -38.5);
   SG('مواقف السيارات 🅿️', '#34495e', 10, 31, 5.2, -52.5);
   for (const px of [17, 45]) B(0.35, 5.2, 0.35, steelM, px, 2.6, -52.5);
   // wheelchair ramp + rails at main entrance
@@ -1048,7 +1048,7 @@ roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
   B(4.4, 6.8, 0.3, darkM, -18.5, 3.9, -18.2);                          // dark open ER doorway
   SG('مستعجلات 24/24', '#b81f34', 7.5, -18.5, 6.9, -18.6);
   // ambulance bay marking under canopy
-  B(14, 0.46, 0.7, redM, -18.5, 0.14, -27.6); B(0.7, 0.46, 9, redM, -25.5, 0.14, -23.2); B(0.7, 0.46, 9, redM, -11.5, 0.14, -23.2);
+  B(14, 0.46, 0.7, redM, -18.5, 0.55, -27.6); B(0.7, 0.46, 9, redM, -25.5, 0.55, -23.2); B(0.7, 0.46, 9, redM, -11.5, 0.55, -23.2);
 
   // ===== main entrance (centre): glass curtain, canopy, open sliding doors =====
   B(21, 0.7, 8.5, tealM, 0, 8.5, -21.8);
@@ -1083,8 +1083,8 @@ roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
     add(new THREE.SphereGeometry(0.55, 10, 8), litM, lx, 7.8, lz, g, { cast: false }); }
 
   // ===== ambulances (detailed) + parked cars =====
-  function ambulance(x, z, ry, lightOn) {
-    const a = new THREE.Group(); a.position.set(x, 0, z); a.rotation.y = ry; g.add(a);
+  function ambulance(x, z, ry, lightOn, gy = 0.55) {
+    const a = new THREE.Group(); a.position.set(x, gy, z); a.rotation.y = ry; g.add(a);
     const A = (w, h, d, m, px, py, pz) => add(box(w, h, d), m, px, py, pz, a, { cast: false });
     A(10.5, 4.3, 4.4, whiteM, -1.2, 3.35, 0);                          // patient box
     A(10.6, 0.9, 4.5, redM, -1.2, 2.2, 0);                             // red stripe
@@ -1112,22 +1112,22 @@ roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
   }
   ambulance(-18.5, -23.5, Math.PI / 2, true);                          // in ER bay, nose out
   ambulance(31, -30.5, 0, false);                                      // parked east
-  ambulance(-33, -44, 0.35, false);                                    // spare by fence
-  function car(x, z, col, ry = 0) { const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c);
+  ambulance(-33, -44, 0.35, false, 0.225);                                    // spare by fence
+  function car(x, z, col, ry = 0, gy = 0.55) { const c = new THREE.Group(); c.position.set(x, gy, z); c.rotation.y = ry; g.add(c);
     add(box(6.8, 1.5, 3.1), toon({ color: col }), 0, 1.25, 0, c);
     add(box(3.6, 1.35, 2.9), new THREE.MeshBasicMaterial({ color: '#2b3a4a', fog: true }), -0.2, 2.55, 0, c, { cast: false });
     for (const wx of [-2.3, 2.3]) for (const wz of [-1.6, 1.6]) {
       const wh = add(new THREE.CylinderGeometry(0.72, 0.72, 0.45, 14), toon({ color: '#1c1e24' }), wx, 0.72, wz, c);
       wh.rotation.x = Math.PI / 2; } }
   car(21, -30.5, '#3a9ad8'); car(41, -30.5, '#e8a13a'); car(23.5, -47, '#d94f7a', Math.PI);
-  car(36, -47, '#7ac74f', Math.PI); car(-38, -36, '#9a6fe0', Math.PI / 2);
+  car(36, -47, '#7ac74f', Math.PI); car(-38, -36, '#9a6fe0', Math.PI / 2, 0.225);
 
   // ===== interior: floor tiles, corridor, ceiling lights, wall panels =====
   const floor = B(52, 0.3, 35, toon({ color: '#e8f2f4' }), 0, 0.85, 0); floor.receiveShadow = true;
-  for (let i = -6; i <= 6; i++) B(0.28, 0.34, 35, toon({ color: '#bcd8de' }), i * 4, 0.87, 0);
-  for (let i = -4; i <= 4; i++) B(52, 0.34, 0.28, toon({ color: '#bcd8de' }), 0, 0.87, i * 4);
-  B(3.2, 0.38, 34, toon({ color: '#5aa8b8' }), 0, 0.9, 0);              // central corridor runner
-  B(0.5, 0.4, 34, redM, -8.2, 0.9, 0);                                 // red line to ER
+  for (let i = -6; i <= 6; i++) B(0.28, 0.34, 35, toon({ color: '#bcd8de' }), i * 4, 0.97, 0);
+  for (let i = -4; i <= 4; i++) B(52, 0.34, 0.28, toon({ color: '#bcd8de' }), 0, 0.97, i * 4);
+  B(3.2, 0.38, 34, toon({ color: '#5aa8b8' }), 0, 1.08, 0);              // central corridor runner
+  B(0.5, 0.4, 34, redM, -8.2, 1.08, 0);                                 // red line to ER
   B(52, 2.2, 0.5, tealM, 0, 2.0, 16.8);                                // back wall wainscot
   B(52, 0.7, 0.5, tealD, 0, 8.6, 16.8);
   for (const sx of [-25.8, 25.8]) { B(0.5, 2.2, 35, tealM, sx, 2.0, 0); B(0.5, 0.7, 35, tealD, sx, 8.6, 0); }
@@ -1463,13 +1463,13 @@ const teacherSprites = TEACHERS.map((n) => nameSprite(n, 'rgba(14,110,120,.9)', 
 const officerSprites = OFFICERS.map((n) => nameSprite(n, 'rgba(20,44,110,.9)', 0.78));
 
 // ---------- cards ----------
-const CW = 600, CH = 1000, CM = 2.25; // canvas px, card height in metres (design 600x1000 -> 2.25 m)
+const CW = 900, CH = 1500, CM = 2.25; // canvas px, card height in metres (design 600x1000 -> 2.25 m)
 const cardGeo = new THREE.PlaneGeometry(CM * 0.6, CM); cardGeo.translate(0, CM / 2 - CM * 0.025, 0);
 const blobTex = P.tex(P.radial('20,14,30', 0.6));
 class Card {
   constructor(scale = 1) {
     [this.c, this.g] = (() => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return [c, c.getContext('2d')]; })();
-    this.t = new THREE.CanvasTexture(this.c); this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 8;
+    this.t = new THREE.CanvasTexture(this.c); this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 16;
     this.mat = new THREE.MeshBasicMaterial({ map: this.t, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, fog: true });
     this.mesh = new THREE.Mesh(cardGeo, this.mat); this.mesh.userData.nd = cardNd(this.t); this.mesh.castShadow = true;
     this.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: this.t, alphaTest: 0.5 });
@@ -1486,8 +1486,8 @@ class Card {
 const cards = []; const getCard = (i) => cards[i] || (cards[i] = new Card());
 
 // ---------- render targets & post ----------
-const rtColor = new THREE.WebGLRenderTarget(W, H, { samples: 4 }); // v2 MSAA
-const rtNd = new THREE.WebGLRenderTarget(W >> 1, H >> 1, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+const rtColor = new THREE.WebGLRenderTarget(W, H, { samples: 8 }); // v2 MSAA
+const rtNd = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
 const rtInk = new THREE.WebGLRenderTarget(W, H, {});
 const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), fsGeo = new THREE.PlaneGeometry(2, 2);
 const fs = (mat) => { const s = new THREE.Scene(); s.add(new THREE.Mesh(fsGeo, mat)); return s; };
@@ -1654,7 +1654,7 @@ window.renderFrame = (f) => {
   sky.position.copy(camera.position);
   for (const c of clouds) c.quaternion.copy(camera.quaternion);
   // pass A: colour
-  if (f % 4 === 0) renderer.shadowMap.needsUpdate = true;
+  renderer.shadowMap.needsUpdate = true; // every frame: no shadow stepping flicker
   renderer.setRenderTarget(rtColor); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
   // pass B: normal + depth
   const fog = scene.fog; scene.fog = null; const sm = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false; renderer.shadowMap.autoUpdate = false;

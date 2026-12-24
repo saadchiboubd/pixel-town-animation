@@ -5,7 +5,7 @@ export const rng = (seed) => { let s = seed >>> 0 || 1; return () => ((s = (s * 
 const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 export const tex = (c, rx = 1, ry = 1) => {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t;
 };
 const hsl = (h, s, l, a = 1) => `hsla(${h},${s}%,${l}%,${a})`;
 const speckle = (g, w, h, r, n, cols, rad = [1, 3]) => { for (let i = 0; i < n; i++) { g.fillStyle = cols[(r() * cols.length) | 0]; g.beginPath(); g.ellipse(r() * w, r() * h, rad[0] + r() * rad[1], rad[0] + r() * rad[1] * 0.7, r() * 3, 0, 7); g.fill(); } };
@@ -197,7 +197,7 @@ export function awning(a = '#c23b2e', b = '#f4e3c2') {
 }
 /** diegetic house sign: painted board, @username. Drawn normally; facade plane faces camera. */
 export function signBoard(name, bg = '#5a3a24') {
-  const [c, g] = cv(1024, 256), r = rng(name.length * 31 + 7); // v2 hi-res sign texture
+  const [c, g] = cv(2048, 512), r = rng(name.length * 31 + 7); g.scale(2, 2); // hi-res sign texture
   g.fillStyle = bg; g.fillRect(0, 0, 1024, 256);
   for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(0,0,0,${.08 + r() * .12})`; g.lineWidth = 3 + r() * 5; g.beginPath(); const y = r() * 256; g.moveTo(0, y); g.bezierCurveTo(320, y + r() * 12 - 6, 700, y + r() * 12 - 6, 1024, y); g.stroke(); }
   g.strokeStyle = '#e8c47a'; g.lineWidth = 13; g.strokeRect(18, 18, 988, 220);
