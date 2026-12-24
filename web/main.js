@@ -1089,7 +1089,7 @@ function nameSprite(name, bg, k = 1) {
   sp.scale.set(w, w * 176 / 768, 1); sp.renderOrder = 8; sp.userData.ndSkip = true; scene.add(sp); return sp;
 }
 const teacherSprites = TEACHERS.map((n) => nameSprite(n, 'rgba(14,110,120,.9)', 0.72));
-const officerSprites = OFFICERS.map((n) => nameSprite(n, 'rgba(20,44,110,.9)', 0.88));
+const officerSprites = OFFICERS.map((n) => nameSprite(n, 'rgba(20,44,110,.9)', 0.78));
 
 // ---------- cards ----------
 const CW = 600, CH = 1000, CM = 2.25; // canvas px, card height in metres (design 600x1000 -> 2.25 m)
@@ -1179,15 +1179,15 @@ function txt(g, t, x, y, size, col = '#fff', align = 'center', weight = 900) {
   g.shadowBlur = 0; g.shadowOffsetY = 0; }
 function drawHUD(f) {
   // HUD switches at VISUAL cue frames (before spoken sentence), not sentence start
-  const phase = f < EXPAND_A ? 0 : f < SCHOOL_A ? 1 : f < 557 ? 2 : f < 815 ? 3
-    : f < 1074 ? 4 : f < 1313 ? 5 : f < 1572 ? 6 : 7;
-  const key = phase + '|' + (f >= 427 && f < 557 ? 1 : 0);
+  const phase = f < EXPAND_A ? 0 : f < SCHOOL_A ? 1 : f < 506 ? 2 : f < 741 ? 3
+    : f < 976 ? 4 : f < 1194 ? 5 : f < 1429 ? 6 : 7;
+  const key = phase + '|' + (f >= 388 && f < 506 ? 1 : 0);
   if (key === hudKey) return; hudKey = key;
   const g = hudG; g.clearRect(0, 0, W, H);
   if (phase === 0) { // hook from frame 0
     rr(g, 60, 120, 960, 300, 40, 'rgba(14,16,26,.88)', '#ffd94a');
-    txt(g, 'اخترنا أستاذًا واحدًا', 540, 205, 72, '#ffd94a');
-    txt(g, 'و3 ضباط! 🏫👮', 540, 300, 76, '#ffffff');
+    txt(g, 'اخترنا أستاذين', 540, 205, 72, '#ffd94a');
+    txt(g, 'و5 ضباط! 🏫👮', 540, 300, 76, '#ffffff');
     txt(g, 'مدينة السكان تتوسع 🏙️', 540, 382, 44, '#cfd8ff');
   }
   if (phase === 1) {
@@ -1201,7 +1201,7 @@ function drawHUD(f) {
   }
   if (phase === 3) {
     rr(g, 60, 96, 700, 130, 34, 'rgba(14,90,100,.88)', '#ffffff');
-    txt(g, 'الأستاذ يعلم الأطفال 🏫', 410, 163, 48);
+    txt(g, 'الأستاذان يعلمان الأطفال 🏫', 410, 163, 48);
   }
   if (phase === 4) {
     rr(g, 60, 96, 700, 130, 34, 'rgba(20,44,110,.88)', '#ffffff');
@@ -1215,7 +1215,7 @@ function drawHUD(f) {
     rr(g, 60, 96, 860, 130, 34, 'rgba(14,16,26,.85)', '#ffd94a');
     txt(g, 'كل متابع ساكن له بيت 🏠', 490, 163, 50, '#ffd94a');
   }
-  if (f >= 427 && f < 557) { // credit card BEFORE spoken thanks (~486), middle only
+  if (f >= 388 && f < 506) { // credit card BEFORE spoken thanks (~403), middle only
     rr(g, 110, 1400, 860, 300, 36, 'rgba(14,16,26,.9)', '#ffd94a');
     txt(g, 'شكراً لصاحبتي الفكرتين 💡', 540, 1472, 46, '#ffd94a');
     txt(g, '🏫 @__mar__yam69', 540, 1552, 50);

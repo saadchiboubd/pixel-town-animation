@@ -6,10 +6,10 @@
 // houses, one continuous camera, 1080x1920 30fps, no birds, grounded y=0.
 import { M, idle, blinkAt, q, clamp, lerp, ramp } from './motion.js';
 export const FPS = 30, DECK = 0;
-// ep8 v2 REAL: 1980f / 66s @30fps. Approved 60s timeline scaled x1.1 to measured Enzo voice 64.26s (ends ~1.7s before end, no voice slowdown).
+// ep8 v2 REAL final roster: 1800f / 60s @30fps. 2 teachers + 5 officers (forever____y10, __mar__yam69 officers; v_3_abde teacher — per Saad).
 // Real added content, no slow-motion. Keep middle name card + spoken thanks once; NO finale thanks.
-export const TOTAL = 1980;
-export const HOOK_A=0, EXPAND_A=92, SCHOOL_A=443, CLASS_A=573, TRAVEL_A=832, POLICE_A=880, LIFE_A=1090, HOUSES_A=1330, FIN_A=1588;
+export const TOTAL = 1800;
+export const HOOK_A=0, EXPAND_A=84, SCHOOL_A=403, CLASS_A=521, TRAVEL_A=756, POLICE_A=800, LIFE_A=991, HOUSES_A=1209, FIN_A=1444;
 export const SHOTS = [{ id: 'one', a: 0, b: TOTAL - 1 }];
 export const shotAt = (f) => SHOTS[0];
 const smooth = M.smooth;
@@ -293,15 +293,15 @@ for (let i = 0; i < 14; i++) { const phi = -0.95 + i * 0.145, d = sectorDir(phi)
 export const doorPos = (h, out = 1.15) => [h.x + Math.sin(h.rot)*(h.d/2+out), h.z + Math.cos(h.rot)*(h.d/2+out)];
 
 // ---------- ep8 v2 timeline ----------
-export const TEACHERS = ['wadie__tal_bi_44'];
-export const OFFICERS = ['jr___mk_','nihalll_elf','chochita_chams'];
-export const teacherPos = (i) => [SCHOOL.x + (i - (TEACHERS.length - 1) / 2) * 4.5, 0.95, SCHOOL.z - 9.2];
+export const TEACHERS = ['wadie__tal_bi_44','v_3_abde'];
+export const OFFICERS = ['jr___mk_','nihalll_elf','chochita_chams','forever____y10','__mar__yam69'];
+export const teacherPos = (i) => [SCHOOL.x + (i - (TEACHERS.length - 1) / 2) * 6.2, 0.95, SCHOOL.z - 9.2];
 export const kidPos = (i) => [SCHOOL.x + [-7.5,-2.5,2.5,7.5][i%4] + (i<4?-1.6:1.6), 0.55, SCHOOL.z - 6.5 + Math.floor(i/4)*5.2];
 export const officerPos = (f,i) => {
-  // real team of 3: each patrols a short stretch around his own post so all
-  // three named officers stay in the close shot, names never overlapping
-  const base = POLICE.x + (i - (OFFICERS.length - 1) / 2) * 7.5;
-  const span = 4, speed = 0.045 + i*0.008;
+  // real team of 5: each patrols a short stretch around his own post so all
+  // five named officers stay in the close shot, names never overlapping
+  const base = POLICE.x + (i - (OFFICERS.length - 1) / 2) * 5.7;
+  const span = 1.2, speed = 0.045 + i*0.008;
   const u = ((f*speed + i*4) % (span*2));
   const x = base - span/2 + (u < span ? u : span*2-u);
   return [x, 0, POLICE.z + 20 + (i%2)*2.5];
@@ -337,27 +337,27 @@ export const lightFor = (S, f) => {
 // house arcs close -> finale wide once (slow orbit, never a frozen repeat).
 const CAMKEYS = [
   [0,    [0,40,98],        [0,4,-12],          58],
-  [91,   [-18,34,88],      [-28,4,0],          57],
-  [143,  [-86,26,92],      [-128,5,30],        56],
-  [187,  [SCHOOL.x+42,19,SCHOOL.z+82], [SCHOOL.x-4,7,SCHOOL.z+2], 55],
-  [226,  [54,13,58],       [132,4,44],         56],
-  [255,  [POLICE.x+38,16,POLICE.z+62], [POLICE.x,7,POLICE.z+6], 54],
-  [330,  [72,36,134],      [8,2,16],           60],
-  [427,  [-6,86,178],      [0,0,18],           66],
-  [495,  [-96,34,104],     [-140,6,30],        58],
-  [557,  [SCHOOL.x+10,6.8,SCHOOL.z+18], [SCHOOL.x-1,3.6,SCHOOL.z-12], 58],
-  [649,  [SCHOOL.x-8,5.6,SCHOOL.z+12],  [SCHOOL.x+2,3.2,SCHOOL.z-11], 58],
-  [748,  [SCHOOL.x+8,4.8,SCHOOL.z+8],   [SCHOOL.x-4,3.0,SCHOOL.z-11], 56],
-  [815,  [POLICE.x-42,26,POLICE.z+104], [POLICE.x,5,POLICE.z+12], 56],
-  [935,  [POLICE.x+6,7,POLICE.z+58],   [POLICE.x,4,POLICE.z+20], 54],
-  [1018,  [POLICE.x+30,12,POLICE.z+78],  [POLICE.x+10,2,POLICE.z+36], 54],
-  [1111, [34,24,82],       [0,3,4],            57],
-  [1232, [-24,20,66],      [-4,3,-2],          56],
-  [1313, [-52,13,-2],      [-30,5,-48],        54],
-  [1452, [18,18,34],       [26,5,-42],         56],
-  [1572, [-34,48,154],     [0,0,-22],          62],
-  [1815, [18,54,168],      [0,0,-26],          63],
-  [1979, [30,56,164],      [0,0,-26],          63],
+  [83,   [-18,34,88],      [-28,4,0],          57],
+  [130,  [-86,26,92],      [-128,5,30],        56],
+  [170,  [SCHOOL.x+42,19,SCHOOL.z+82], [SCHOOL.x-4,7,SCHOOL.z+2], 55],
+  [205,  [54,13,58],       [132,4,44],         56],
+  [232,  [POLICE.x+38,16,POLICE.z+62], [POLICE.x,7,POLICE.z+6], 54],
+  [300,  [72,36,134],      [8,2,16],           60],
+  [388,  [-6,86,178],      [0,0,18],           66],
+  [450,  [-96,34,104],     [-140,6,30],        58],
+  [506,  [SCHOOL.x+10,6.8,SCHOOL.z+18], [SCHOOL.x-1,3.6,SCHOOL.z-12], 58],
+  [590,  [SCHOOL.x-8,5.6,SCHOOL.z+12],  [SCHOOL.x+2,3.2,SCHOOL.z-11], 58],
+  [680,  [SCHOOL.x+8,4.8,SCHOOL.z+8],   [SCHOOL.x-4,3.0,SCHOOL.z-11], 56],
+  [741,  [POLICE.x-42,26,POLICE.z+104], [POLICE.x,5,POLICE.z+12], 56],
+  [850,  [POLICE.x+2,10,POLICE.z+86],   [POLICE.x,4,POLICE.z+18], 54],
+  [925,  [POLICE.x+30,12,POLICE.z+78],  [POLICE.x+10,2,POLICE.z+36], 54],
+  [1010, [34,24,82],       [0,3,4],            57],
+  [1120, [-24,20,66],      [-4,3,-2],          56],
+  [1194, [-52,13,-2],      [-30,5,-48],        54],
+  [1320, [18,18,34],       [26,5,-42],         56],
+  [1429, [-34,48,154],     [0,0,-22],          62],
+  [1650, [18,54,168],      [0,0,-26],          63],
+  [1799, [30,56,164],      [0,0,-26],          63],
 ];
 const smoother = (t) => { t=Math.max(0,Math.min(1,t)); return t*t*t*(t*(t*6-15)+10); };
 export const camAt = (f) => {
@@ -405,7 +405,7 @@ export const actorsAt=(f,T)=>{
   TEACHERS.forEach((name,i)=>{
     const seed=900+i, id=idle(fq,seed);
     const o={seed,expr:'grin',blink:blinkAt(fq,seed),bob:q(id.bob,3),tilt:q(id.tilt,1),headTilt:q(id.headTilt,1),
-      step:0,run:0,kick:0, ...(f>=682 ? (i%2?{L:'up',R:'point'}:{L:'point',R:'up'})
+      step:0,run:0,kick:0, ...(f>=620 ? (i%2?{L:'up',R:'point'}:{L:'point',R:'up'})
         : (i%2?{L:'point',R:'hang'}:{L:'hang',R:'point'}))};
     out.push(R(T,{tunic:TEACHER_COLS[i % TEACHER_COLS.length],skin:SKINS[i%6],hair:HAIRS[(i+1)%6],pants:'#2e2e38'},o,teacherPos(i),
       {s:1.72,order:3,name:'teacher-'+name}));

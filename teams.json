@@ -1,11 +1,17 @@
 {
  "episode": 8,
- "status": "REAL volunteers from ep7 comments, read live 2026-12-24 (15 of 17 displayed readable; 2 not rendered)",
+ "status": "REAL volunteers from ep7 comments, read live 2026-12-24; forever____y10 («انا») officer, __mar__yam69 officer, v_3_abde teacher — all per Saad orders 2026-12-24. Final: 2 teachers + 5 officers.",
  "teachers": [
   {
    "username": "wadie__tal_bi_44",
    "resident_number": 236,
    "comment": "استاد"
+  },
+  {
+   "username": "v_3_abde",
+   "resident_number": null,
+   "comment": "انا ضابط شرطة او معلم👏",
+   "note": "made teacher per Saad order"
   }
  ],
  "officers": [
@@ -23,19 +29,21 @@
    "username": "chochita_chams",
    "resident_number": 137,
    "comment": "انا ضابطة"
-  }
- ],
- "ambiguous_not_assigned": [
+  },
   {
-   "username": "v_3_abde",
-   "comment": "انا ضابط شرطة او معلم👏",
-   "why": "both roles"
+   "username": "forever____y10",
+   "resident_number": null,
+   "comment": "انا",
+   "note": "added as officer per Saad order"
   },
   {
    "username": "__mar__yam69",
+   "resident_number": 5,
    "comment": "Qna dabita aw modirat lmadrada",
-   "why": "officer or school director"
-  },
+   "note": "added as officer per Saad order; also school-idea credit"
+  }
+ ],
+ "ambiguous_not_assigned": [
   {
    "username": "_1_ilyas",
    "comment": "انا رأيس مركز الشرطة",
