@@ -1,0 +1,18 @@
+name: unpack-temp
+on: push
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack and clean up
+        run: |
+          unzip -o ep9-render-pack.zip
+          rm -f ep9-render-pack.zip .github/workflows/unpack-temp.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Unpack ep9 render pack (flicker fix)" || exit 0
+          git push
