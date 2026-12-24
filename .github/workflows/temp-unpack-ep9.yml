@@ -15,11 +15,9 @@ jobs:
           set -ex
           unzip -o ep9-render-pack.zip -d .
           rm -f ep9-render-pack.zip .github/workflows/temp-unpack-ep9.yml
-          grep -n TOTAL .github/workflows/render.yml || true
-          sed -i 's/TOTAL: "1350"/TOTAL: "1500"/; s/TOTAL: 1350/TOTAL: 1500/' .github/workflows/render.yml
-          grep -n TOTAL .github/workflows/render.yml
-          ls -la .github/workflows
-          grep -F 'TOTAL: "1500"' .github/workflows/render.yml
+          ls -1 .github/workflows
+          test "$(ls -1 .github/workflows)" = "render.yml"
+          grep -R -n -E 'TOTAL[^0-9]*1500' --exclude-dir=.git . 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
