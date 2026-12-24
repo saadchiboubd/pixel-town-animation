@@ -12,7 +12,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(40, W / H, 1.5, 1400) // v3: near plane raised -> depth precision, no ground z-fight flicker;
+const camera = new THREE.PerspectiveCamera(40, W / H, 2.5, 1400) // v3: near plane raised -> depth precision, no ground z-fight flicker;
 const rx = (a) => a * Math.PI / 180;
 
 // ---------- materials ----------
@@ -945,17 +945,28 @@ roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
     add(box(1.3 * s, 3.9 * s, 0.35), redM, 0, 0, 0, c, { cast: false });
     add(box(3.9 * s, 1.3 * s, 0.35), redM, 0, 0, 0, c, { cast: false }); return c; };
 
-  // ===== grounds: forecourt, driveway, ER lane, parking, markings =====
-  const pave = B(96, 0.35, 42, toon({ color: '#b9c2c9' }), 0, 0.05, -38); pave.receiveShadow = true;
-  B(96, 0.4, 3, tealD, 0, 0.22, -18.6);                                   // building apron stripe
-  B(15, 0.42, 40, toon({ color: '#4a5058', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 0, 0.34, -38);             // central driveway asphalt
-  B(13, 0.42, 34, toon({ color: '#5a4a4e', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), -19, 0.34, -36);           // ER lane
-  for (let i = 0; i < 6; i++) B(0.55, 0.46, 3.2, whiteM, 0, 0.55, -24 - i * 6);   // driveway dashes
-  for (let i = 0; i < 5; i++) B(0.55, 0.46, 3.2, redM, -19, 0.55, -26 - i * 6);   // ER lane dashes
-  for (let i = 0; i < 7; i++) B(1.6, 0.46, 5.5, whiteM, -6.3 + i * 2.1, 0.55, -27); // zebra crossing
-  B(30, 0.42, 30, toon({ color: '#565e66', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 31, 0.34, -38);            // parking asphalt (east)
-  for (let i = 0; i < 6; i++) { B(0.4, 0.46, 11, whiteM, 18.5 + i * 5, 0.55, -30); B(0.4, 0.46, 11, whiteM, 18.5 + i * 5, 0.55, -47); }
-  B(30, 0.46, 0.5, whiteM, 31, 0.55, -38.5);
+  // ===== grounds: SINGLE painted surface (anti-flicker: no overlapping
+  // planes, no shadow receive, basic material = constant brightness) =====
+  { const cv=document.createElement('canvas'); cv.width=2048; cv.height=896;
+    const x2=cv.getContext('2d'); const X=v=>(v+48)/96*2048, Z=v=>(v+59)/42*896, Wd=v=>v/96*2048, Hd=v=>v/42*896;
+    const rect=(x,z,w,d,c)=>{x2.fillStyle=c;x2.fillRect(X(x-w/2),Z(z-d/2),Wd(w),Hd(d));};
+    rect(0,-38,96,42,'#aeb8c0');                       // forecourt pave
+    x2.strokeStyle='rgba(90,105,115,.35)'; x2.lineWidth=2;
+    for(let i=-48;i<=48;i+=6){x2.beginPath();x2.moveTo(X(i),0);x2.lineTo(X(i),896);x2.stroke();}
+    for(let i=-59;i<=-17;i+=6){x2.beginPath();x2.moveTo(0,Z(i));x2.lineTo(2048,Z(i));x2.stroke();}
+    rect(0,-18.6,96,3,'#0a5a66');                     // apron stripe
+    rect(0,-38,15,40,'#454c54');                      // driveway
+    rect(-19,-36,13,34,'#55444a');                    // ER lane
+    rect(31,-38,30,30,'#505862');                     // parking
+    for(let i=0;i<6;i++) rect(0,-24-i*6,0.55,3.2,'#f8fafc');
+    for(let i=0;i<5;i++) rect(-19,-26-i*6,0.55,3.2,'#d7263d');
+    for(let i=0;i<7;i++) rect(-6.3+i*2.1,-27,1.6,5.5,'#f8fafc');
+    for(let i=0;i<6;i++){rect(18.5+i*5,-30,0.4,11,'#f8fafc');rect(18.5+i*5,-47,0.4,11,'#f8fafc');}
+    rect(31,-38.5,30,0.5,'#f8fafc');
+    rect(-18.5,-27.6,14,0.7,'#d7263d');rect(-25.5,-23.2,0.7,9,'#d7263d');rect(-11.5,-23.2,0.7,9,'#d7263d');
+    const tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; tx.anisotropy=16;
+    const gp=new THREE.Mesh(new THREE.PlaneGeometry(96,42),new THREE.MeshBasicMaterial({map:tx,fog:true}));
+    gp.rotation.x=-Math.PI/2; gp.position.set(0,0.5,-38); gp.receiveShadow=false; gp.castShadow=false; g.add(gp); }
   SG('مواقف السيارات 🅿️', '#34495e', 10, 31, 5.2, -52.5);
   for (const px of [17, 45]) B(0.35, 5.2, 0.35, steelM, px, 2.6, -52.5);
   // wheelchair ramp + rails at main entrance
@@ -1048,7 +1059,6 @@ roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
   B(4.4, 6.8, 0.3, darkM, -18.5, 3.9, -18.2);                          // dark open ER doorway
   SG('مستعجلات 24/24', '#b81f34', 7.5, -18.5, 6.9, -18.6);
   // ambulance bay marking under canopy
-  B(14, 0.46, 0.7, redM, -18.5, 0.55, -27.6); B(0.7, 0.46, 9, redM, -25.5, 0.55, -23.2); B(0.7, 0.46, 9, redM, -11.5, 0.55, -23.2);
 
   // ===== main entrance (centre): glass curtain, canopy, open sliding doors =====
   B(21, 0.7, 8.5, tealM, 0, 8.5, -21.8);
@@ -1112,7 +1122,7 @@ roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
   }
   ambulance(-18.5, -23.5, Math.PI / 2, true);                          // in ER bay, nose out
   ambulance(31, -30.5, 0, false);                                      // parked east
-  ambulance(-33, -44, 0.35, false, 0.225);                                    // spare by fence
+  ambulance(-33, -44, 0.35, false, 0.5);                                    // spare by fence
   function car(x, z, col, ry = 0, gy = 0.55) { const c = new THREE.Group(); c.position.set(x, gy, z); c.rotation.y = ry; g.add(c);
     add(box(6.8, 1.5, 3.1), toon({ color: col }), 0, 1.25, 0, c);
     add(box(3.6, 1.35, 2.9), new THREE.MeshBasicMaterial({ color: '#2b3a4a', fog: true }), -0.2, 2.55, 0, c, { cast: false });
@@ -1120,14 +1130,20 @@ roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
       const wh = add(new THREE.CylinderGeometry(0.72, 0.72, 0.45, 14), toon({ color: '#1c1e24' }), wx, 0.72, wz, c);
       wh.rotation.x = Math.PI / 2; } }
   car(21, -30.5, '#3a9ad8'); car(41, -30.5, '#e8a13a'); car(23.5, -47, '#d94f7a', Math.PI);
-  car(36, -47, '#7ac74f', Math.PI); car(-38, -36, '#9a6fe0', Math.PI / 2, 0.225);
+  car(36, -47, '#7ac74f', Math.PI); car(-38, -36, '#9a6fe0', Math.PI / 2, 0.5);
 
   // ===== interior: floor tiles, corridor, ceiling lights, wall panels =====
-  const floor = B(52, 0.3, 35, toon({ color: '#e8f2f4' }), 0, 0.85, 0); floor.receiveShadow = true;
-  for (let i = -6; i <= 6; i++) B(0.28, 0.34, 35, toon({ color: '#bcd8de' }), i * 4, 0.97, 0);
-  for (let i = -4; i <= 4; i++) B(52, 0.34, 0.28, toon({ color: '#bcd8de' }), 0, 0.97, i * 4);
-  B(3.2, 0.38, 34, toon({ color: '#5aa8b8' }), 0, 1.08, 0);              // central corridor runner
-  B(0.5, 0.4, 34, redM, -8.2, 1.08, 0);                                 // red line to ER
+  { const cv=document.createElement('canvas'); cv.width=1536; cv.height=1024;
+    const x2=cv.getContext('2d'); const X=v=>(v+26)/52*1536, Z=v=>(v+17.5)/35*1024, Wd=v=>v/52*1536, Hd=v=>v/35*1024;
+    const rect=(x,z,w,d,c)=>{x2.fillStyle=c;x2.fillRect(X(x-w/2),Z(z-d/2),Wd(w),Hd(d));};
+    rect(0,0,52,35,'#e8f2f4');
+    x2.strokeStyle='#bcd8de'; x2.lineWidth=5;
+    for(let i=-24;i<=24;i+=4){x2.beginPath();x2.moveTo(X(i),0);x2.lineTo(X(i),1024);x2.stroke();}
+    for(let i=-16;i<=16;i+=4){x2.beginPath();x2.moveTo(0,Z(i));x2.lineTo(1536,Z(i));x2.stroke();}
+    rect(0,0,3.2,34,'#5aa8b8'); rect(-8.2,0,0.5,34,'#d7263d');
+    const tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; tx.anisotropy=16;
+    const fp=new THREE.Mesh(new THREE.PlaneGeometry(52,35),new THREE.MeshBasicMaterial({map:tx,fog:true}));
+    fp.rotation.x=-Math.PI/2; fp.position.set(0,1.01,0); fp.receiveShadow=false; fp.castShadow=false; g.add(fp); }
   B(52, 2.2, 0.5, tealM, 0, 2.0, 16.8);                                // back wall wainscot
   B(52, 0.7, 0.5, tealD, 0, 8.6, 16.8);
   for (const sx of [-25.8, 25.8]) { B(0.5, 2.2, 35, tealM, sx, 2.0, 0); B(0.5, 0.7, 35, tealD, sx, 8.6, 0); }
