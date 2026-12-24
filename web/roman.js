@@ -72,15 +72,27 @@ const cobweb = (p, cx, cy, r, u) => {
   g.restore();
 };
 
-/** front-facing Roman-era character. opts: expr, blink, look, facing, seed, L/R arm poses, tilt, headTilt, bob, nohelmet, light */
+/** front-facing Roman-era character. opts: expr, blink, look, facing, seed, L/R arm poses, tilt, headTilt, bob, nohelmet, light,
+ *  step (walk/run phase in cycles), run 0..1 (run-cycle amplitude at phase `step`: legs swing fore/aft with knee
+ *  drive + toe-off, opposite arms pump; only overrides "hang" arms), kick 0..1 (pose amount: kicking leg swings
+ *  forward/up, body leans away, arms counterbalance; kickSide -1|1 picks the leg, default right/+1; kick wins over run).
+ *  run=0 and kick=0 draws exactly as before (step-only walk), so older episodes are unchanged. */
 export const romanFront = (p, key, opts = {}) => {
   const O = typeof key === "string" ? OUTFITS[key] : key;
   const { expr = "neutral", blink = 0, look = 0, facing = 0, seed = 3, L = "hang", R = O.spear ? "spear" : "hang", tilt = 0, headTilt = 0,
-    bob = 0, nohelmet = false, light = rad(-120), web = false, step = 0 } = opts;
+    bob = 0, nohelmet = false, light = rad(-120), web = false, step = 0, run = 0, kick = 0, kickSide = 1 } = opts;
+  const clamp01 = (v) => Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0;
+  const runAmp = clamp01(run), kickAmp = clamp01(kick), ks = kickSide < 0 ? -1 : 1;
+  const kickE = kickAmp * kickAmp * (3 - 2 * kickAmp); // smoothstep: soft in/out, caller may ease on top
+  const animated = runAmp > 0 || kickAmp > 0;
+  // run: lean toward facing + shoulder rock; kick: lean away from the kicking leg. Both 0 when not animated.
+  const lean = tilt + facing * 5 * runAmp + Math.sin(Math.PI * 4 * step) * 1.6 * runAmp - ks * 9 * kickE;
   const lid = lidOf(blink), skin = O.skin ?? SKIN;
   const H = headBlob(seed, 118, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const torsoL = O.stout ? 1.12 : 1.08, legsL = 1.38, sole = 975;
-  const torsoBot = sole - legsL * HH - bob * HH, chin = torsoBot - torsoL * HH, hc = chin - H.b, hipY = torsoBot - 0.12 * HH;
+  // run flight lift + a small crouch dip mid-kick, on top of the caller's bob
+  const bobEff = bob + (animated ? runAmp * 0.025 * Math.abs(Math.sin(Math.PI * 2 * step)) - 0.035 * Math.sin(Math.PI * kickAmp) : 0);
+  const torsoBot = sole - legsL * HH - bobEff * HH, chin = torsoBot - torsoL * HH, hc = chin - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u, cx = 300;
   const legCol = O.pants || mix(O.tunic, INK, 0.62), armCol = mix(O.tunic, INK, 0.5);
   const helmet = !!O.helmet && !nohelmet, old = O.helmet === "old";
@@ -95,19 +107,68 @@ export const romanFront = (p, key, opts = {}) => {
     p.poly(rrect(cx - 0.34 * W, chin + 0.3 * HH, cx + 0.34 * W, chin + 0.72 * HH, 12 * u), mul(O.pack, [0.82,0.82,0.9]), 2 * u); }
   // ---- legs ----
   const dress = !!O.dress;
-  for (const side of [-1, 1]) {
-    const up = Math.max(0, Math.sin(Math.PI * 2 * (step + (side > 0 ? 0.5 : 0)))) * 30 * (step ? 1 : 0);
-    const hx = cx + side * 16 * u, fx = cx + side * 22 * u, fy = sole - 4 * u - up;
-    p.stroke(curve([hx, hipY], [(hx + fx) / 2 + side * 2 * u, (hipY + fy) / 2], [fx, fy]), 5.8 * u, legCol);
-    const sandal = O.helmet ? LEATHER : "#5a3b2a";
-    p.stroke([[fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u]], 7.5 * u + 3, INK);
-    p.stroke([[fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u]], 7.5 * u, sandal);
-    if (O.helmet) for (let k = 1; k <= 3; k++) p.stroke([[fx - 4 * u, fy - k * 0.07 * HH], [fx + 4 * u, fy - k * 0.07 * HH - 2 * u]], 2 * u, LEATHER);
+  const sandal = O.helmet ? LEATHER : "#5a3b2a";
+  if (!animated) {
+    // original step-only walk, untouched for older episodes
+    for (const side of [-1, 1]) {
+      const up = Math.max(0, Math.sin(Math.PI * 2 * (step + (side > 0 ? 0.5 : 0)))) * 30 * (step ? 1 : 0);
+      const hx = cx + side * 16 * u, fx = cx + side * 22 * u, fy = sole - 4 * u - up;
+      p.stroke(curve([hx, hipY], [(hx + fx) / 2 + side * 2 * u, (hipY + fy) / 2], [fx, fy]), 5.8 * u, legCol);
+      p.stroke([[fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u]], 7.5 * u + 3, INK);
+      p.stroke([[fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u]], 7.5 * u, sandal);
+      if (O.helmet) for (let k = 1; k <= 3; k++) p.stroke([[fx - 4 * u, fy - k * 0.07 * HH], [fx + 4 * u, fy - k * 0.07 * HH - 2 * u]], 2 * u, LEATHER);
+    }
+  } else {
+    // Run / kick legs: explicit hip-knee-ankle joints. Front view, so fore/aft reads as depth:
+    // forward leg = foot planted under the hip, bigger and lighter; trailing leg = heel up in
+    // toe-off, smaller and darker; swing-through = knee driven up with the foot tucked under it.
+    const lerpPt = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    const legPose = (side) => {
+      const hip = [cx + side * 16 * u, hipY];
+      const knee0 = [cx + side * 20 * u, hipY + 0.78 * HH], ank0 = [cx + side * 22 * u, sole - 4 * u];
+      if (kickAmp > 0) {
+        if (side === ks) { // kicking leg: knee lifts, shin extends forward/up toward the viewer (foot grows)
+          const knee = lerpPt(knee0, [cx + side * 52 * u, hipY + 0.3 * HH], kickE);
+          const ank = lerpPt(ank0, [cx + side * 88 * u, sole - 4 * u - 1.02 * HH], kickE);
+          return { side, hip: [hip[0] + side * 4 * u * kickE, hip[1]], knee, ank, depth: 2,
+            ws: 1 + 0.25 * kickE, fs: 1 + 0.55 * kickE, toe: -0.6 * kickE, col: mix(legCol, "#ffffff", 0.12 * kickE) };
+        }
+        // support leg: planted, slight knee bend, hip shifts away from the kick
+        const bend = Math.sin(Math.PI * kickAmp);
+        return { side, hip: [hip[0] - ks * 5 * u * kickE, hip[1]],
+          knee: lerpPt(knee0, [cx + side * 27 * u, hipY + 0.72 * HH], Math.max(kickE, bend * 0.7)),
+          ank: lerpPt(ank0, [cx + side * 24 * u, sole - 4 * u], kickE),
+          depth: 0, ws: 1, fs: 1, toe: 0, col: legCol };
+      }
+      const th = Math.PI * 2 * (step + (side > 0 ? 0.5 : 0));
+      const fore = Math.sin(th), fwd = Math.max(0, fore), back = Math.max(0, -fore);
+      const drive = Math.pow(Math.max(0, Math.cos(th)), 1.3); // swing-through: knee drive peaks as the leg passes under the body
+      const knee = lerpPt(knee0, [cx + side * (20 + 12 * drive - 3 * fwd + 4 * back) * u,
+        hipY + HH * (0.78 - 0.34 * drive - 0.04 * fwd + 0.06 * back)], runAmp);
+      const ank = lerpPt(ank0, [cx + side * (22 - 9 * fwd + 9 * back - 11 * drive) * u,
+        sole - 4 * u - HH * (0.44 * drive + 0.11 * back + 0.02 * fwd)], runAmp);
+      return { side, hip, knee, ank, depth: fore + 0.6 * drive,
+        ws: 1 + runAmp * (0.16 * fwd - 0.14 * back + 0.1 * drive),
+        fs: 1 + runAmp * (0.38 * fwd - 0.28 * back + 0.18 * drive),
+        toe: runAmp * (0.85 * drive + 0.75 * back - 0.1 * fwd), // toe points down tucked / in toe-off, flat on landing
+        col: back > fwd ? mix(legCol, INK, 0.28 * back * runAmp) : mix(legCol, "#ffffff", 0.1 * fwd * runAmp) };
+    };
+    for (const lg of [legPose(-1), legPose(1)].sort((a, b) => a.depth - b.depth)) { // trailing leg behind
+      p.stroke([lg.hip, lg.knee], 6.4 * u * lg.ws, lg.col);       // thigh
+      p.stroke([lg.knee, lg.ank], 5.2 * u * lg.ws, lg.col);       // shin
+      p.dot(lg.knee[0], lg.knee[1], 3 * u * lg.ws, lg.col);
+      const fl = 17 * u * lg.fs;
+      const toe = [lg.ank[0] + lg.side * Math.cos(lg.toe) * fl, lg.ank[1] + Math.sin(lg.toe) * fl];
+      const heel = [lg.ank[0] - lg.side * 5 * u * lg.fs, lg.ank[1] - Math.sin(lg.toe) * 4 * u];
+      p.stroke([heel, lg.ank, toe], 7.5 * u * lg.fs + 3, INK);
+      p.stroke([heel, lg.ank, toe], 7.5 * u * lg.fs, sandal);
+    }
   }
   // ---- upper body ----
-  p.rot = tilt ? [rad(tilt), cx, hipY] : null;
+  p.rot = lean ? [rad(lean), cx, hipY] : null;
   const T = { a: (0.4 * W) / 1.06 * (O.stout ? 1.12 : 1), b: 0.5 * (torsoBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: 2.6, egg: O.stout ? 0.17 : 0.12, asym: 0.04 * facing, rot: 0, noise: 0.006, seed: seed + 7 };
-  const tcx = cx + 3 * u * facing, tcy = torsoBot - T.b, tp = blobPts(tcx, tcy, T);
+  const tcx = cx + 3 * u * facing + (animated ? Math.sin(Math.PI * 2 * step) * 4 * u * runAmp - ks * 5 * u * kickE : 0),
+    tcy = torsoBot - T.b, tp = blobPts(tcx, tcy, T);
   const S = (side) => [tcx + side * 0.85 * T.a, chin + 0.12 * HH];
   const arm = (side, pose) => {
     const s = S(side), X = (k) => tcx + side * (T.a * 1.1 + k * u);
@@ -125,7 +186,27 @@ export const romanFront = (p, key, opts = {}) => {
       case "reach": { const lf = (opts.lift || 0) * 0.62 * HH; return { pts: [s, [X(42), s[1] - 0.12 * HH - lf * 0.6], [X(82), s[1] - 0.5 * HH - lf]], front: false }; }
       case "cheek": return { pts: [s, [X(16), s[1] + 0.05 * HH], [cx + side * (H.a + 2 * u), hc + 0.25 * H.b]], front: false };
       case "thumb": return { pts: [s, [X(20), s[1] + 0.12 * HH], [X(44), s[1] - 0.12 * HH]], front: false, thumb: true };
-      default: return { pts: [s, [X(4), s[1] + 0.48 * HH], [X(3), chin + 1.04 * HH]], front: false };
+      default: {
+        const hang = [s, [X(4), s[1] + 0.48 * HH], [X(3), chin + 1.04 * HH]];
+        if (!animated || pose !== "hang") return { pts: hang, front: false };
+        // run/kick only take over hanging arms; explicit poses (up, point, spear...) keep priority
+        let target, front = false, amp;
+        if (kickAmp > 0) { // counterbalance: opposite arm out/up, same-side arm sweeps back/down
+          amp = kickE;
+          target = side !== ks
+            ? [s, [X(26), s[1] + 0.3 * HH], [X(44), s[1] - 0.02 * HH]]
+            : [s, [X(18), s[1] + 0.44 * HH], [X(34), s[1] + 0.78 * HH]];
+        } else { // arm pump opposite the same-side leg: forward hand up at the chest, back hand low by the hip
+          amp = runAmp;
+          const t = (1 - Math.sin(Math.PI * 2 * (step + (side > 0 ? 0.5 : 0)))) / 2; // 1 = arm forward
+          target = [s,
+            [tcx + side * (T.a * 1.08 + 16 * u), s[1] + HH * (0.46 - 0.08 * t)],
+            [tcx + side * (T.a * (1.18 - 0.62 * t) + 14 * u * (1 - t)), s[1] + HH * (0.86 - 0.58 * t)]];
+          front = t > 0.55; // forward hand crosses in front of the torso
+        }
+        return { pts: hang.map((pt, i) => [pt[0] + (target[i][0] - pt[0]) * amp, pt[1] + (target[i][1] - pt[1]) * amp]),
+          front: front && amp > 0.35 };
+      }
     }
   };
   const arms = [arm(-1, L), arm(1, R)];
@@ -174,6 +255,12 @@ export const romanFront = (p, key, opts = {}) => {
       if (O.toga) p.band([[tcx - 1.0 * T.a, chin - 0.1 * HH], [tcx + 1.1 * T.a, torsoBot - 0.1 * HH]], O.toga, 0.16 * HH, 1.6 * u);
       if (O.apron) p.poly([[tcx - 0.55 * T.a, torsoBot - 0.2 * HH], [tcx + 0.55 * T.a, torsoBot - 0.2 * HH], [tcx + 0.6 * T.a, torsoBot + 0.2 * HH], [tcx - 0.6 * T.a, torsoBot + 0.2 * HH]], O.apron, 1.6 * u);
       p.stroke([[tcx - 0.2 * T.a, chin + 0.02 * HH], [tcx, chin + 0.16 * HH], [tcx + 0.2 * T.a, chin + 0.02 * HH]], 2 * u);
+      if (O.badge) { // police: gold badge + chest stripe + belt buckle
+        p.band([[tcx - 1.4 * T.a, chin + 0.30 * HH], [tcx + 1.4 * T.a, chin + 0.30 * HH]], "#f2c230", 0.045 * HH, 1.2 * u);
+        p.ell(tcx + 0.42 * T.a, chin + 0.52 * HH, 9 * u, 11 * u, "#ffd94a", 2.2 * u);
+        p.ell(tcx + 0.42 * T.a, chin + 0.52 * HH, 4 * u, 5 * u, "#c9922e", 1.4 * u);
+        p.poly(rrect(tcx - 8 * u, torsoBot - 0.30 * HH, tcx + 8 * u, torsoBot - 0.18 * HH, 2 * u), "#ffd94a", 1.8 * u);
+      }
     }
   });
   p.inkRing(tp, ow, thick);
@@ -198,8 +285,8 @@ export const romanFront = (p, key, opts = {}) => {
     p.inkRing(sp, ow, thick);
   }
   // ---- head ----
-  const [cpx, cpy] = rotAbout([cx, chin], rad(tilt), [cx, hipY]);
-  const Ah = tilt + headTilt;
+  const [cpx, cpy] = rotAbout([cx, chin], rad(lean), [cx, hipY]);
+  const Ah = lean + headTilt + ks * 3 * kickE; // head counter-tilts a little against the kick lean
   p.rot = Ah ? [rad(Ah), cx, chin, cpx - cx, cpy - chin] : null;
   if (helmet) galea(p, H, cx, hc, light, thick, ow, old, u);
   const hp = blobPts(cx, hc, H);

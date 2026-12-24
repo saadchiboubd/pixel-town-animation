@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Episode 8 preview: 1200 frames @30fps (40s total, voice ~38s), 20 chunks x 60 frames. $2 ignored.
+# ep8 v2 REAL: 1980 frames @30fps (66s, voice 64.26s), 20 chunks.
 set -euo pipefail
-PART=$1; TOTAL_CHUNKS=20; TOTAL_FRAMES=1200
+PART=$1; TOTAL_CHUNKS=20; TOTAL_FRAMES=1980
 case "${GITHUB_REF:-}" in refs/heads/output*) echo "output branch, skipping"; mkdir -p out; echo skip > out/skip.txt; exit 0;; esac
 mkdir -p out
 PER=$(( (TOTAL_FRAMES + TOTAL_CHUNKS - 1) / TOTAL_CHUNKS ))

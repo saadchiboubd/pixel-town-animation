@@ -2476,9 +2476,6 @@ export const OUTFITS = {
   bilal: { tunic: "#2e8a5c", skin: "#6e4a2e", cap: "#c23b2e", pants: "#e8e2d4" },
   ines:  { tunic: "#3a9ad8", skin: "#f5c9a0", hair: "#7a4a26", dress: "#5cb8e8" },
   kid:   { tunic: "#f2c230", skin: "#e8b088", cap: "#d94f7a", pants: "#2e6fd8" },
-  // ep.5 ceremony: contest winner (golden crown + scarf) and suit man (dark suit + tie)
-  winner: { tunic: "#7a2e6a", skin: "#c99067", hair: "#1e1714", pants: "#f2b230", crown: true, scarf: "#c23b2e" },
-  suitman:{ tunic: "#23232e", skin: "#e8b088", hair: "#2b211c", pants: "#1a1a22", suit: true },
 };
 
 /** galea: iron bowl, brass brow band, cheek guards, transverse red crest */
@@ -2527,8 +2524,7 @@ const cobweb = (p, cx, cy, r, u) => {
  *  step (walk/run phase in cycles), run 0..1 (run-cycle amplitude at phase `step`: legs swing fore/aft with knee
  *  drive + toe-off, opposite arms pump; only overrides "hang" arms), kick 0..1 (pose amount: kicking leg swings
  *  forward/up, body leans away, arms counterbalance; kickSide -1|1 picks the leg, default right/+1; kick wins over run).
- *  run=0 and kick=0 draws exactly as before (step-only walk), so older episodes are unchanged.
- *  toon.js extras kept: "clap" arm pose, O.suit, O.scarf, O.crown (winner/suitman outfits). */
+ *  run=0 and kick=0 draws exactly as before (step-only walk), so older episodes are unchanged. */
 export const romanFront = (p, key, opts = {}) => {
   const O = typeof key === "string" ? OUTFITS[key] : key;
   const { expr = "neutral", blink = 0, look = 0, facing = 0, seed = 3, L = "hang", R = O.spear ? "spear" : "hang", tilt = 0, headTilt = 0,
@@ -2636,7 +2632,6 @@ export const romanFront = (p, key, opts = {}) => {
       case "shield": return { pts: [s, [X(4), s[1] + 0.4 * HH], [tcx + side * 0.6 * T.a, torsoBot - 0.1 * HH]], front: true };
       case "cross": return { pts: [s, [X(2), s[1] + 0.38 * HH], [tcx - side * 0.45 * T.a, s[1] + 0.32 * HH]], front: true };
       case "reach": { const lf = (opts.lift || 0) * 0.62 * HH; return { pts: [s, [X(42), s[1] - 0.12 * HH - lf * 0.6], [X(82), s[1] - 0.5 * HH - lf]], front: false }; }
-      case "clap": { const g = 3 + (opts.clap || 0) * 30; return { pts: [s, [X(26), s[1] + 0.34 * HH], [tcx + side * g * u, s[1] + 0.18 * HH]], front: true }; }
       case "cheek": return { pts: [s, [X(16), s[1] + 0.05 * HH], [cx + side * (H.a + 2 * u), hc + 0.25 * H.b]], front: false };
       case "thumb": return { pts: [s, [X(20), s[1] + 0.12 * HH], [X(44), s[1] - 0.12 * HH]], front: false, thumb: true };
       default: {
@@ -2707,20 +2702,13 @@ export const romanFront = (p, key, opts = {}) => {
       p.band([[tcx - 1.4 * T.a, torsoBot - 0.24 * HH], [tcx + 1.4 * T.a, torsoBot - 0.24 * HH]], O.apron ? "#5a3b2a" : "#e2c27a", 0.05 * HH, 1.2 * u);
       if (O.toga) p.band([[tcx - 1.0 * T.a, chin - 0.1 * HH], [tcx + 1.1 * T.a, torsoBot - 0.1 * HH]], O.toga, 0.16 * HH, 1.6 * u);
       if (O.apron) p.poly([[tcx - 0.55 * T.a, torsoBot - 0.2 * HH], [tcx + 0.55 * T.a, torsoBot - 0.2 * HH], [tcx + 0.6 * T.a, torsoBot + 0.2 * HH], [tcx - 0.6 * T.a, torsoBot + 0.2 * HH]], O.apron, 1.6 * u);
-      if (O.suit) { // white shirt V + red tie + jacket lapels
-        p.poly([[tcx - 0.34 * T.a, chin - 0.05 * HH], [tcx + 0.34 * T.a, chin - 0.05 * HH], [tcx, torsoBot - 0.32 * HH]], "#f4f1ea", 1.6 * u);
-        p.poly([[tcx - 0.34 * T.a, chin - 0.05 * HH], [tcx - 0.08 * T.a, chin + 0.02 * HH], [tcx - 0.3 * T.a, torsoBot - 0.3 * HH]], "#34343f", 1.4 * u);
-        p.poly([[tcx + 0.34 * T.a, chin - 0.05 * HH], [tcx + 0.08 * T.a, chin + 0.02 * HH], [tcx + 0.3 * T.a, torsoBot - 0.3 * HH]], "#34343f", 1.4 * u);
-        p.poly([[tcx - 6 * u, chin], [tcx + 6 * u, chin], [tcx + 4 * u, torsoBot - 0.42 * HH], [tcx, torsoBot - 0.3 * HH], [tcx - 4 * u, torsoBot - 0.42 * HH]], "#c23b2e", 1.4 * u);
-        p.dot(tcx, chin + 2 * u, 5 * u, "#a82e24");
-      }
-      if (O.scarf) { // winner's red-gold sash across the chest + medal
-        p.band([[tcx - 1.05 * T.a, chin + 0.02 * HH], [tcx + 0.95 * T.a, torsoBot - 0.28 * HH]], O.scarf, 0.17 * HH, 1.6 * u);
-        p.band([[tcx - 1.05 * T.a, chin + 0.02 * HH], [tcx + 0.95 * T.a, torsoBot - 0.28 * HH]], "#e8b84a", 0.05 * HH, 0);
-        p.ell(tcx, torsoBot - 0.34 * HH, 11 * u, 11 * u, "#ffd94a", 2.2 * u);
-        p.ell(tcx, torsoBot - 0.34 * HH, 5 * u, 5 * u, "#c9922e", 0);
-      }
       p.stroke([[tcx - 0.2 * T.a, chin + 0.02 * HH], [tcx, chin + 0.16 * HH], [tcx + 0.2 * T.a, chin + 0.02 * HH]], 2 * u);
+      if (O.badge) { // police: gold badge + chest stripe + belt buckle
+        p.band([[tcx - 1.4 * T.a, chin + 0.30 * HH], [tcx + 1.4 * T.a, chin + 0.30 * HH]], "#f2c230", 0.045 * HH, 1.2 * u);
+        p.ell(tcx + 0.42 * T.a, chin + 0.52 * HH, 9 * u, 11 * u, "#ffd94a", 2.2 * u);
+        p.ell(tcx + 0.42 * T.a, chin + 0.52 * HH, 4 * u, 5 * u, "#c9922e", 1.4 * u);
+        p.poly(rrect(tcx - 8 * u, torsoBot - 0.30 * HH, tcx + 8 * u, torsoBot - 0.18 * HH, 2 * u), "#ffd94a", 1.8 * u);
+      }
     }
   });
   p.inkRing(tp, ow, thick);
@@ -2775,16 +2763,6 @@ export const romanFront = (p, key, opts = {}) => {
   }
   faceFront(p, cx, hc, W, expr, facing, look, lid, helmet, skin, O.beard ? O.beard : O.moustache, !!O.stout);
   if (O.brows) for (const s of [-1, 1]) p.ell(cx + 7 * u * facing + s * 14 * u, hc - 20 * u, 11 * u, 5 * u, O.brows, 2 * u);
-  if (O.crown) { // big golden crown, tilted a touch, gems + sparkle
-    const cy = hc - H.b * 0.98, cw = H.a * 0.92;
-    const band = [[cx - cw, cy], [cx - cw, cy - 0.34 * H.b], [cx - cw * 0.55, cy - 0.1 * H.b], [cx - cw * 0.3, cy - 0.52 * H.b],
-      [cx, cy - 0.14 * H.b], [cx + cw * 0.3, cy - 0.52 * H.b], [cx + cw * 0.55, cy - 0.1 * H.b], [cx + cw, cy - 0.34 * H.b], [cx + cw, cy]];
-    p.gradFill(band, "#ffd94a", "#c9922e", light); p.inkRing(band, ow * 0.85, thick);
-    p.poly([[cx - cw, cy - 0.02 * H.b], [cx + cw, cy - 0.02 * H.b], [cx + cw, cy + 0.14 * H.b], [cx - cw, cy + 0.14 * H.b]], "#e8b84a", 2 * u);
-    for (const [gx, gc] of [[-0.55, "#d94f7a"], [0, "#3a9ad8"], [0.55, "#3f9a4a"]]) p.dot(cx + gx * cw, cy + 0.05 * H.b, 5.5 * u, gc);
-    for (const gx of [-0.3, 0.3]) p.dot(cx + gx * cw, cy - 0.56 * H.b, 6 * u, "#ffe98a");
-    p.dot(cx, cy - 0.2 * H.b, 7 * u, "#fff3c4");
-  }
   if (O.beard) { // re-draw the mouth over the beard for open mouths
     if (expr === "shock" || expr === "snore") p.ell(cx + 8 * u * facing, hc + 22 * u, 6 * u, 7 * u, "#5a1e28", 2 * u);
   }
