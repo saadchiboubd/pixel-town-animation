@@ -1,0 +1,21 @@
+name: unpack-ep8-real
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -l ep8-real-render-pack.zip
+          unzip -o ep8-real-render-pack.zip
+          rm -f ep8-real-render-pack.zip ep8-v2-render-pack.zip
+          grep -n "TOTAL = 1980" web/story.js
+          grep -n "wadie__tal_bi_44" web/story.js
+          grep -n "TOTAL_FRAMES=1980" render_chunk.sh
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "ep8: apply real-names render pack (1980f)"
+          git push
