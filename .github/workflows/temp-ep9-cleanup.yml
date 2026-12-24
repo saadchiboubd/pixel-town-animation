@@ -1,0 +1,32 @@
+name: temp-ep9-cleanup
+on:
+  push:
+    paths:
+      - '.github/workflows/temp-ep9-cleanup.yml'
+permissions:
+  contents: write
+  actions: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Delete ep9 render artifacts and remove temp
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -ex
+          ids=$(gh api "repos/${{ github.repository }}/actions/runs/51648706219/artifacts?per_page=100" -q '.artifacts[].id')
+          echo "$ids"
+          for id in $ids; do gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/$id"; done
+          count=$(gh api "repos/${{ github.repository }}/actions/runs/51648706219/artifacts" -q '.total_count')
+          echo "remaining=$count"
+          test "$count" = "0"
+          rm -f .github/workflows/temp-ep9-cleanup.yml
+          ls -1 .github/workflows
+          test "$(ls -1 .github/workflows)" = "render.yml"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Remove temp ep9 cleanup workflow"
+          git push
