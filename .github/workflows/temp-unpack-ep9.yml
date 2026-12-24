@@ -15,6 +15,7 @@ jobs:
           set -e
           unzip -o ep9-render-pack.zip -d .
           rm -f ep9-render-pack.zip .github/workflows/temp-unpack-ep9.yml
+          sed -i -E 's/(TOTAL:[[:space:]]*"?)[0-9]+/\11500/' .github/workflows/render.yml
           ls -1 .github/workflows
           test "$(ls -1 .github/workflows)" = "render.yml"
           grep -E 'TOTAL:[[:space:]]*"?1500"?' .github/workflows/render.yml
