@@ -1,0 +1,25 @@
+name: temp-unpack-ep9
+on:
+  push:
+    paths:
+      - '.github/workflows/temp-unpack-ep9.yml'
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack ep9 pack to root and clean up
+        run: |
+          set -e
+          unzip -o ep9-render-pack.zip -d .
+          rm -f ep9-render-pack.zip .github/workflows/temp-unpack-ep9.yml
+          ls -1 .github/workflows
+          test "$(ls -1 .github/workflows)" = "render.yml"
+          grep -E 'TOTAL:[[:space:]]*"?1500"?' .github/workflows/render.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Unpack ep9 render pack"
+          git push
