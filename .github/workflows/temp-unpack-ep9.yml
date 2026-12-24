@@ -1,0 +1,30 @@
+name: temp-unpack-ep9
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack ep9 render pack at root
+        run: |
+          set -eux
+          unzip -l ep9-render-pack.zip
+          unzip -o ep9-render-pack.zip
+          ls -la
+          grep -RInE 'TOTAL(_FRAMES)?[[:space:]]*=[[:space:]]*1500' --exclude-dir=.git --exclude='*.zip' . | head -20
+          grep -E 'TOTAL(_FRAMES)?=1500' render_chunk.sh
+          grep -E 'TOTAL_CHUNKS=20' render_chunk.sh
+          grep -nE 'part:|chunk' .github/workflows/render.yml | head -40
+          chmod +x render_chunk.sh || true
+          rm -f ep9-render-pack.zip
+          git checkout -- .github/workflows/render.yml || true
+          find .github/workflows -type f ! -name 'render.yml' ! -name 'temp-unpack-ep9.yml' -delete
+          ls -la .github/workflows
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'Apply ep9 render pack (1500 frames, 20 chunks)'
+          git push
