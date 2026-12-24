@@ -923,101 +923,374 @@ roadSign('مركز الشرطة 👮', '#1e3a8a', POLICE.x - 34, POLICE.z + 30, 
 }
 
 
-// ---------- ep9: HOSPITAL (south, far, own road), open dollhouse interior ----------
-roadTrees(HOSPITAL.x + 30, HOSPITAL.z - 40);
+// ---------- ep9: BIG PROFESSIONAL HOSPITAL (south, far, own road) ----------
+// Saad redesign: multi-storey facade, ER قسم المستعجلات + ambulance bay,
+// glass entrance, reception, proper waiting chairs, corridor room doors,
+// ER beds w/ curtains+monitors+IV, child room, perimeter fence+gate,
+// parking, ambulances, markings, trees/lamps. Open dollhouse front (glass
+// curtain + open sliding doors) so interior reads on camera.
+roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
 { const g = new THREE.Group(); g.position.set(HOSPITAL.x, 0, HOSPITAL.z); world.add(g);
-  const wallM = toon({ map: P.tex(plasterTex, 4, 1.6), color: '#ffffff' });
-  const tealM = toon({ color: '#12808a' }), redM = toon({ color: '#d7263d' });
-  add(box(52, 0.7, 36), toon({ color: '#9aa3ad' }), 0, 0.35, 0, g);
-  add(tbox(52, 16, 1.2, 2.4), wallM, 0, 8, 17.4, g);            // back wall (south)
-  add(tbox(1.2, 16, 36, 2.4), wallM, -25.4, 8, 0, g);
-  add(tbox(1.2, 16, 36, 2.4), wallM, 25.4, 8, 0, g);
-  add(tbox(11, 16, 1.2, 2.4), wallM, -20.5, 8, -17.4, g);       // facade wings (north, open arch)
-  add(tbox(11, 16, 1.2, 2.4), wallM, 20.5, 8, -17.4, g);
-  add(tbox(52, 5, 1.2, 2.4), wallM, 0, 13.5, -17.4, g);
-  add(box(52.6, 0.8, 37), tealM, 0, 16.3, 0, g);
-  const roof = add(new THREE.ConeGeometry(32, 6.5, 4), tealM, 0, 19.8, 0, g);
-  roof.rotation.y = Math.PI / 4; roof.scale.set(1.2, 1, 0.84);
-  const sg = bigSign('مستشفى مدينة السكان 🏥', '#12808a', 26); sg.position.set(0, 13.5, -18.3); sg.rotation.y = Math.PI; g.add(sg);
-  // big red cross on facade band + interior back wall
-  for (const [cx, cy, cz, ry] of [[0, 13.5, -18.15, Math.PI], [0, 11.5, 16.7, Math.PI]]) {
-    add(box(1.4, 4.2, 0.3), redM, cx, cy, cz, g, { cast: false });
-    add(box(4.2, 1.4, 0.3), redM, cx, cy, cz, g, { cast: false });
+  const wallM = toon({ map: P.tex(plasterTex, 5, 2.2), color: '#f4f8f7' });
+  const wallInM = toon({ map: P.tex(plasterTex, 5, 1.6), color: '#eef6f4' });
+  const tealM = toon({ color: '#0f7a86' }), tealD = toon({ color: '#0a5a66' });
+  const redM = toon({ color: '#d7263d' }), whiteM = toon({ color: '#f8fafc' });
+  const steelM = toon({ color: '#8a9aa8' }), darkM = toon({ color: '#2e3a46' });
+  const glassM = new THREE.MeshBasicMaterial({ color: '#bfe6f5', transparent: true, opacity: 0.13, fog: true, depthWrite: false });
+  const litM = new THREE.MeshBasicMaterial({ color: '#ffe9b0', fog: true });
+  const winM = new THREE.MeshBasicMaterial({ color: '#9fd4ec', fog: true });
+  const B = (w, h, d, m, x, y, z, o = {}) => { const q = add(box(w, h, d), m, x, y, z, g, { cast: o.cast ?? false }); if (o.ry) q.rotation.y = o.ry; if (o.rz) q.rotation.z = o.rz; if (o.rx) q.rotation.x = o.rx; if (o.noink) q.userData.ndSkip = true; return q; };
+  const SG = (txt, bg, w, x, y, z, ry = Math.PI) => { const s = bigSign(txt, bg, w); s.position.set(x, y, z); s.rotation.y = ry; g.add(s); return s; };
+  const cross = (x, y, z, s = 1, ry = 0) => { const c = new THREE.Group(); c.position.set(x, y, z); c.rotation.y = ry; g.add(c);
+    add(box(1.3 * s, 3.9 * s, 0.35), redM, 0, 0, 0, c, { cast: false });
+    add(box(3.9 * s, 1.3 * s, 0.35), redM, 0, 0, 0, c, { cast: false }); return c; };
+
+  // ===== grounds: forecourt, driveway, ER lane, parking, markings =====
+  const pave = B(96, 0.35, 42, toon({ color: '#b9c2c9' }), 0, 0.05, -38); pave.receiveShadow = true;
+  B(96, 0.4, 3, tealD, 0, 0.08, -18.6);                                   // building apron stripe
+  B(15, 0.42, 40, toon({ color: '#4a5058' }), 0, 0.1, -38);             // central driveway asphalt
+  B(13, 0.42, 34, toon({ color: '#5a4a4e' }), -19, 0.1, -36);           // ER lane
+  for (let i = 0; i < 6; i++) B(0.55, 0.46, 3.2, whiteM, 0, 0.12, -24 - i * 6);   // driveway dashes
+  for (let i = 0; i < 5; i++) B(0.55, 0.46, 3.2, redM, -19, 0.12, -26 - i * 6);   // ER lane dashes
+  for (let i = 0; i < 7; i++) B(1.6, 0.46, 5.5, whiteM, -6.3 + i * 2.1, 0.13, -27); // zebra crossing
+  B(30, 0.42, 30, toon({ color: '#565e66' }), 31, 0.1, -38);            // parking asphalt (east)
+  for (let i = 0; i < 6; i++) { B(0.4, 0.46, 11, whiteM, 18.5 + i * 5, 0.12, -30); B(0.4, 0.46, 11, whiteM, 18.5 + i * 5, 0.12, -47); }
+  B(30, 0.46, 0.5, whiteM, 31, 0.12, -38.5);
+  SG('مواقف السيارات 🅿️', '#34495e', 10, 31, 5.2, -52.5);
+  for (const px of [17, 45]) B(0.35, 5.2, 0.35, steelM, px, 2.6, -52.5);
+  // wheelchair ramp + rails at main entrance
+  const ramp = B(7, 0.35, 9, toon({ color: '#cfd8de' }), 10.5, 0.55, -23); ramp.rotation.x = 0.11;
+  for (const sx of [7.2, 13.8]) { const rl = B(0.18, 0.18, 9, steelM, sx, 1.7, -23); rl.rotation.x = 0.11;
+    for (const rz of [-26.5, -23, -19.5]) B(0.16, 1.5, 0.16, steelM, sx, 1.1, rz); }
+  SG('♿', '#1e6ab8', 2.6, 10.5, 3.4, -27.5);
+
+  // ===== perimeter fence (كرياج) + gate =====
+  const fenceM = toon({ color: '#2e4a52' });
+  function fenceRun(x1, z1, x2, z2) {
+    const len = Math.hypot(x2 - x1, z2 - z1), a = Math.atan2(z2 - z1, x2 - x1);
+    const fg = new THREE.Group(); fg.position.set(x1, 0, z1); fg.rotation.y = -a; g.add(fg);
+    add(box(len, 0.28, 0.28), fenceM, len / 2, 3.35, 0, fg, { cast: false });
+    add(box(len, 0.22, 0.22), fenceM, len / 2, 1.8, 0, fg, { cast: false });
+    add(box(len, 0.5, 0.55), toon({ color: '#9aa3ad' }), len / 2, 0.25, 0, fg, { cast: false }); // low stone base
+    for (let d = 0; d <= len; d += 2.4) add(box(0.17, 3.4, 0.17), fenceM, d, 1.95, 0, fg, { cast: false });
+    for (let d = 0; d <= len; d += 12) { add(box(0.85, 4.1, 0.85), toon({ color: '#c8d2d8' }), d, 2.05, 0, fg);
+      add(new THREE.SphereGeometry(0.55, 10, 8), tealM, d, 4.45, 0, fg, { cast: false }); }
   }
-  for (const sx of [-20.5, 20.5]) for (const wy of [4.5, 9.5]) {
-    add(box(4.6, 3.4, 0.3), new THREE.MeshBasicMaterial({ color: '#cfe8ff', fog: true }), sx, wy, -18.05, g, { cast: false });
-    add(box(5.0, 0.35, 0.4), tealM, sx, wy + 1.85, -18.05, g, { cast: false });
+  fenceRun(-47, -54, -9, -54); fenceRun(9, -54, 47, -54);              // front, gate gap centre
+  fenceRun(-47, -54, -47, 20); fenceRun(47, -54, 47, 20);              // sides
+  fenceRun(-47, 20, 47, 20);                                           // back
+  // gate: stone pillars + arch sign + open iron gates
+  for (const sx of [-9.5, 9.5]) { B(2.2, 7.6, 2.2, toon({ map: P.tex(plasterTex, 1, 2), color: '#e8f0ee' }), sx, 3.8, -54);
+    B(2.7, 0.7, 2.7, tealM, sx, 7.9, -54); cross(sx, 6.2, -55.3, 0.55); }
+  B(21.5, 1.1, 1.4, tealD, 0, 8.6, -54);
+  SG('مستشفى مدينة السكان 🏥', '#0a5a66', 17, 0, 10.6, -54.6);
+  for (const sgn of [-1, 1]) { const gate = new THREE.Group(); gate.position.set(sgn * 8.4, 0, -54);
+    gate.rotation.y = sgn * -0.85; g.add(gate);                          // swung open inward
+    add(box(8.2, 0.3, 0.3), fenceM, -sgn * 4.1, 3.6, 0, gate, { cast: false });
+    add(box(8.2, 0.24, 0.24), fenceM, -sgn * 4.1, 1.1, 0, gate, { cast: false });
+    for (let i = 0; i < 7; i++) add(box(0.17, 3.7, 0.17), fenceM, -sgn * (0.7 + i * 1.15), 2.0, 0, gate, { cast: false });
+    add(box(0.65, 1.95, 0.2), redM, -sgn * 4.1, 2.4, -0.3, gate, { cast: false });
+    add(box(1.95, 0.65, 0.2), redM, -sgn * 4.1, 2.4, -0.3, gate, { cast: false }); }
+  // guard booth by gate
+  B(4.6, 4.4, 4.6, wallM, 14.5, 2.2, -50); B(5.4, 0.5, 5.4, tealM, 14.5, 4.65, -50);
+  B(3.6, 1.8, 0.25, winM, 14.5, 2.9, -52.35); B(0.25, 1.8, 3.6, winM, 12.15, 2.9, -50);
+  SG('الأمن', '#34495e', 3.4, 14.5, 5.6, -52.6);
+
+  // ===== main building shell: 3 storeys =====
+  B(56, 1.0, 38, toon({ color: '#8a949e' }), 0, 0.5, 0);               // plinth
+  B(54, 26, 1.4, wallM, 0, 13, 17.6);                                  // back wall
+  B(1.4, 26, 37, wallM, -26.6, 13, 0); B(1.4, 26, 37, wallM, 26.6, 13, 0); // side walls
+  B(17, 26, 1.4, wallM, -18.5, 13, -17.6); B(17, 26, 1.4, wallM, 18.5, 13, -17.6); // facade wings
+  B(20, 9.5, 1.4, wallM, 0, 21.25, -17.6);                             // centre upper floors
+  for (const fy of [8.7, 17.2, 25.7]) { B(54.6, 0.85, 1.8, tealM, 0, fy, -17.6); B(54.6, 0.85, 1.8, tealM, 0, fy, 17.6);
+    B(1.8, 0.85, 38.4, tealM, -26.6, fy, 0); B(1.8, 0.85, 38.4, tealM, 26.6, fy, 0); }  // floor bands (perimeter)
+  B(55.4, 1.3, 39.2, tealD, 0, 26.6, 0);                               // parapet
+  B(52, 0.5, 36, toon({ color: '#7a8894' }), 0, 26.15, 0);             // flat roof
+  // rooftop: HVAC units, water tank, helipad
+  for (const [hx, hz] of [[-18, 8], [-10, -6], [4, 10]]) { B(6, 2.6, 5, steelM, hx, 27.7, hz);
+    B(4.6, 0.35, 3.6, darkM, hx, 29.15, hz); }
+  const tank = add(new THREE.CylinderGeometry(3.2, 3.2, 5.5, 16), tealM, -21, 29.2, -10, g);
+  add(new THREE.ConeGeometry(3.7, 2.0, 16), tealD, -21, 33, -10, g);
+  const heli = add(new THREE.CylinderGeometry(8.5, 8.5, 0.4, 28), darkM, 15, 26.6, 2, g);
+  const heliRing = add(new THREE.RingGeometry(7.3, 8.1, 28), new THREE.MeshBasicMaterial({ color: '#ffd94a', fog: true, side: THREE.DoubleSide }), 15, 26.85, 2, g, { cast: false });
+  heliRing.rotation.x = -Math.PI / 2;
+  B(0.9, 0.25, 5.4, whiteM, 13.4, 26.9, 2); B(0.9, 0.25, 5.4, whiteM, 16.6, 26.9, 2); B(3.2, 0.25, 0.9, whiteM, 15, 26.9, 2);
+  // sign band + cross tower
+  B(30, 4.6, 1.0, tealD, 0, 23.6, -18.6);
+  SG('مستشفى مدينة السكان', '#0a5a66', 24, 0, 23.6, -19.25);
+  B(5.4, 7.5, 1.6, whiteM, 0, 29.5, -17.8); cross(0, 30.2, -18.85, 1.25);
+  SG('HOSPITAL', '#0a5a66', 6.5, 0, 26.6, -18.85);
+
+  // facade windows: framed, mullioned, some lit (wings 3 floors + centre upper)
+  function facadeWin(x, y, lit) {
+    B(3.5, 4.3, 0.35, whiteM, x, y, -18.42);
+    B(3.05, 3.85, 0.4, lit ? litM : winM, x, y, -18.45);
+    B(0.22, 3.85, 0.45, whiteM, x, y, -18.48); B(3.05, 0.22, 0.45, whiteM, x, y, -18.48);
+    B(3.9, 0.4, 0.7, tealM, x, y - 2.35, -18.5);
   }
-  const floor = add(new THREE.PlaneGeometry(49, 33), toon({ color: '#eef6fa' }), 0, 0.72, 0, g, { cast: false });
-  floor.rotation.x = -Math.PI / 2;
-  // interior wall sign: no doctor yet
-  const ws = bigSign('ننتظر الأطباء… 💔', '#5a6a7a', 15); ws.position.set(-13, 9.5, 16.6); ws.rotation.y = Math.PI; g.add(ws);
-  const ws2 = bigSign('الاستقبال', '#12808a', 9); ws2.position.set(13, 9.5, 16.6); ws2.rotation.y = Math.PI; g.add(ws2);
-  // empty reception desk + empty chair (NO doctor / NO staff)
-  add(box(11, 2.2, 2.6), toon({ color: '#e8f2f6' }), 11, 1.8, -8, g);
-  add(box(11.4, 0.35, 3.0), tealM, 11, 3.05, -8, g, { cast: false });
-  add(box(1.8, 0.25, 1.8), toon({ color: '#34495e' }), 11, 1.6, -5.6, g, { cast: false });
-  add(box(1.8, 2.2, 0.25), toon({ color: '#34495e' }), 11, 2.8, -4.8, g, { cast: false });
-  // waiting chairs row (people actors sit here)
-  for (let i = 0; i < 6; i++) { const x = [-15,-10,-5.5,5.5,10,15][i];
-    add(box(2.6, 0.3, 2.2), toon({ color: '#3a9ad8' }), x, 1.15, -1.5, g, { cast: false });
-    add(box(2.6, 1.4, 0.3), toon({ color: '#2e7ab8' }), x, 1.9, -0.35, g, { cast: false });
-    for (const lx of [-1.1, 1.1]) add(box(0.22, 1.15, 0.22), toon({ color: '#5c6a76' }), x + lx, 0.58, -1.5, g, { cast: false });
+  for (const wx of [-23.5, -18.5, -13.5, 13.5, 18.5, 23.5])
+    [13.2, 21.4].forEach((wy, fi) => facadeWin(wx, wy, (wx + fi) % 3 === 0));
+  for (const wx of [-6.5, 0, 6.5]) facadeWin(wx, 19.6, wx === 0);
+  for (const wx of [13.5, 18.5, 23.5]) facadeWin(wx, 4.9, wx === 18.5);   // east ground (waiting)
+  // side-wall windows
+  for (const sx of [-27.4, 27.4]) for (const wz of [-10, 0, 10]) for (const wy of [13.2, 21.4]) {
+    B(0.35, 4.0, 3.2, whiteM, sx, wy, wz); B(0.4, 3.6, 2.8, (wz + wy) % 2 ? winM : litM, sx, wy, wz); }
+
+  // ===== ER entrance (west ground): red canopy + sign + glass doors =====
+  B(15.5, 0.7, 9.5, redM, -18.5, 8.1, -22.2);
+  B(15.5, 1.5, 0.6, whiteM, -18.5, 7.2, -26.8);
+  SG('قسم المستعجلات 🚑', '#b81f34', 13.5, -18.5, 9.9, -26.9);
+  cross(-25.2, 9.9, -27.0, 0.8);
+  for (const cx of [-25.5, -11.5]) add(new THREE.CylinderGeometry(0.42, 0.42, 7.8, 10), steelM, cx, 3.9, -26.2, g);
+  for (let i = 0; i < 4; i++) B(1.5, 0.3, 1.5, litM, -24 + i * 3.7, 7.65, -22.2);  // canopy lights
+  // ER glass doors (open) + sidelights
+  for (const dx of [-22.6, -14.4]) { const p = B(3.6, 6.8, 0.22, glassM, dx, 3.9, -18.35, { noink: true }); B(3.8, 0.4, 0.4, steelM, dx, 7.45, -18.35); B(3.8, 0.4, 0.4, steelM, dx, 0.55, -18.35); }
+  B(4.4, 6.8, 0.3, darkM, -18.5, 3.9, -18.2);                          // dark open ER doorway
+  SG('مستعجلات 24/24', '#b81f34', 7.5, -18.5, 6.9, -18.6);
+  // ambulance bay marking under canopy
+  B(14, 0.46, 0.7, redM, -18.5, 0.14, -27.6); B(0.7, 0.46, 9, redM, -25.5, 0.14, -23.2); B(0.7, 0.46, 9, redM, -11.5, 0.14, -23.2);
+
+  // ===== main entrance (centre): glass curtain, canopy, open sliding doors =====
+  B(21, 0.7, 8.5, tealM, 0, 8.5, -21.8);
+  B(21, 1.3, 0.6, tealD, 0, 7.7, -25.9);
+  SG('المدخل الرئيسي', '#0a5a66', 11, 0, 9.9, -26.0);
+  for (const cx of [-9.6, 9.6]) add(new THREE.CylinderGeometry(0.45, 0.45, 8.2, 10), steelM, cx, 4.1, -25.2, g);
+  for (let i = 0; i < 5; i++) B(1.6, 0.3, 1.6, litM, -8 + i * 4, 8.05, -21.8);
+  for (const gx of [-7.6, -4.9, 4.9, 7.6]) { B(2.5, 7.6, 0.22, glassM, gx, 4.3, -18.35, { noink: true });
+    B(0.3, 7.8, 0.4, steelM, gx + (gx < 0 ? -1.35 : 1.35), 4.3, -18.35); }
+  B(19.5, 0.5, 0.5, steelM, 0, 8.25, -18.35); B(19.5, 0.45, 0.5, steelM, 0, 0.6, -18.35);
+  for (const dx of [-3.4, 3.4]) { B(2.7, 7.6, 0.22, glassM, dx, 4.3, -17.9, { noink: true });   // slid-open doors
+    B(0.22, 3.4, 0.35, steelM, dx + (dx < 0 ? 1.1 : -1.1), 4.0, -18.1); }
+  cross(0, 12.6, -18.6, 1.0);
+  // planters + benches + bollards + flag + totem sign
+  for (const px of [-12, 12]) { B(6.5, 1.1, 2.2, toon({ color: '#c8d2d8' }), px, 0.55, -24.5);
+    for (let i = 0; i < 4; i++) { const s = add(new THREE.SphereGeometry(0.95, 10, 8), toon({ color: i % 2 ? '#4a9a3c' : '#e86a92' }), px - 2.3 + i * 1.55, 1.55, -24.5, g); s.scale.y = 0.8; } }
+  for (const bx of [-13, 13]) { B(5.2, 0.35, 1.7, M.wood, bx, 1.25, -29.5); B(5.2, 1.1, 0.3, M.wood, bx, 2.0, -28.75);
+    for (const lx of [-2.2, 2.2]) B(0.3, 1.25, 1.5, darkM, bx + lx, 0.62, -29.5); }
+  for (let i = 0; i < 6; i++) { add(new THREE.CylinderGeometry(0.32, 0.36, 1.7, 10), steelM, -10 + i * 4, 0.85, -30.5, g);
+    B(0.7, 0.3, 0.7, redM, -10 + i * 4, 1.45, -30.5); }
+  add(new THREE.CylinderGeometry(0.16, 0.22, 17, 8), steelM, -31, 8.5, -34, g);
+  B(5.6, 3.4, 0.18, whiteM, -28.1, 15.2, -34); cross(-28.1, 15.2, -34.25, 0.62);
+  B(1.1, 9.5, 1.1, tealD, 13.5, 4.75, -33); SG('مستشفى 🏥', '#0a5a66', 6.8, 13.5, 8.2, -33.7);
+  SG('مستعجلات ←', '#b81f34', 6.8, 13.5, 6.2, -33.7); SG('مواقف →', '#34495e', 6.8, 13.5, 4.2, -33.7);
+  // yard trees + lamps inside fence
+  for (const [tx, tz] of [[-38, -30], [-38, -46], [42, -20], [-34, 8], [34, 10], [40, -48]]) {
+    add(new THREE.CylinderGeometry(0.35, 0.5, 4.6, 8), M.trunk, tx, 2.3, tz, g);
+    const c1 = add(new THREE.SphereGeometry(3.4, 14, 10), toon({ color: '#4a9a3c' }), tx, 7.2, tz, g); c1.scale.y = 1.12;
+    const c2 = add(new THREE.SphereGeometry(2.2, 12, 9), toon({ color: '#5cab48' }), tx + 1.8, 5.9, tz + 0.8, g); }
+  for (const [lx, lz] of [[-11, -40], [11, -40], [-30, -24], [24, -24]]) {
+    add(new THREE.CylinderGeometry(0.16, 0.2, 7.5, 8), darkM, lx, 3.75, lz, g);
+    add(new THREE.SphereGeometry(0.55, 10, 8), litM, lx, 7.8, lz, g, { cast: false }); }
+
+  // ===== ambulances (detailed) + parked cars =====
+  function ambulance(x, z, ry, lightOn) {
+    const a = new THREE.Group(); a.position.set(x, 0, z); a.rotation.y = ry; g.add(a);
+    const A = (w, h, d, m, px, py, pz) => add(box(w, h, d), m, px, py, pz, a, { cast: false });
+    A(10.5, 4.3, 4.4, whiteM, -1.2, 3.35, 0);                          // patient box
+    A(10.6, 0.9, 4.5, redM, -1.2, 2.2, 0);                             // red stripe
+    A(3.6, 2.9, 4.2, whiteM, 5.6, 2.55, 0);                            // cab
+    A(3.7, 1.35, 4.25, new THREE.MeshBasicMaterial({ color: '#2b3a4a', fog: true }), 5.6, 3.35, 0);
+    A(0.5, 1.1, 4.3, darkM, 7.55, 1.55, 0);                            // bumper/grille
+    for (const hz of [-1.5, 1.5]) add(new THREE.SphereGeometry(0.42, 10, 8), litM, 7.7, 2.2, hz, a, { cast: false });
+    for (const sz of [-2.26, 2.26]) {                                  // side cross + windows + door outline
+      add(box(1.05, 3.1, 0.18), redM, -2.6, 3.9, sz, a, { cast: false });
+      add(box(3.1, 1.05, 0.18), redM, -2.6, 3.9, sz, a, { cast: false });
+      A(2.4, 1.5, 0.18, winM, 1.6, 4.4, sz); A(0.22, 3.6, 0.2, steelM, 0.1, 3.3, sz); A(0.22, 3.6, 0.2, steelM, -5.4, 3.3, sz); }
+    A(0.25, 3.4, 1.9, winM, -6.55, 3.9, -1.05); A(0.25, 3.4, 1.9, winM, -6.55, 3.9, 1.05); // rear doors glass
+    A(0.3, 0.5, 4.4, darkM, -6.6, 1.15, 0);
+    const bar = lightOn ? new THREE.MeshBasicMaterial({ color: '#ff3b30', fog: true }) : redM;
+    A(2.6, 0.55, 1.15, bar, 5.4, 4.35, -1.05); A(2.6, 0.55, 1.15, new THREE.MeshBasicMaterial({ color: '#2e7bff', fog: true }), 5.4, 4.35, 1.05);
+    A(1.6, 0.5, 3.6, bar, -5.6, 5.75, 0);
+    for (const wx of [-4.2, 5.4]) for (const wz of [-2.25, 2.25]) {
+      const wh = add(new THREE.CylinderGeometry(1.05, 1.05, 0.55, 16), toon({ color: '#1c1e24' }), wx, 1.05, wz, a);
+      wh.rotation.x = Math.PI / 2;
+      const hub = add(new THREE.CylinderGeometry(0.45, 0.45, 0.6, 12), steelM, wx, 1.05, wz, a, { cast: false });
+      hub.rotation.x = Math.PI / 2; }
+    const as = bigSign('إسعاف 🚑', '#b81f34', 5.6); as.position.set(-0.6, 3.35, 2.42); a.add(as);
+    const as2 = bigSign('إسعاف 🚑', '#b81f34', 5.6); as2.position.set(-0.6, 3.35, -2.42); as2.rotation.y = Math.PI; a.add(as2);
+    return a;
   }
-  // hospital beds: child bed centre-back + empty beds both sides
-  function bed(x, z, blanket) {
-    add(box(4.6, 0.5, 8.6), toon({ color: '#f4f8fc' }), x, 1.35, z, g);
-    add(box(4.4, 0.45, 5.6), toon({ color: blanket }), x, 1.75, z + 1.2, g, { cast: false });
-    add(box(3.6, 0.5, 1.8), toon({ color: '#ffffff' }), x, 1.8, z - 3.1, g, { cast: false });
-    add(box(4.6, 2.2, 0.35), tealM, x, 2.2, z - 4.4, g, { cast: false });
-    add(box(4.6, 1.4, 0.35), tealM, x, 1.8, z + 4.4, g, { cast: false });
-    for (const lx of [-2, 2]) for (const lz of [-3.8, 3.8])
-      add(box(0.3, 1.2, 0.3), toon({ color: '#5c6a76' }), x + lx, 0.6, z + lz, g, { cast: false });
+  ambulance(-18.5, -23.5, Math.PI / 2, true);                          // in ER bay, nose out
+  ambulance(31, -30.5, 0, false);                                      // parked east
+  ambulance(-33, -44, 0.35, false);                                    // spare by fence
+  function car(x, z, col, ry = 0) { const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c);
+    add(box(6.8, 1.5, 3.1), toon({ color: col }), 0, 1.25, 0, c);
+    add(box(3.6, 1.35, 2.9), new THREE.MeshBasicMaterial({ color: '#2b3a4a', fog: true }), -0.2, 2.55, 0, c, { cast: false });
+    for (const wx of [-2.3, 2.3]) for (const wz of [-1.6, 1.6]) {
+      const wh = add(new THREE.CylinderGeometry(0.72, 0.72, 0.45, 14), toon({ color: '#1c1e24' }), wx, 0.72, wz, c);
+      wh.rotation.x = Math.PI / 2; } }
+  car(21, -30.5, '#3a9ad8'); car(41, -30.5, '#e8a13a'); car(23.5, -47, '#d94f7a', Math.PI);
+  car(36, -47, '#7ac74f', Math.PI); car(-38, -36, '#9a6fe0', Math.PI / 2);
+
+  // ===== interior: floor tiles, corridor, ceiling lights, wall panels =====
+  const floor = B(52, 0.3, 35, toon({ color: '#e8f2f4' }), 0, 0.85, 0); floor.receiveShadow = true;
+  for (let i = -6; i <= 6; i++) B(0.28, 0.34, 35, toon({ color: '#bcd8de' }), i * 4, 0.87, 0);
+  for (let i = -4; i <= 4; i++) B(52, 0.34, 0.28, toon({ color: '#bcd8de' }), 0, 0.87, i * 4);
+  B(3.2, 0.38, 34, toon({ color: '#5aa8b8' }), 0, 0.9, 0);              // central corridor runner
+  B(0.5, 0.4, 34, redM, -8.2, 0.9, 0);                                 // red line to ER
+  B(52, 2.2, 0.5, tealM, 0, 2.0, 16.8);                                // back wall wainscot
+  B(52, 0.7, 0.5, tealD, 0, 8.6, 16.8);
+  for (const sx of [-25.8, 25.8]) { B(0.5, 2.2, 35, tealM, sx, 2.0, 0); B(0.5, 0.7, 35, tealD, sx, 8.6, 0); }
+  for (let i = 0; i < 4; i++) { B(52, 0.55, 1.1, whiteM, 0, 15.6, -13 + i * 8.5);   // ceiling beams
+    for (const lx of [-16, 0, 16]) B(6.5, 0.3, 2.2, litM, lx, 15.25, -13 + i * 8.5); } // light panels
+  for (const cx of [-8.5, 8.5]) for (const cz of [-12, 0, 12]) {       // columns
+    add(new THREE.CylinderGeometry(0.85, 0.95, 15, 12), whiteM, cx, 8.4, cz, g);
+    add(new THREE.CylinderGeometry(1.0, 1.0, 1.6, 12), tealM, cx, 1.7, cz, g, { cast: false }); }
+  // hanging wayfinding signs
+  SG('المستعجلات ←', '#b81f34', 9, -13, 11.8, -6);
+  SG('الاستقبال والانتظار →', '#0a5a66', 11, 14, 11.8, -6);
+  SG('غرف المرضى', '#0a5a66', 9, 0, 11.8, 6);
+  for (const hx of [-13, 14, 0]) B(0.18, 3.2, 0.18, steelM, hx, 13.8, hx === 0 ? 6 : -6);
+  cross(0, 12.8, 16.7, 1.1);
+  SG('ننتظر الأطباء… 💔', '#5a6a7a', 13, -16.5, 12.6, 16.7);
+
+  // room doors along back + side walls (frames, window, handle, number sign)
+  function roomDoor(x, z, ry, label) {
+    const d = new THREE.Group(); d.position.set(x, 0, z); d.rotation.y = ry; g.add(d);
+    add(box(4.0, 7.6, 0.45), whiteM, 0, 4.7, 0, d, { cast: false });
+    add(box(3.4, 7.0, 0.5), tealM, 0, 4.4, 0.05, d, { cast: false });
+    add(box(1.5, 2.6, 0.55), winM, 0, 6.0, 0.08, d, { cast: false });
+    add(new THREE.SphereGeometry(0.3, 10, 8), steelM, 1.25, 4.2, 0.45, d, { cast: false });
+    const s = bigSign(label, '#0a5a66', 4.6); s.position.set(0, 9.3, 0.4); d.add(s);
   }
-  // child bed HORIZONTAL (head left on pillow, body under blanket to the right)
-  add(box(8.6, 0.5, 4.6), toon({ color: '#f4f8fc' }), 0.2, 1.35, 9, g);
-  add(box(5.6, 0.3, 4.45), toon({ color: '#7ec8e8' }), 1.5, 1.72, 9, g, { cast: false });
-  add(box(1.9, 0.55, 3.7), toon({ color: '#ffffff' }), -2.9, 1.85, 9, g, { cast: false });
-  add(box(0.35, 2.6, 4.6), tealM, -4.25, 2.4, 9, g, { cast: false });
-  add(box(0.35, 1.6, 4.6), tealM, 4.65, 1.9, 9, g, { cast: false });
-  for (const lx of [-3.6, 4.0]) for (const lz of [7.2, 10.8])
-    add(box(0.3, 1.2, 0.3), toon({ color: '#5c6a76' }), lx, 0.6, lz, g, { cast: false });
-  // mother stool beside the bed head
-  add(box(2.2, 0.3, 2.2), toon({ color: '#7a4fd0' }), -3.1, 1.0, 4.8, g, { cast: false });
-  add(box(2.2, 1.9, 0.3), toon({ color: '#5a3aa8' }), -3.1, 2.0, 5.85, g, { cast: false });
-  for (const lx of [-4.0, -2.2]) add(box(0.22, 1.0, 0.22), toon({ color: '#5c6a76' }), lx, 0.5, 4.8, g, { cast: false });
-  bed(-17, 4, '#cfe3ee'); bed(-17, 13, '#cfe3ee');
-  bed(17, 4, '#cfe3ee'); bed(17, 13, '#cfe3ee');
-  // IV stand beside child (empty bag) + monitor with flat-ish line screen
-  add(new THREE.CylinderGeometry(0.09, 0.09, 5.6, 8), toon({ color: '#8a9aa8' }), -4.2, 3.4, 6.5, g, { cast: false });
-  add(box(1.1, 1.7, 0.35), new THREE.MeshBasicMaterial({ color: '#dff2ff', fog: true }), -4.2, 5.6, 6.5, g, { cast: false });
-  add(box(2.6, 2.0, 0.4), toon({ color: '#22303c' }), 7.5, 4.2, 14.5, g, { cast: false });
-  const mon = document.createElement('canvas'); mon.width = 512; mon.height = 384;
-  const mg = mon.getContext('2d'); mg.fillStyle = '#0a1a14'; mg.fillRect(0, 0, 512, 384);
-  mg.strokeStyle = '#3aff8a'; mg.lineWidth = 7; mg.beginPath();
-  mg.moveTo(10, 200); mg.lineTo(150, 200); mg.lineTo(190, 120); mg.lineTo(230, 280); mg.lineTo(270, 200); mg.lineTo(502, 200); mg.stroke();
-  mg.fillStyle = '#ff5a5a'; mg.font = '900 64px Arial'; mg.textAlign = 'center'; mg.fillText('♥', 256, 90);
-  const monTex = new THREE.CanvasTexture(mon); monTex.colorSpace = THREE.SRGBColorSpace;
-  monTex.wrapS = monTex.wrapT = THREE.ClampToEdgeWrapping;
-  const monPlane = add(new THREE.PlaneGeometry(2.3, 1.7), new THREE.MeshBasicMaterial({ map: monTex, fog: true }), 7.5, 4.2, 14.25, g, { cast: false });
-  monPlane.rotation.y = Math.PI;
-  add(new THREE.CylinderGeometry(0.12, 0.12, 3.4, 8), toon({ color: '#5c6a76' }), 7.5, 1.7, 14.5, g, { cast: false });
-  // ambulance parked outside (no crew)
-  const amb = new THREE.Group(); amb.position.set(19, 0, -30); amb.rotation.y = 0.25; g.add(amb);
-  add(box(9.5, 3.4, 4.0), toon({ color: '#f8fafc' }), 0, 2.6, 0, amb);
-  add(box(3.2, 2.4, 3.8), toon({ color: '#f8fafc' }), 6.1, 2.0, 0, amb);
-  add(box(3.3, 1.1, 3.85), new THREE.MeshBasicMaterial({ color: '#2b3a4a', fog: true }), 6.1, 2.75, 0, amb, { cast: false });
-  add(box(1.0, 3.0, 0.25), redM, -1, 2.6, 2.05, amb, { cast: false });
-  add(box(3.0, 1.0, 0.25), redM, -1, 2.6, 2.05, amb, { cast: false });
-  for (const wx of [-3.2, 5.6]) for (const wz of [-2.05, 2.05]) {
-    const wh = add(new THREE.CylinderGeometry(0.95, 0.95, 0.5, 16), toon({ color: '#1c1e24' }), wx, 0.95, wz, amb);
-    wh.rotation.x = Math.PI / 2;
+  roomDoor(-21, 16.75, Math.PI, 'غرفة العمليات');
+  roomDoor(-14.5, 16.75, Math.PI, 'غرفة 1');
+  roomDoor(14.5, 16.75, Math.PI, 'غرفة 2');
+  roomDoor(21, 16.75, Math.PI, 'غرفة 3');
+  roomDoor(-25.75, -9, Math.PI / 2, 'الأشعة');
+  roomDoor(25.75, 13, -Math.PI / 2, 'الصيدلية');
+
+  // ===== ER zone (west): beds, curtains, monitors, IV, oxygen =====
+  SG('قسم المستعجلات 🚑', '#b81f34', 13, -17, 10.4, 16.7);
+  function monitor(x, y, z, ry = Math.PI) {
+    B(2.7, 2.1, 0.4, darkM, x, y, z, { ry });
+    const mon = document.createElement('canvas'); mon.width = 512; mon.height = 384;
+    const mg = mon.getContext('2d'); mg.fillStyle = '#0a1a14'; mg.fillRect(0, 0, 512, 384);
+    mg.strokeStyle = '#3aff8a'; mg.lineWidth = 7; mg.beginPath();
+    mg.moveTo(10, 210); mg.lineTo(140, 210); mg.lineTo(185, 110); mg.lineTo(230, 300); mg.lineTo(275, 210); mg.lineTo(502, 210); mg.stroke();
+    mg.fillStyle = '#ff5a5a'; mg.font = '900 58px Arial'; mg.textAlign = 'center'; mg.fillText('♥ 72', 256, 88);
+    const t = new THREE.CanvasTexture(mon); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    const p = add(new THREE.PlaneGeometry(2.4, 1.8), new THREE.MeshBasicMaterial({ map: t, fog: true }), x, y, z, g, { cast: false });
+    p.rotation.y = ry; p.position.x += Math.sin(ry) * 0.24; p.position.z += Math.cos(ry) * 0.24;
   }
-  // yard trees + lamps
-  for (const tx of [-30, 30]) {
-    add(new THREE.CylinderGeometry(0.3, 0.45, 4.2, 8), M.trunk, tx, 2.1, -22, g);
-    const c1 = add(new THREE.SphereGeometry(3.1, 14, 10), toon({ color: '#4a9a3c' }), tx, 6.6, -22, g); c1.scale.y = 1.12;
+  function ivStand(x, z) {
+    add(new THREE.CylinderGeometry(0.09, 0.09, 5.8, 8), steelM, x, 3.8, z, g, { cast: false });
+    B(1.7, 0.16, 0.16, steelM, x, 6.7, z);
+    B(1.05, 1.65, 0.32, new THREE.MeshBasicMaterial({ color: '#dff2ff', fog: true }), x - 0.65, 5.75, z);
+    for (let i = 0; i < 3; i++) { const l = B(0.16, 0.16, 1.5, steelM, x, 1.05, z); l.rotation.y = i * Math.PI / 3; }
   }
+  function erBed(x, z, blanket) {
+    B(4.8, 0.55, 9.2, whiteM, x, 1.85, z);                              // mattress
+    B(4.55, 0.5, 6.0, toon({ color: blanket }), x, 2.3, z + 1.3);
+    B(3.7, 0.55, 1.9, whiteM, x, 2.35, z - 3.3);                       // pillow
+    B(4.8, 2.6, 0.4, tealM, x, 2.9, z - 4.75);                         // headboard
+    B(4.8, 1.7, 0.4, tealM, x, 2.3, z + 4.75);
+    for (const sx of [-2.55, 2.55]) B(0.22, 1.1, 5.6, steelM, x + sx, 3.0, z + 0.6);  // side rails
+    B(4.2, 0.9, 8.2, steelM, x, 1.15, z);                              // under-frame
+    for (const lx of [-2.0, 2.0]) for (const lz of [-3.9, 3.9]) {
+      add(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 12), darkM, x + lx, 0.55, z + lz, g, { cast: false }).rotation.z = Math.PI / 2; }
+    // curtain on ceiling rail around bed (open front)
+    B(0.18, 0.18, 10.5, steelM, x - 3.6, 8.6, z); B(7.4, 0.18, 0.18, steelM, x, 8.6, z - 5.2);
+    const curtM = toon({ color: '#a8d8e8' });
+    for (let i = 0; i < 7; i++) B(0.34, 6.4, 1.35, curtM, x - 3.6, 5.3, z - 4.4 + i * 1.45);
+    for (let i = 0; i < 5; i++) B(1.35, 6.4, 0.34, curtM, x - 2.9 + i * 1.45, 5.3, z - 5.2);
+    monitor(x + 3.4, 5.6, z - 3.6, Math.PI * 0.82);
+    add(new THREE.CylinderGeometry(0.13, 0.13, 4.6, 8), steelM, x + 3.4, 3.1, z - 3.6, g, { cast: false });
+    ivStand(x - 3.1, z - 4.2);
+  }
+  erBed(-19.5, -2.5, '#cfe3ee'); erBed(-19.5, 10, '#f2d8e2');
+  // oxygen tanks + crash cart + wheelchair (empty, waiting)
+  for (let i = 0; i < 3; i++) { add(new THREE.CylinderGeometry(0.62, 0.62, 3.6, 12), toon({ color: '#2e9e8f' }), -24.3, 2.7, 13.5 + i * 1.5, g, { cast: false });
+    add(new THREE.SphereGeometry(0.62, 12, 8), toon({ color: '#2e9e8f' }), -24.3, 4.5, 13.5 + i * 1.5, g, { cast: false }); }
+  B(3.4, 2.6, 2.2, redM, -12.5, 2.2, 13.8); B(3.5, 0.3, 2.3, whiteM, -12.5, 3.65, 13.8);
+  for (let i = 0; i < 3; i++) B(2.9, 0.18, 0.2, whiteM, -12.5, 1.6 + i * 0.75, 12.62);
+  { const wc = new THREE.Group(); wc.position.set(-10.5, 0, -13.5); wc.rotation.y = 0.5; g.add(wc);
+    add(box(2.3, 0.3, 2.3), darkM, 0, 1.9, 0, wc, { cast: false });
+    add(box(2.3, 2.6, 0.3), darkM, 0, 3.3, 1.1, wc, { cast: false });
+    for (const sx of [-1.3, 1.3]) { const w = add(new THREE.TorusGeometry(1.25, 0.14, 8, 20), steelM, sx, 1.3, 0.5, wc, { cast: false }); w.rotation.y = Math.PI / 2;
+      add(new THREE.SphereGeometry(0.4, 10, 8), darkM, sx * 0.8, 0.4, -1.3, wc, { cast: false }); } }
+
+  // ===== reception (east-back) + waiting (east-front) =====
+  SG('الاستقبال', '#0a5a66', 10, 16.5, 10.4, 16.7);
+  B(13, 2.5, 3.0, whiteM, 16.5, 2.15, 11.5);                           // desk body
+  B(13.6, 0.45, 3.6, tealM, 16.5, 3.6, 11.5);                         // counter top
+  B(13, 1.1, 0.3, tealD, 16.5, 1.9, 9.92);                            // front panel
+  cross(16.5, 2.0, 9.7, 0.42);
+  for (const mx of [12.5, 16.5, 20.5]) { B(2.5, 1.8, 0.25, darkM, mx, 5.0, 12.2);   // monitors (empty desks)
+    B(2.2, 1.5, 0.3, winM, mx, 5.0, 12.05); B(0.3, 1.1, 0.3, darkM, mx, 3.95, 12.2);
+    B(2.2, 0.22, 0.9, darkM, mx, 3.95, 10.9); }                       // keyboards
+  for (const cx of [12.5, 16.5, 20.5]) { B(2.0, 0.3, 2.0, darkM, cx, 2.0, 14.3);   // empty office chairs
+    B(2.0, 2.6, 0.3, darkM, cx, 3.4, 15.25);
+    add(new THREE.CylinderGeometry(0.16, 0.16, 1.9, 8), steelM, cx, 1.0, 14.3, g, { cast: false }); }
+  B(9, 5.5, 0.8, toon({ color: '#d8e8ec' }), 16.5, 6.6, 16.4);        // file shelves behind
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 8; i++)
+    B(0.75, 1.35, 0.5, toon({ color: ['#e86a92', '#3a9ad8', '#f2b230', '#7ac74f'][i % 4] }), 13 + i * 1.0, 5.0 + r * 1.65, 15.9);
+  // queue ticket machine + wall clock + info board
+  B(1.7, 4.6, 1.2, tealM, 9.8, 3.2, 8.5); B(1.3, 1.5, 0.2, winM, 9.8, 4.6, 7.85);
+  SG('خذ رقمك', '#0a5a66', 3.6, 9.8, 6.3, 7.8);
+  { const ck = add(new THREE.CylinderGeometry(1.7, 1.7, 0.35, 24), whiteM, 16.5, 13.6, 16.7, g, { cast: false }); ck.rotation.x = Math.PI / 2;
+    B(0.22, 1.25, 0.2, darkM, 16.5, 14.05, 16.45); const mh = B(0.18, 1.0, 0.2, redM, 16.95, 13.35, 16.45); mh.rotation.z = -0.9; }
+  SG('أوقات الزيارة 14:00 - 18:00', '#34495e', 11, 16.5, 12.9, 16.7);
+  // proper beam waiting chairs: 2 rows x 3 seats + armrests, actors sit here
+  function chairBeam(cx, cz) {
+    B(11.5, 0.35, 0.5, steelM, cx, 0.95, cz + 0.9);                    // beam
+    for (const lx of [-5.2, 5.2]) { B(0.4, 1.5, 2.4, darkM, cx + lx, 0.85, cz); B(1.6, 0.3, 2.8, darkM, cx + lx, 0.2, cz); }
+    for (let i = 0; i < 3; i++) { const x = cx - 4.5 + i * 4.5;
+      B(3.0, 0.42, 2.7, toon({ color: '#1e7ab8' }), x, 1.32, cz);      // seat cushion
+      const bk = B(3.0, 2.1, 0.42, toon({ color: '#2e9ad8' }), x, 2.45, cz + 1.4); bk.rotation.x = 0.1; // backrest
+      B(3.0, 0.45, 0.5, toon({ color: '#155a8a' }), x, 3.55, cz + 1.55); }
+    for (let i = 0; i < 4; i++) B(0.35, 0.3, 2.6, steelM, cx - 6.6 + i * 4.4, 2.3, cz); // armrests
+    for (let i = 0; i < 4; i++) B(0.3, 1.0, 0.3, steelM, cx - 6.6 + i * 4.4, 1.8, cz + 1.1);
+  }
+  chairBeam(14.5, -7); chairBeam(14.5, -1);
+  B(4.5, 0.3, 2.2, M.wood, 14.5, 1.5, -4);                             // side table between rows
+  for (const lx of [12.7, 16.3]) B(0.3, 1.5, 1.8, darkM, lx, 0.75, -4);
+  const plant = (x, z, s = 1) => { add(new THREE.CylinderGeometry(0.95 * s, 0.75 * s, 1.5 * s, 12), toon({ color: '#b85c38' }), x, 1.6 * s, z, g, { cast: false });
+    add(new THREE.CylinderGeometry(0.14 * s, 0.18 * s, 2.2 * s, 8), M.trunk, x, 3.2 * s, z, g, { cast: false });
+    const c = add(new THREE.SphereGeometry(1.7 * s, 12, 9), toon({ color: '#4a9a3c' }), x, 5.1 * s, z, g, { cast: false }); c.scale.y = 1.15; };
+  plant(24.3, -13); plant(24.3, 5.5, 0.85); plant(-24.3, -15.5, 0.9);
+  // water cooler + vending machine
+  B(1.5, 3.4, 1.5, whiteM, 23.8, 2.6, -11); add(new THREE.CylinderGeometry(0.62, 0.62, 1.5, 12), winM, 23.8, 5.1, -11, g, { cast: false });
+  B(3.2, 6.4, 2.0, redM, 6.2, 4.1, 14.8); B(2.2, 4.2, 0.25, winM, 6.2, 4.9, 13.72);
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 3; i++)
+    B(0.5, 0.8, 0.3, toon({ color: ['#f2b230', '#3a9ad8', '#7ac74f'][(r + i) % 3] }), 5.55 + i * 0.68, 3.6 + r * 1.35, 13.6);
+
+  // ===== child room (centre-back): glass partition, bed, monitor, IV, mother chair =====
+  SG('غرفة الأطفال 🧸', '#7a4fd0', 10.5, 0, 10.4, 16.7);
+  for (const px of [-7.8, 7.8]) { B(0.5, 9.5, 12.5, whiteM, px, 5.6, 11);   // partition sides
+    B(0.3, 5.5, 10.5, glassM, px, 6.2, 11, { noink: true });
+    B(0.6, 0.6, 12.5, tealM, px, 10.5, 11); }
+  B(16.1, 0.6, 0.6, tealM, 0, 10.5, 4.9);                              // partition header (open front)
+  for (const px of [-7.8, -3.9, 3.9, 7.8]) B(0.45, 9.5, 0.45, whiteM, px, 5.6, 4.9);
+  B(3.6, 5.5, 0.25, glassM, -5.85, 6.2, 4.9, { noink: true }); B(3.6, 5.5, 0.25, glassM, 5.85, 6.2, 4.9, { noink: true });
+  // child bed horizontal (head left pillow, blanket right) — actors unchanged
+  B(9.2, 0.55, 4.9, whiteM, 0.2, 1.45, 9);
+  B(5.9, 0.45, 4.7, toon({ color: '#7ec8e8' }), 1.6, 1.82, 9);
+  B(5.9, 0.3, 4.75, toon({ color: '#a8dcf5' }), 1.6, 2.08, 9);
+  B(2.0, 0.6, 3.9, whiteM, -3.0, 1.95, 9);
+  B(0.4, 3.0, 4.9, tealM, -4.55, 2.6, 9); B(0.4, 1.9, 4.9, tealM, 4.95, 2.05, 9);
+  B(8.6, 0.9, 4.2, steelM, 0.2, 1.15, 9);
+  for (const sx of [-2.62, 2.62]) B(6.4, 0.2, 0.2, steelM, 0.6, 3.55, 9 + sx);
+  for (const lx of [-3.8, 4.2]) for (const lz of [7.1, 10.9])
+    add(new THREE.CylinderGeometry(0.44, 0.44, 0.3, 12), darkM, lx, 0.55, lz, g, { cast: false }).rotation.z = Math.PI / 2;
+  // mother armchair beside bed head
+  B(2.4, 0.55, 2.6, toon({ color: '#7a4fd0' }), -3.1, 1.25, 4.8);
+  const mb = B(2.4, 2.5, 0.5, toon({ color: '#5a3aa8' }), -3.1, 2.7, 6.0); mb.rotation.x = 0.08;
+  for (const sx of [-4.75, -1.45]) B(0.55, 1.5, 2.9, toon({ color: '#6a42c0' }), sx, 2.1, 4.8);
+  for (const lx of [-4.2, -2.0]) B(0.3, 1.6, 0.3, darkM, lx, 0.85, 4.8);
+  monitor(6.3, 5.9, 13.8, Math.PI * 0.88);
+  add(new THREE.CylinderGeometry(0.13, 0.13, 5.0, 8), steelM, 6.3, 3.4, 13.8, g, { cast: false });
+  ivStand(-5.6, 12.8);
+  // bedside cabinet + flowers + teddy + wall art
+  B(2.4, 2.6, 2.0, toon({ color: '#d8e8ec' }), 6.4, 2.2, 7.2); B(2.5, 0.3, 2.1, tealM, 6.4, 3.65, 7.2);
+  add(new THREE.CylinderGeometry(0.42, 0.55, 1.1, 10), toon({ color: '#3a9ad8' }), 6.0, 4.35, 7.2, g, { cast: false });
+  for (let i = 0; i < 4; i++) add(new THREE.SphereGeometry(0.42, 10, 8), toon({ color: ['#e86a92', '#f2b230', '#d94f7a', '#ffffff'][i] }), 5.6 + (i % 2) * 0.8, 5.25 + Math.floor(i / 2) * 0.5, 7.2, g, { cast: false });
+  { const td = new THREE.Group(); td.position.set(4.6, 2.25, 6.6); g.add(td);   // teddy on bed foot
+    const tm = toon({ color: '#b8825a' });
+    add(new THREE.SphereGeometry(0.62, 12, 10), tm, 0, 0.55, 0, td, { cast: false });
+    add(new THREE.SphereGeometry(0.48, 12, 10), tm, 0, 1.45, 0, td, { cast: false });
+    for (const ex of [-0.42, 0.42]) add(new THREE.SphereGeometry(0.2, 8, 7), tm, ex, 1.88, 0, td, { cast: false }); }
+  SG('🌈', '#eef6ff', 4.2, -5.2, 8.6, 16.7); SG('☀️', '#fff6e0', 4.2, 5.2, 8.6, 16.7);
 }
 
 // ---------- ep.6 contest props: confetti over pedestal/stadium ----------
