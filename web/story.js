@@ -337,19 +337,21 @@ export const lightFor = (S, f) => {
 // officers close from east -> patrol car on road -> fountain residents ->
 // house arcs close -> finale wide once (slow orbit, never a frozen repeat).
 const CAMKEYS = [
-  [0,    [6.2,4.2,HOSPITAL.z+1.5],[0.9,2.6,HOSPITAL.z+8.5],54],
-  [150,  [-5.5,3.6,HOSPITAL.z+2],[0.5,2.3,HOSPITAL.z+9],54],
-  [300,  [-3,5.5,HOSPITAL.z-14], [0,3,HOSPITAL.z+8],    56],
-  [420,  [46,56,124],            [0,2,18],              62],
-  [560,  [-72,58,96],            [-20,2,30],            62],
-  [660,  [0,9,HOSPITAL.z-58],    [0,4,HOSPITAL.z+8],    57],
-  [760,  [-11,5.2,HOSPITAL.z-9], [5,2.4,HOSPITAL.z+11], 57],
-  [900,  [13,6.5,HOSPITAL.z+15], [-8,2,HOSPITAL.z-7],   57],
-  [1050, [0,7.5,HOSPITAL.z-17],  [0,3,HOSPITAL.z+10],   57],
-  [1180, [4.5,3.6,HOSPITAL.z+1.5],[0,2.4,HOSPITAL.z+9], 54],
-  [1300, [0,13,HOSPITAL.z-42],   [0,4,HOSPITAL.z+6],    58],
-  [1400, [8,42,HOSPITAL.z-5],    [0,2,55],              62],
-  [1499, [24,56,248],            [0,0,28],              64],
+  [0,    [2.0,4.9,HOSPITAL.z-9],[-0.7,2.3,HOSPITAL.z+9],55],
+  [150,  [-2.5,4.4,HOSPITAL.z-8],[-0.2,2.3,HOSPITAL.z+9],55],
+  [300,  [0,7.0,HOSPITAL.z-14],  [0,2.5,HOSPITAL.z+10],56],
+  [380,  [0,11,HOSPITAL.z-34],   [0,5,HOSPITAL.z+4],   57],
+  [425,  [58,30,172],            [0,4,120],            60],
+  [470,  [42,44,238],            [-10,0,70],           62],
+  [580,  [14,20,HOSPITAL.z-68],  [0,4,HOSPITAL.z+2],   57],
+  [660,  [0,7.0,HOSPITAL.z-30],  [0,3.0,HOSPITAL.z+8], 57],
+  [760,  [-13,5.5,HOSPITAL.z-12],[7,2.2,HOSPITAL.z+9], 57],
+  [900,  [14,6.0,HOSPITAL.z+14], [-8,2.0,HOSPITAL.z+4],57],
+  [1050, [0,6.5,HOSPITAL.z-12],  [0,2.5,HOSPITAL.z+9], 56],
+  [1180, [1.5,4.6,HOSPITAL.z-8], [-1.6,2.3,HOSPITAL.z+9],55],
+  [1300, [0,16,HOSPITAL.z-48],   [0,3.0,HOSPITAL.z+6], 58],
+  [1400, [20,60,252],            [0,0,40],             62],
+  [1499, [24,66,262],            [0,0,28],             64],
 ];
 const smoother = (t) => { t=Math.max(0,Math.min(1,t)); return t*t*t*(t*(t*6-15)+10); };
 export const camAt = (f) => {
@@ -374,7 +376,12 @@ export const worldAt = (f) => ({
   tumble: null, shutter: 0, f,
 });
 // ---------- actors ----------
-const R=(T,who,o,pos,extra={})=>({key:(extra.name||(typeof who==='string'?who:who.tunic))+JSON.stringify(o),draw:(p)=>T.romanFront(p,who,o),x:pos[0],y:pos[1]||0,z:pos[2],ground:0,...extra});
+const R=(T,who,o,pos,extra={})=>({key:(extra.name||(typeof who==='string'?who:who.tunic))+JSON.stringify(o)+(extra.pose||''),draw:extra.draw||((p)=>T.romanFront(p,who,o)),x:pos[0],y:pos[1]||0,z:pos[2],ground:0,...extra});
+// ep9 poses: lying = whole character rotated horizontal in-card (head left,
+// feet right, under the 3D blanket); seated = legs cropped below card bottom
+// so the card bottom sits on the chair seat.
+const lyingDraw=(T,who,o)=>(p)=>{const g=p.g;g.save();g.translate(300,500);g.rotate(Math.PI/2);g.scale(0.60,0.60);g.translate(-300,-560);T.romanFront(p,who,o);g.restore();};
+const seatedDraw=(T,who,o)=>(p)=>{const g=p.g;g.save();g.translate(0,300);T.romanFront(p,who,o);g.restore();};
 const waveOpts=(f,seed)=>({R:'wave',wv:q(Math.sin(Math.floor(f/3)*0.55+seed),2)});
 const SKINS = ['#f5c9a0','#e8b088','#c99067','#a8744c','#8a5c3a','#ecd0b6'];
 const HAIRS = ['#1e1714','#2b1a12','#5a3b2a','#241426','#7a4a26','#3b2a20'];
@@ -397,21 +404,24 @@ export const actorsAt=(f,T)=>{
   { const seed=2001, id=idle(fq,seed);
     const o={seed,expr:'nervous',blink:blinkAt(fq,seed),bob:q(id.bob*0.4,3),tilt:q(id.tilt+3,1),headTilt:q(id.headTilt+6,1),
       step:0,run:0,kick:0,L:'point',R:'hang'};
-    out.push(R(T,{tunic:'#7a4fd0',skin:SKINS[0],hair:HAIRS[0],pants:'#3a2a4a'},o,[2.7,0,HOSPITAL.z+7.6],
-      {s:2.25,order:3,name:'mother'})); }
+    const who={tunic:'#7a4fd0',skin:SKINS[0],hair:HAIRS[0],pants:'#3a2a4a'};
+    out.push(R(T,who,o,[-3.1,1.05,HOSPITAL.z+4.8],
+      {s:2.3,order:3,name:'mother',pose:'seated',draw:seatedDraw(T,who,o),blob:false})); }
   { const seed=2002, id=idle(fq,seed);
-    const o={seed,expr:'pained',blink:blinkAt(fq,seed),bob:q(id.bob*0.3,3),tilt:q(id.tilt+4,1),headTilt:q(id.headTilt+8,1),
+    const o={seed,expr:'stubborn',blink:blinkAt(fq,seed),bob:q(id.bob*0.15,3),tilt:0,headTilt:q(id.headTilt+4,1),
       step:0,run:0,kick:0,L:'hang',R:'hang'};
-    out.push(R(T,{tunic:'#7ec8e8',skin:SKINS[1],hair:HAIRS[1],pants:'#2e3a5c'},o,[-0.6,1.55,HOSPITAL.z+9],
-      {s:1.55,order:3,name:'sick-child'})); }
+    const who={tunic:'#7ec8e8',skin:SKINS[1],hair:HAIRS[1],pants:'#2e3a5c'};
+    out.push(R(T,who,o,[0.2,-0.95,HOSPITAL.z+8.2],
+      {s:3.0,order:3,name:'sick-child',pose:'lying',draw:lyingDraw(T,who,o),blob:false,shadow:false})); }
   // sad waiting people on chairs, NO doctor anywhere
   for(let i=0;i<6;i++){
     const seed=2010+i, id=idle(fq,seed);
-    const x=-12.5+i*5, z=HOSPITAL.z-1.5+(i%2)*0.4;
+    const x=[-15,-10,-5.5,5.5,10,15][i], z=HOSPITAL.z-1.5+(i%2)*0.4;
     const o={seed,expr:i%2?'nervous':'neutral',blink:blinkAt(fq,seed),bob:q(id.bob*0.35,3),tilt:q(id.tilt+4,1),headTilt:q(id.headTilt+7,1),
       step:0,run:0,kick:0,L:'hang',R:'hang'};
-    out.push(R(T,{tunic:['#5a6a7a','#8a6a5a','#4a5a6e','#6e5a7a','#5a7a6a','#7a5a5a'][i],skin:SKINS[i%6],hair:HAIRS[i%6],pants:'#2e2e38'},o,[x,0.8,z],
-      {s:1.95,order:3,name:'waiting'+i})); }
+    const who={tunic:['#5a6a7a','#8a6a5a','#4a5a6e','#6e5a7a','#5a7a6a','#7a5a5a'][i],skin:SKINS[i%6],hair:HAIRS[i%6],pants:'#2e2e38'};
+    out.push(R(T,who,o,[x,1.18,z],
+      {s:1.9,order:3,name:'waiting'+i,pose:'seated',draw:seatedDraw(T,who,o),blob:false})); }
   // two more waiting near reception, standing, looking at empty desk
   for(let i=0;i<2;i++){
     const seed=2030+i, id=idle(fq,seed);

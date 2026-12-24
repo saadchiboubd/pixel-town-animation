@@ -954,14 +954,14 @@ roadTrees(HOSPITAL.x + 30, HOSPITAL.z - 40);
   const ws = bigSign('ننتظر الأطباء… 💔', '#5a6a7a', 15); ws.position.set(-13, 9.5, 16.6); ws.rotation.y = Math.PI; g.add(ws);
   const ws2 = bigSign('الاستقبال', '#12808a', 9); ws2.position.set(13, 9.5, 16.6); ws2.rotation.y = Math.PI; g.add(ws2);
   // empty reception desk + empty chair (NO doctor / NO staff)
-  add(box(11, 2.2, 2.6), toon({ color: '#e8f2f6' }), 0, 1.8, -8, g);
-  add(box(11.4, 0.35, 3.0), tealM, 0, 3.05, -8, g, { cast: false });
-  add(box(1.8, 0.25, 1.8), toon({ color: '#34495e' }), 0, 1.6, -5.6, g, { cast: false });
-  add(box(1.8, 2.2, 0.25), toon({ color: '#34495e' }), 0, 2.8, -4.8, g, { cast: false });
+  add(box(11, 2.2, 2.6), toon({ color: '#e8f2f6' }), 11, 1.8, -8, g);
+  add(box(11.4, 0.35, 3.0), tealM, 11, 3.05, -8, g, { cast: false });
+  add(box(1.8, 0.25, 1.8), toon({ color: '#34495e' }), 11, 1.6, -5.6, g, { cast: false });
+  add(box(1.8, 2.2, 0.25), toon({ color: '#34495e' }), 11, 2.8, -4.8, g, { cast: false });
   // waiting chairs row (people actors sit here)
-  for (let i = 0; i < 6; i++) { const x = -12.5 + i * 5;
+  for (let i = 0; i < 6; i++) { const x = [-15,-10,-5.5,5.5,10,15][i];
     add(box(2.6, 0.3, 2.2), toon({ color: '#3a9ad8' }), x, 1.15, -1.5, g, { cast: false });
-    add(box(2.6, 2.0, 0.3), toon({ color: '#2e7ab8' }), x, 2.2, -0.35, g, { cast: false });
+    add(box(2.6, 1.4, 0.3), toon({ color: '#2e7ab8' }), x, 1.9, -0.35, g, { cast: false });
     for (const lx of [-1.1, 1.1]) add(box(0.22, 1.15, 0.22), toon({ color: '#5c6a76' }), x + lx, 0.58, -1.5, g, { cast: false });
   }
   // hospital beds: child bed centre-back + empty beds both sides
@@ -974,12 +974,24 @@ roadTrees(HOSPITAL.x + 30, HOSPITAL.z - 40);
     for (const lx of [-2, 2]) for (const lz of [-3.8, 3.8])
       add(box(0.3, 1.2, 0.3), toon({ color: '#5c6a76' }), x + lx, 0.6, z + lz, g, { cast: false });
   }
-  bed(-0.6, 9, '#7ec8e8'); bed(-17, 4, '#cfe3ee'); bed(-17, 13, '#cfe3ee');
+  // child bed HORIZONTAL (head left on pillow, body under blanket to the right)
+  add(box(8.6, 0.5, 4.6), toon({ color: '#f4f8fc' }), 0.2, 1.35, 9, g);
+  add(box(5.6, 0.3, 4.45), toon({ color: '#7ec8e8' }), 1.5, 1.72, 9, g, { cast: false });
+  add(box(1.9, 0.55, 3.7), toon({ color: '#ffffff' }), -2.9, 1.85, 9, g, { cast: false });
+  add(box(0.35, 2.6, 4.6), tealM, -4.25, 2.4, 9, g, { cast: false });
+  add(box(0.35, 1.6, 4.6), tealM, 4.65, 1.9, 9, g, { cast: false });
+  for (const lx of [-3.6, 4.0]) for (const lz of [7.2, 10.8])
+    add(box(0.3, 1.2, 0.3), toon({ color: '#5c6a76' }), lx, 0.6, lz, g, { cast: false });
+  // mother stool beside the bed head
+  add(box(2.2, 0.3, 2.2), toon({ color: '#7a4fd0' }), -3.1, 1.0, 4.8, g, { cast: false });
+  add(box(2.2, 1.9, 0.3), toon({ color: '#5a3aa8' }), -3.1, 2.0, 5.85, g, { cast: false });
+  for (const lx of [-4.0, -2.2]) add(box(0.22, 1.0, 0.22), toon({ color: '#5c6a76' }), lx, 0.5, 4.8, g, { cast: false });
+  bed(-17, 4, '#cfe3ee'); bed(-17, 13, '#cfe3ee');
   bed(17, 4, '#cfe3ee'); bed(17, 13, '#cfe3ee');
   // IV stand beside child (empty bag) + monitor with flat-ish line screen
   add(new THREE.CylinderGeometry(0.09, 0.09, 5.6, 8), toon({ color: '#8a9aa8' }), -4.2, 3.4, 6.5, g, { cast: false });
   add(box(1.1, 1.7, 0.35), new THREE.MeshBasicMaterial({ color: '#dff2ff', fog: true }), -4.2, 5.6, 6.5, g, { cast: false });
-  add(box(2.6, 2.0, 0.4), toon({ color: '#22303c' }), 6.4, 4.2, 12.5, g, { cast: false });
+  add(box(2.6, 2.0, 0.4), toon({ color: '#22303c' }), 7.5, 4.2, 14.5, g, { cast: false });
   const mon = document.createElement('canvas'); mon.width = 512; mon.height = 384;
   const mg = mon.getContext('2d'); mg.fillStyle = '#0a1a14'; mg.fillRect(0, 0, 512, 384);
   mg.strokeStyle = '#3aff8a'; mg.lineWidth = 7; mg.beginPath();
@@ -987,9 +999,9 @@ roadTrees(HOSPITAL.x + 30, HOSPITAL.z - 40);
   mg.fillStyle = '#ff5a5a'; mg.font = '900 64px Arial'; mg.textAlign = 'center'; mg.fillText('♥', 256, 90);
   const monTex = new THREE.CanvasTexture(mon); monTex.colorSpace = THREE.SRGBColorSpace;
   monTex.wrapS = monTex.wrapT = THREE.ClampToEdgeWrapping;
-  const monPlane = add(new THREE.PlaneGeometry(2.3, 1.7), new THREE.MeshBasicMaterial({ map: monTex, fog: true }), 6.4, 4.2, 12.25, g, { cast: false });
+  const monPlane = add(new THREE.PlaneGeometry(2.3, 1.7), new THREE.MeshBasicMaterial({ map: monTex, fog: true }), 7.5, 4.2, 14.25, g, { cast: false });
   monPlane.rotation.y = Math.PI;
-  add(new THREE.CylinderGeometry(0.12, 0.12, 3.4, 8), toon({ color: '#5c6a76' }), 6.4, 1.7, 12.5, g, { cast: false });
+  add(new THREE.CylinderGeometry(0.12, 0.12, 3.4, 8), toon({ color: '#5c6a76' }), 7.5, 1.7, 14.5, g, { cast: false });
   // ambulance parked outside (no crew)
   const amb = new THREE.Group(); amb.position.set(19, 0, -30); amb.rotation.y = 0.25; g.add(amb);
   add(box(9.5, 3.4, 4.0), toon({ color: '#f8fafc' }), 0, 2.6, 0, amb);
