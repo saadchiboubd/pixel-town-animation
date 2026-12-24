@@ -1,7 +1,7 @@
 import * as THREE from './lib/three.module.js';
 import * as T from './toon.js';
 import * as P from './paint.js';
-import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt, fxAt, CITY, PLAZA, STADIUM, MALL, SCHOOL, POLICE, TREES, TEACHERS, OFFICERS, teacherPos, officerPos, EXPAND_A, SCHOOL_A, CLASS_A, TRAVEL_A, POLICE_A, LIFE_A, HOUSES_A, FIN_A } from './story.js';
+import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt, fxAt, CITY, PLAZA, STADIUM, MALL, SCHOOL, POLICE, HOSPITAL, TREES, TEACHERS, OFFICERS, teacherPos, officerPos, EXPAND_A, SCHOOL_A, CLASS_A, TRAVEL_A, POLICE_A, LIFE_A, HOUSES_A, FIN_A } from './story.js';
 
 const W = 1080, H = 1920; // v2 native res (was 900x1600 upscaled = pixelated)
 const canvas = document.getElementById('c');
@@ -145,7 +145,7 @@ for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.24;
   path.rotation.x = -Math.PI / 2; path.rotation.z = -a + Math.PI / 2; }
 // v3: no wedges — whole ground is green, sectors are a closed fan
 // Saad fix: own wide roads from plaza to FAR stadium (SW) and FAR mall (SE)
-for (const [tx, tz] of [[STADIUM.x, STADIUM.z + 40], [MALL.x, MALL.z - 16], [SCHOOL.x, SCHOOL.z + 22], [POLICE.x, POLICE.z + 22]]) {
+for (const [tx, tz] of [[STADIUM.x, STADIUM.z + 40], [MALL.x, MALL.z - 16], [SCHOOL.x, SCHOOL.z + 22], [POLICE.x, POLICE.z + 22], [HOSPITAL.x, HOSPITAL.z - 22]]) {
   const len = Math.hypot(tx, tz), a = Math.atan2(tz, tx);
   const road = add(new THREE.PlaneGeometry(len, 11), streetMat, tx / 2, -0.1, tz / 2, world, { cast: false });
   road.rotation.x = -Math.PI / 2; road.rotation.z = -a;
@@ -922,6 +922,92 @@ roadSign('مركز الشرطة 👮', '#1e3a8a', POLICE.x - 34, POLICE.z + 30, 
   }
 }
 
+
+// ---------- ep9: HOSPITAL (south, far, own road), open dollhouse interior ----------
+roadTrees(HOSPITAL.x + 30, HOSPITAL.z - 40);
+{ const g = new THREE.Group(); g.position.set(HOSPITAL.x, 0, HOSPITAL.z); world.add(g);
+  const wallM = toon({ map: P.tex(plasterTex, 4, 1.6), color: '#ffffff' });
+  const tealM = toon({ color: '#12808a' }), redM = toon({ color: '#d7263d' });
+  add(box(52, 0.7, 36), toon({ color: '#9aa3ad' }), 0, 0.35, 0, g);
+  add(tbox(52, 16, 1.2, 2.4), wallM, 0, 8, 17.4, g);            // back wall (south)
+  add(tbox(1.2, 16, 36, 2.4), wallM, -25.4, 8, 0, g);
+  add(tbox(1.2, 16, 36, 2.4), wallM, 25.4, 8, 0, g);
+  add(tbox(11, 16, 1.2, 2.4), wallM, -20.5, 8, -17.4, g);       // facade wings (north, open arch)
+  add(tbox(11, 16, 1.2, 2.4), wallM, 20.5, 8, -17.4, g);
+  add(tbox(52, 5, 1.2, 2.4), wallM, 0, 13.5, -17.4, g);
+  add(box(52.6, 0.8, 37), tealM, 0, 16.3, 0, g);
+  const roof = add(new THREE.ConeGeometry(32, 6.5, 4), tealM, 0, 19.8, 0, g);
+  roof.rotation.y = Math.PI / 4; roof.scale.set(1.2, 1, 0.84);
+  const sg = bigSign('مستشفى مدينة السكان 🏥', '#12808a', 26); sg.position.set(0, 13.5, -18.3); sg.rotation.y = Math.PI; g.add(sg);
+  // big red cross on facade band + interior back wall
+  for (const [cx, cy, cz, ry] of [[0, 13.5, -18.15, Math.PI], [0, 11.5, 16.7, Math.PI]]) {
+    add(box(1.4, 4.2, 0.3), redM, cx, cy, cz, g, { cast: false });
+    add(box(4.2, 1.4, 0.3), redM, cx, cy, cz, g, { cast: false });
+  }
+  for (const sx of [-20.5, 20.5]) for (const wy of [4.5, 9.5]) {
+    add(box(4.6, 3.4, 0.3), new THREE.MeshBasicMaterial({ color: '#cfe8ff', fog: true }), sx, wy, -18.05, g, { cast: false });
+    add(box(5.0, 0.35, 0.4), tealM, sx, wy + 1.85, -18.05, g, { cast: false });
+  }
+  const floor = add(new THREE.PlaneGeometry(49, 33), toon({ color: '#eef6fa' }), 0, 0.72, 0, g, { cast: false });
+  floor.rotation.x = -Math.PI / 2;
+  // interior wall sign: no doctor yet
+  const ws = bigSign('ننتظر الأطباء… 💔', '#5a6a7a', 15); ws.position.set(-13, 9.5, 16.6); ws.rotation.y = Math.PI; g.add(ws);
+  const ws2 = bigSign('الاستقبال', '#12808a', 9); ws2.position.set(13, 9.5, 16.6); ws2.rotation.y = Math.PI; g.add(ws2);
+  // empty reception desk + empty chair (NO doctor / NO staff)
+  add(box(11, 2.2, 2.6), toon({ color: '#e8f2f6' }), 0, 1.8, -8, g);
+  add(box(11.4, 0.35, 3.0), tealM, 0, 3.05, -8, g, { cast: false });
+  add(box(1.8, 0.25, 1.8), toon({ color: '#34495e' }), 0, 1.6, -5.6, g, { cast: false });
+  add(box(1.8, 2.2, 0.25), toon({ color: '#34495e' }), 0, 2.8, -4.8, g, { cast: false });
+  // waiting chairs row (people actors sit here)
+  for (let i = 0; i < 6; i++) { const x = -12.5 + i * 5;
+    add(box(2.6, 0.3, 2.2), toon({ color: '#3a9ad8' }), x, 1.15, -1.5, g, { cast: false });
+    add(box(2.6, 2.0, 0.3), toon({ color: '#2e7ab8' }), x, 2.2, -0.35, g, { cast: false });
+    for (const lx of [-1.1, 1.1]) add(box(0.22, 1.15, 0.22), toon({ color: '#5c6a76' }), x + lx, 0.58, -1.5, g, { cast: false });
+  }
+  // hospital beds: child bed centre-back + empty beds both sides
+  function bed(x, z, blanket) {
+    add(box(4.6, 0.5, 8.6), toon({ color: '#f4f8fc' }), x, 1.35, z, g);
+    add(box(4.4, 0.45, 5.6), toon({ color: blanket }), x, 1.75, z + 1.2, g, { cast: false });
+    add(box(3.6, 0.5, 1.8), toon({ color: '#ffffff' }), x, 1.8, z - 3.1, g, { cast: false });
+    add(box(4.6, 2.2, 0.35), tealM, x, 2.2, z - 4.4, g, { cast: false });
+    add(box(4.6, 1.4, 0.35), tealM, x, 1.8, z + 4.4, g, { cast: false });
+    for (const lx of [-2, 2]) for (const lz of [-3.8, 3.8])
+      add(box(0.3, 1.2, 0.3), toon({ color: '#5c6a76' }), x + lx, 0.6, z + lz, g, { cast: false });
+  }
+  bed(-0.6, 9, '#7ec8e8'); bed(-17, 4, '#cfe3ee'); bed(-17, 13, '#cfe3ee');
+  bed(17, 4, '#cfe3ee'); bed(17, 13, '#cfe3ee');
+  // IV stand beside child (empty bag) + monitor with flat-ish line screen
+  add(new THREE.CylinderGeometry(0.09, 0.09, 5.6, 8), toon({ color: '#8a9aa8' }), -4.2, 3.4, 6.5, g, { cast: false });
+  add(box(1.1, 1.7, 0.35), new THREE.MeshBasicMaterial({ color: '#dff2ff', fog: true }), -4.2, 5.6, 6.5, g, { cast: false });
+  add(box(2.6, 2.0, 0.4), toon({ color: '#22303c' }), 6.4, 4.2, 12.5, g, { cast: false });
+  const mon = document.createElement('canvas'); mon.width = 512; mon.height = 384;
+  const mg = mon.getContext('2d'); mg.fillStyle = '#0a1a14'; mg.fillRect(0, 0, 512, 384);
+  mg.strokeStyle = '#3aff8a'; mg.lineWidth = 7; mg.beginPath();
+  mg.moveTo(10, 200); mg.lineTo(150, 200); mg.lineTo(190, 120); mg.lineTo(230, 280); mg.lineTo(270, 200); mg.lineTo(502, 200); mg.stroke();
+  mg.fillStyle = '#ff5a5a'; mg.font = '900 64px Arial'; mg.textAlign = 'center'; mg.fillText('♥', 256, 90);
+  const monTex = new THREE.CanvasTexture(mon); monTex.colorSpace = THREE.SRGBColorSpace;
+  monTex.wrapS = monTex.wrapT = THREE.ClampToEdgeWrapping;
+  const monPlane = add(new THREE.PlaneGeometry(2.3, 1.7), new THREE.MeshBasicMaterial({ map: monTex, fog: true }), 6.4, 4.2, 12.25, g, { cast: false });
+  monPlane.rotation.y = Math.PI;
+  add(new THREE.CylinderGeometry(0.12, 0.12, 3.4, 8), toon({ color: '#5c6a76' }), 6.4, 1.7, 12.5, g, { cast: false });
+  // ambulance parked outside (no crew)
+  const amb = new THREE.Group(); amb.position.set(19, 0, -30); amb.rotation.y = 0.25; g.add(amb);
+  add(box(9.5, 3.4, 4.0), toon({ color: '#f8fafc' }), 0, 2.6, 0, amb);
+  add(box(3.2, 2.4, 3.8), toon({ color: '#f8fafc' }), 6.1, 2.0, 0, amb);
+  add(box(3.3, 1.1, 3.85), new THREE.MeshBasicMaterial({ color: '#2b3a4a', fog: true }), 6.1, 2.75, 0, amb, { cast: false });
+  add(box(1.0, 3.0, 0.25), redM, -1, 2.6, 2.05, amb, { cast: false });
+  add(box(3.0, 1.0, 0.25), redM, -1, 2.6, 2.05, amb, { cast: false });
+  for (const wx of [-3.2, 5.6]) for (const wz of [-2.05, 2.05]) {
+    const wh = add(new THREE.CylinderGeometry(0.95, 0.95, 0.5, 16), toon({ color: '#1c1e24' }), wx, 0.95, wz, amb);
+    wh.rotation.x = Math.PI / 2;
+  }
+  // yard trees + lamps
+  for (const tx of [-30, 30]) {
+    add(new THREE.CylinderGeometry(0.3, 0.45, 4.2, 8), M.trunk, tx, 2.1, -22, g);
+    const c1 = add(new THREE.SphereGeometry(3.1, 14, 10), toon({ color: '#4a9a3c' }), tx, 6.6, -22, g); c1.scale.y = 1.12;
+  }
+}
+
 // ---------- ep.6 contest props: confetti over pedestal/stadium ----------
 // confetti: instanced coloured bits falling over the plaza
 const CONF_N = 260;
@@ -1035,7 +1121,7 @@ function worldState(S, f) {
     }
     if (ep8dyn.patrolCar) { // patrol car drives the HQ road during police phase
       const car = ep8dyn.patrolCar;
-      if (f < POLICE_A) { car.position.set(-30, 0, 38); car.rotation.y = 0; }
+      if (true) { car.position.set(-30, 0, 38); car.rotation.y = 0; }
       else if (f < LIFE_A) { const u = (f - POLICE_A) / (LIFE_A - POLICE_A);
         car.position.set(-30 + 60 * u, 0, 38); car.rotation.y = 0; }
       else { car.position.set(30, 0, 38); car.rotation.y = 0; }
@@ -1178,59 +1264,46 @@ function txt(g, t, x, y, size, col = '#fff', align = 'center', weight = 900) {
   g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8; g.shadowOffsetY = 3; g.fillStyle = col; g.fillText(t, x, y);
   g.shadowBlur = 0; g.shadowOffsetY = 0; }
 function drawHUD(f) {
-  // HUD switches at VISUAL cue frames (before spoken sentence), not sentence start
-  const phase = f < EXPAND_A ? 0 : f < SCHOOL_A ? 1 : f < 506 ? 2 : f < 741 ? 3
-    : f < 976 ? 4 : f < 1194 ? 5 : f < 1429 ? 6 : 7;
-  const key = phase + '|' + (f >= 388 && f < 506 ? 1 : 0);
+  const phase = f < 330 ? 0 : f < 600 ? 1 : f < 780 ? 2 : f < 1050 ? 3 : f < 1200 ? 4 : 5;
+  const key = '' + phase;
   if (key === hudKey) return; hudKey = key;
   const g = hudG; g.clearRect(0, 0, W, H);
-  if (phase === 0) { // hook from frame 0
-    rr(g, 60, 120, 960, 300, 40, 'rgba(14,16,26,.88)', '#ffd94a');
-    txt(g, 'اخترنا أستاذين', 540, 205, 72, '#ffd94a');
-    txt(g, 'و5 ضباط! 🏫👮', 540, 300, 76, '#ffffff');
-    txt(g, 'مدينة السكان تتوسع 🏙️', 540, 382, 44, '#cfd8ff');
+  if (phase === 0) {
+    rr(g, 60, 120, 960, 270, 40, 'rgba(14,16,26,.88)', '#ff8a9a');
+    txt(g, 'طفل صغير مريض…', 540, 205, 72, '#ffd9de');
+    txt(g, 'ينتظر طبيباً لا يأتي 💔', 540, 305, 66, '#ffffff');
   }
   if (phase === 1) {
-    rr(g, 90, 110, 900, 170, 36, 'rgba(14,16,26,.85)', '#ffd94a');
-    txt(g, 'مدرسة كبيرة + مقر شرطة جديد', 540, 172, 50, '#ffd94a');
-    txt(g, 'لكل واحد طريقه الخاص 🛣️', 540, 236, 42);
+    rr(g, 70, 110, 940, 210, 36, 'rgba(14,16,26,.85)', '#7ec8e8');
+    txt(g, 'بنينا كل شيء…', 540, 175, 58, '#bfe6ff');
+    txt(g, 'لكن المستشفى فارغ 🏥', 540, 255, 58, '#ffffff');
   }
   if (phase === 2) {
-    rr(g, 60, 96, 760, 130, 34, 'rgba(14,90,100,.88)', '#ffffff');
-    txt(g, 'مشروعان جديدان للمدينة 🏫👮', 440, 163, 48);
+    rr(g, 70, 110, 940, 210, 36, 'rgba(14,16,26,.85)', '#ff8a9a');
+    txt(g, 'أسرة بلا أطباء', 540, 175, 60, '#ffd9de');
+    txt(g, 'ومرضى ينتظرون الأمل…', 540, 255, 54, '#ffffff');
   }
   if (phase === 3) {
-    rr(g, 60, 96, 700, 130, 34, 'rgba(14,90,100,.88)', '#ffffff');
-    txt(g, 'الأستاذان يعلمان الأطفال 🏫', 410, 163, 48);
+    rr(g, 60, 100, 960, 430, 40, 'rgba(10,40,50,.92)', '#3affc8');
+    txt(g, 'نحتاج متطوعين 🩺', 540, 170, 62, '#a8ffe8');
+    txt(g, 'أطباء مختصين للعمليات', 540, 265, 52, '#ffffff');
+    txt(g, 'أطباء لتشخيص المرضى', 540, 350, 52, '#ffffff');
+    txt(g, 'ممرضين وممرضات للعناية', 540, 435, 52, '#ffffff');
   }
   if (phase === 4) {
-    rr(g, 60, 96, 700, 130, 34, 'rgba(20,44,110,.88)', '#ffffff');
-    txt(g, 'الضباط يحمون المدينة 👮', 410, 163, 50);
+    rr(g, 60, 110, 960, 300, 40, 'rgba(14,16,26,.9)', '#ffd94a');
+    txt(g, 'كن جزءاً من هذا 🤝', 540, 195, 64, '#ffd94a');
+    txt(g, 'اكتب اسمك ودورك', 540, 290, 62, '#ffffff');
+    txt(g, 'في التعليقات 💬', 540, 365, 54, '#cfd8ff');
   }
   if (phase === 5) {
-    rr(g, 60, 96, 820, 130, 34, 'rgba(14,16,26,.85)', '#ffd94a');
-    txt(g, 'السكان الجدد حول النافورة 🏠', 470, 163, 50, '#ffd94a');
-  }
-  if (phase === 6) {
-    rr(g, 60, 96, 860, 130, 34, 'rgba(14,16,26,.85)', '#ffd94a');
-    txt(g, 'كل متابع ساكن له بيت 🏠', 490, 163, 50, '#ffd94a');
-  }
-  if (f >= 388 && f < 506) { // credit card BEFORE spoken thanks (~403), middle only
-    rr(g, 110, 1400, 860, 300, 36, 'rgba(14,16,26,.9)', '#ffd94a');
-    txt(g, 'شكراً لصاحبتي الفكرتين 💡', 540, 1472, 46, '#ffd94a');
-    txt(g, '🏫 @__mar__yam69', 540, 1552, 50);
-    txt(g, '👮 @nihalll_elf', 540, 1632, 50);
-  }
-  if (phase === 7) { // finale CTA only, NO thanks/names
-    rr(g, 60, 1210, 960, 470, 40, 'rgba(14,16,26,.9)', '#ffd94a');
-    txt(g, 'مدينة السكان 🏙️', 540, 1300, 62, '#ffd94a');
-    txt(g, 'تابعنا وسيكون لك بيت 🏠', 540, 1405, 58);
-    txt(g, 'وربما مكان في المشروع القادم!', 540, 1505, 50, '#cfd8ff');
+    rr(g, 60, 1180, 960, 400, 40, 'rgba(14,16,26,.9)', '#ff8a9a');
+    txt(g, 'هذا الطفل ينتظركم…', 540, 1285, 64, '#ffd9de');
+    txt(g, 'فلا تتركوه وحده 💔', 540, 1390, 66, '#ffffff');
+    txt(g, 'اكتب اسمك ودورك في التعليقات', 540, 1495, 48, '#cfd8ff');
   }
   hudTex.needsUpdate = true;
 }
-
-// ---------- per-frame state ----------
 const tmpV = new THREE.Vector3();
 function applyLight(L, f) {
   hemi.color.set(L.sky); hemi.groundColor.set(L.ground); hemi.intensity = L.hemi;
@@ -1290,9 +1363,9 @@ window.renderFrame = (f) => {
   drawActors([...actorsAt(f, T), ...fxAt(f, T)], camera);
   { // real volunteer name sprites above heads, placed BEFORE the colour pass
     teacherSprites.forEach((sp, i) => { const p = teacherPos(i);
-      sp.visible = f >= CLASS_A - 15 && f < TRAVEL_A + 15; sp.position.set(p[0], 5.45, p[2]); });
+      sp.visible = false && f >= CLASS_A - 15 && f < TRAVEL_A + 15; sp.position.set(p[0], 5.45, p[2]); });
     officerSprites.forEach((sp, i) => { const p = officerPos(f, i);
-      sp.visible = f >= POLICE_A - 20 && f < LIFE_A + 15; sp.position.set(p[0], 4.45, p[2]); }); }
+      sp.visible = false && f >= POLICE_A - 20 && f < LIFE_A + 15; sp.position.set(p[0], 4.45, p[2]); }); }
   sky.position.copy(camera.position);
   for (const c of clouds) c.quaternion.copy(camera.quaternion);
   // pass A: colour
