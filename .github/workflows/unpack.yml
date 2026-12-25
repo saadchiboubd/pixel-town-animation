@@ -1,0 +1,12 @@
+name: temp-unpack-ep10-v7
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack render pack
+        run: set -e; unzip -o ep10-render-pack-v7.zip -x ".github/*" "ep10-render-pack-v7.zip"; ls -la; grep -n "TOTAL_FRAMES.*2190" render.mjs scene.mjs render_chunk.sh; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"; git add -A; git status --short; git diff --cached --quiet || git commit -m "unpack ep10 v7 render pack"; git push
