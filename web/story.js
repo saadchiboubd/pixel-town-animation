@@ -341,23 +341,29 @@ export const lightFor = (S, f) => {
 // through door -> aerial orbit all-17 lobby -> follow to exam -> orbit bed ->
 // close mother/child -> rise pullback hospital -> city aerial. No cuts.
 const CAMKEYS = [
-  [0,    [18,22,HOSPITAL.z-55],[0,5,HOSPITAL.z-10],60],
-  [150,  [8,5,HOSPITAL.z-32],[1.2,2.4,HOSPITAL.z+7],55],
-  [300,  [-8,4.5,HOSPITAL.z-30],[1.5,2.2,HOSPITAL.z+8],54],
-  [420,  [-13,10,HOSPITAL.z-46],[0,2,HOSPITAL.z-32],58],
-  [560,  [0,5.5,HOSPITAL.z-43],[0,3.2,HOSPITAL.z-18],60],
-  [700,  [11,5,HOSPITAL.z-40],[0,3,HOSPITAL.z-18],58],
-  [850,  [-11,5.5,HOSPITAL.z-40],[0,2.8,HOSPITAL.z-10],58],
-  [1000, [0,6.5,HOSPITAL.z-40],[0,2.6,HOSPITAL.z-4],58],
-  [1180, [-9,6,HOSPITAL.z-38],[0,2.6,HOSPITAL.z+5],57],
-  [1340, [0,5.5,HOSPITAL.z-32],[0,2.6,HOSPITAL.z+7],57],
-  [1500, [0,5,HOSPITAL.z-34],[0.5,2.4,HOSPITAL.z+8],56],
-  [1650, [-2,4,HOSPITAL.z-18],[2.8,2.4,HOSPITAL.z+7],53],
-  [1800, [2,3.8,HOSPITAL.z-16],[1.5,2.2,HOSPITAL.z+8],53],
-  [1950, [0,8,HOSPITAL.z-42],[0,3,HOSPITAL.z+2],58],
-  [2100, [12,18,HOSPITAL.z-48],[0,6,HOSPITAL.z-10],59],
-  [2280, [22,48,238],[0,0,42],62],
-  [2369, [26,70,266],[0,0,26],64],
+  // v8 TRUE drone path: INSIDE child room close mother/child -> pull back
+  // through lobby -> out centre of OPEN door -> orbit staff+door outside ->
+  // follow through door -> INSIDE lobby/exam arcs -> close happy mother/child
+  // -> thank wide -> exit south, rise clear of roof, city aerial. No facade filming.
+  [0,    [-6.5,4.2,HOSPITAL.z-1],[1.8,2.2,HOSPITAL.z+7.5],54],
+  [170,  [0,3.9,HOSPITAL.z-4],[1.8,2.2,HOSPITAL.z+7.5],54],
+  [320,  [6.5,4.2,HOSPITAL.z-1],[1.5,2.3,HOSPITAL.z+7],55],
+  [430,  [7,5.2,HOSPITAL.z-4],[0,3.4,HOSPITAL.z-22],57],
+  [560,  [5,5,HOSPITAL.z-10],[0,3.4,HOSPITAL.z-28],57],
+  [660,  [13,7,HOSPITAL.z-42],[0,3,HOSPITAL.z-24],58],
+  
+  [830,  [0,7.5,HOSPITAL.z-46],[0,3,HOSPITAL.z-22],59],
+  [980,  [-13,7,HOSPITAL.z-42],[0,3,HOSPITAL.z-18],58],
+  [1100, [0,6.5,HOSPITAL.z-28],[0,2.8,HOSPITAL.z-8],57],
+  [1220, [0,5.5,HOSPITAL.z-13],[0,2.6,HOSPITAL.z+4],57],
+  [1400, [-10,7.5,HOSPITAL.z-13],[0,2.4,HOSPITAL.z+6],57],
+  [1580, [10,7.5,HOSPITAL.z-13],[0,2.4,HOSPITAL.z+6],57],
+  [1750, [-5,3.8,HOSPITAL.z-1],[1.8,2.1,HOSPITAL.z+7.5],53],
+  [1920, [5,3.8,HOSPITAL.z-1],[1.8,2.1,HOSPITAL.z+7.5],53],
+  [2050, [0,7.5,HOSPITAL.z-13],[0,2.6,HOSPITAL.z+5],58],
+  [2150, [0,6,HOSPITAL.z-34],[0,5,HOSPITAL.z-12],59],
+  [2260, [15,36,HOSPITAL.z-72],[0,8,HOSPITAL.z-5],61],
+  [2369, [24,68,HOSPITAL.z-18],[0,0,34],64],
 ];
 const smoother = (t) => { t=Math.max(0,Math.min(1,t)); return t*t*t*(t*(t*6-15)+10); };
 export const camAt = (f) => {
@@ -412,7 +418,7 @@ export const actorsAt=(f,T)=>{
       step:0,run:0,kick:0,L:'point',R:f>=1650?'wave':'hang',wv:q(Math.sin(Math.floor(f/3)*0.55+seed),2)};
     const who={tunic:'#7a4fd0',skin:SKINS[0],hair:HAIRS[0],pants:'#3a2a4a'};
     out.push(R(T,who,o,[3.4,0,HOSPITAL.z+6.2],
-      {s:2.15,order:3,name:'mother'})); }
+      {s:2.6,order:3,name:'mother'})); }
   { const seed=2002, id=idle(fq,seed);
     const o={seed,expr:f>=1860?'laugh':'stubborn',blink:blinkAt(fq,seed),bob:q(id.bob*0.15,3),tilt:0,headTilt:q(id.headTilt+(f>=1860?0:4),1),
       step:0,run:0,kick:0,L:'hang',R:'hang'};
@@ -488,15 +494,16 @@ export const actorsAt=(f,T)=>{
     // v6: 4 full groups (rows of 5/5/5/2) walk together street->door->lobby,
     // dwell in front of the OPEN door, then ALL 17 group, then exam arc.
     const col=i%5, row=Math.floor(i/5);
-    const fx=(col-2)*2.0 + (row===3?2.0:0);       // last row centred (2 people)
+    const fx=(col-2)*1.75 + (row===3?1.75:0);       // last row centred (2 people)
     const fz=-row*2.6;
-    const start=330+row*18;
+    const start=260+row*18;
     if (f < start) return;
-    const street=[fx, HOSPITAL.z-44+fz];
-    const doorFront=[fx, HOSPITAL.z-25+fz];
-    const lobby=[fx*1.08, HOSPITAL.z-9+fz];
-    const examCol=i<9?i:i-9, examRow=i<9?0:1;
-    const bed=[(examCol-(i<9?4:3.5))*1.9, HOSPITAL.z+3.5-examRow*3.0];
+    const street=[fx, HOSPITAL.z-50+fz];
+    const doorFront=[fx, HOSPITAL.z-31+fz];
+    const lobby=[fx*1.15, HOSPITAL.z-10+fz];
+    const arcN=i<9?9:8, arcI=i<9?i:i-9, arcR=i<9?6.8:10.2;
+    const ang=-1.15+2.3*(arcI/(arcN-1));
+    const bed=[Math.sin(ang)*arcR, HOSPITAL.z+8.2-Math.cos(ang)*arcR*0.62];
     const eApproach=smooth(ramp(f,start,560+row*18));
     const eCross=smooth(ramp(f,640+row*30,830+row*30));
     const eBed=smooth(ramp(f,1180+i*7,1400+i*7));

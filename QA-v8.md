@@ -1,0 +1,6 @@
+# ep10 v7 QA REJECTED / v8 pack
+v7 assembled 20/20 concat Enzo v3+music0.14 2190f 73.0s 1080x1920 30fps 139MB city-episode10-final-v7.mp4, QA 42 frames: REJECTED, NOT uploaded/published. Defects: opening mother/child invisible behind facade glass/sign, camera filmed through facade, names cropped, exam child unreadable, finale clipped building grey plane ~67s.
+Root cause: camera never inside hospital.
+v8 fixes: true drone path INSIDE child room close mother(s2.6)>child -> lobby -> watch door open 470-560 from inside side angle -> exit centre/side -> outside orbit door+17 (doorFront z-31, formation 1.75 spacing, names row-by-row staggered) -> follow through door -> INSIDE exam two arcs around bed -> close happy mother/child -> thank card 17 -> exit south rise clear roof -> city aerial. Door panels tinted blue opaque.
+Stills proof: contact_sheet_ep10_v8.jpg + contact_v8b.jpg (door opening w/ staff outside, exam arcs+mother+child). Remaining honest: some outer name pills edge-crop during orbit (readable at dwell + thank card all17); child mainly head above blanket in bed.
+2190f/73s Enzo v3 + music 0.14, roster17. Parent renders v8 same route, assemble, QA again before Drive/publish. Do NOT publish v7.

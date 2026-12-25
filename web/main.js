@@ -1069,7 +1069,7 @@ roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
   for (const gx of [-7.6, -4.9, 4.9, 7.6]) { B(2.5, 7.6, 0.22, glassM, gx, 4.3, -18.35, { noink: true });
     B(0.3, 7.8, 0.4, steelM, gx + (gx < 0 ? -1.35 : 1.35), 4.3, -18.35); }
   B(19.5, 0.5, 0.5, steelM, 0, 8.25, -18.35); B(19.5, 0.45, 0.5, steelM, 0, 0.6, -18.35);
-  const doorGlassM=new THREE.MeshBasicMaterial({color:'#dff6ff',transparent:true,opacity:0.97,fog:true});
+  const doorGlassM=new THREE.MeshBasicMaterial({color:'#6fb8d8',transparent:true,opacity:0.92,fog:true});
   window.__doorL=B(2.7, 7.6, 0.22, doorGlassM, -1.4, 4.3, -17.9, { noink: true });
   window.__doorR=B(2.7, 7.6, 0.22, doorGlassM, 1.4, 4.3, -17.9, { noink: true });
   for(const [dm,hs] of [[window.__doorL,1],[window.__doorR,-1]]){
@@ -1649,10 +1649,10 @@ window.renderFrame = (f0) => { const f = Math.round(f0*2370/2190); // 73s voice,
   { const acts=actorsAt(f,T); drawActors([...acts, ...fxAt(f, T)], camera);
     staffSprites.forEach((sp,i)=>{ const a=acts.find(a=>a.name==='staff:'+STAFF_NAMES[i]);
       const row=Math.floor(i/5);
-      const doorRow=(f>=520&&f<900)?Math.floor((f-520)/95):-1;
-      const lobbyRow=(f>=1240&&f<1620)?Math.floor((f-1240)/95):-1;
+      const doorRow=(f>=560&&f<980)?Math.floor((f-560)/105):-1;
+      const lobbyRow=(f>=1220&&f<1640)?Math.floor((f-1220)/105):-1;
       sp.visible=!!a && (row===doorRow||row===lobbyRow);
-      if(a) sp.position.set(a.x,4.6+(i%2)*0.95,a.z); });
+      if(a) sp.position.set(a.x,4.5+(i%3)*0.85,a.z); });
     const du=Math.max(0,Math.min(1,(f-470)/90)), ds=du*du*(3-2*du);
     if(window.__doorL){ window.__doorL.position.x=-1.4-ds*4.3; window.__doorR.position.x=1.4+ds*4.3;
       window.__doorGlow.material.opacity=0*(f<1500?1:Math.max(0,1-(f-1500)/250)); } }
