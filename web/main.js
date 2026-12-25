@@ -1069,9 +1069,16 @@ roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
   for (const gx of [-7.6, -4.9, 4.9, 7.6]) { B(2.5, 7.6, 0.22, glassM, gx, 4.3, -18.35, { noink: true });
     B(0.3, 7.8, 0.4, steelM, gx + (gx < 0 ? -1.35 : 1.35), 4.3, -18.35); }
   B(19.5, 0.5, 0.5, steelM, 0, 8.25, -18.35); B(19.5, 0.45, 0.5, steelM, 0, 0.6, -18.35);
-  window.__doorL=B(2.7, 7.6, 0.22, glassM, -1.4, 4.3, -17.9, { noink: true });
-  window.__doorR=B(2.7, 7.6, 0.22, glassM, 1.4, 4.3, -17.9, { noink: true });
-  B(0.22, 3.4, 0.35, steelM, -0.3, 4.0, -18.1); B(0.22, 3.4, 0.35, steelM, 0.3, 4.0, -18.1);
+  const doorGlassM=new THREE.MeshBasicMaterial({color:'#8fd8f2',transparent:true,opacity:0.88,fog:true});
+  window.__doorL=B(2.7, 7.6, 0.22, doorGlassM, -1.4, 4.3, -17.9, { noink: true });
+  window.__doorR=B(2.7, 7.6, 0.22, doorGlassM, 1.4, 4.3, -17.9, { noink: true });
+  for(const [dm,hs] of [[window.__doorL,1],[window.__doorR,-1]]){
+    const fr=(w,h,x,y)=>{const q=new THREE.Mesh(box(w,h,0.3),steelM);q.position.set(x,y,-0.08);dm.add(q);};
+    fr(2.7,0.45,0,3.6); fr(2.7,0.45,0,-3.6); fr(0.4,7.6,-1.2,0); fr(0.4,7.6,1.2,0); fr(2.7,0.35,0,0.6);
+    const hd=new THREE.Mesh(box(0.28,3.2,0.4),redM); hd.position.set(hs*0.95,-0.3,-0.25); dm.add(hd);
+    const cr1=new THREE.Mesh(box(0.55,1.7,0.34),redM); cr1.position.set(0,2.2,-0.12); dm.add(cr1);
+    const cr2=new THREE.Mesh(box(1.7,0.55,0.34),redM); cr2.position.set(0,2.2,-0.12); dm.add(cr2);
+  }
   window.__doorGlow=B(9,8.2,0.15,new THREE.MeshBasicMaterial({color:'#fff3b0',transparent:true,opacity:0,fog:true,depthWrite:false}),0,4.3,-19.2,{noink:true});
   cross(0, 12.6, -18.6, 1.0);
   // planters + benches + bollards + flag + totem sign
@@ -1479,7 +1486,7 @@ function nameSprite(name, bg, k = 1) {
 }
 const teacherSprites = TEACHERS.map((n) => nameSprite(n, 'rgba(14,110,120,.9)', 0.72));
 const STAFF_NAMES=['abdou__benm25','nihalll_elf','afaf_cat','n__i__ss__r__i__ne','mgj._5','nour._.issss','omayma96328','nerme_en54','chochita_chams','si__rayen____m','hidaya.125','3echirt__babah_123','a.d.e.m_do0','ali_s_1a','x9s.imo','v1__abdo___22','chwayba_sahrawia'];
-const staffSprites=STAFF_NAMES.map((n,i)=>{ const sp=nameSprite(n, i<7?'rgba(20,70,160,.92)':i===7?'rgba(20,60,140,.92)':i===16?'rgba(10,110,80,.92)':'rgba(10,90,100,.92)', 0.42); sp.material.sizeAttenuation=true; sp.scale.set(sp.scale.x,sp.scale.y,1); return sp; });
+const staffSprites=STAFF_NAMES.map((n,i)=>{ const sp=nameSprite(n, i<7?'rgba(20,70,160,.95)':i===7?'rgba(20,60,140,.95)':i===16?'rgba(10,110,80,.95)':'rgba(10,90,100,.95)', 0.45); sp.material.sizeAttenuation=true; sp.scale.set(sp.scale.x,sp.scale.y,1); return sp; });
 const officerSprites = OFFICERS.map((n) => nameSprite(n, 'rgba(20,44,110,.9)', 0.78));
 
 // ---------- cards ----------
@@ -1569,7 +1576,7 @@ function txt(g, t, x, y, size, col = '#fff', align = 'center', weight = 900) {
   g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8; g.shadowOffsetY = 3; g.fillStyle = col; g.fillText(t, x, y);
   g.shadowBlur = 0; g.shadowOffsetY = 0; }
 function drawHUD(f) {
-  const phase = (f>=660&&f<750) ? 1 : (f>=2130&&f<2280) ? 3 : 0;
+  const phase = (f>=600&&f<700) ? 1 : (f>=1950&&f<2100) ? 3 : 0;
   hudScene.visible = (phase===1||phase===3);
   const key = '' + phase;
   if (key === hudKey) return; hudKey = key;
@@ -1641,10 +1648,14 @@ window.renderFrame = (f0) => { const f = Math.round(f0*2370/2190); // 73s voice,
   placeSun(L, new THREE.Vector3(...(C.shadowAt || C.look)));
   { const acts=actorsAt(f,T); drawActors([...acts, ...fxAt(f, T)], camera);
     staffSprites.forEach((sp,i)=>{ const a=acts.find(a=>a.name==='staff:'+STAFF_NAMES[i]);
-      { const st=570+Math.floor(i/2)*80; sp.visible=!!a && (f>=st+120&&f<st+250); } if(a) sp.position.set(a.x,4.7,a.z); });
-    const du=Math.max(0,Math.min(1,(f-500)/80)), ds=du*du*(3-2*du);
-    if(window.__doorL){ window.__doorL.position.x=-1.4-ds*3.4; window.__doorR.position.x=1.4+ds*3.4;
-      window.__doorGlow.material.opacity=ds*0.42*(f<1500?1:Math.max(0,1-(f-1500)/250)); } }
+      const row=Math.floor(i/5);
+      const doorRow=(f>=560&&f<760)?Math.floor((f-560)/50):-1;
+      const lobbyRow=(f>=1240&&f<1540)?Math.floor((f-1240)/75):-1;
+      sp.visible=!!a && (row===doorRow||row===lobbyRow);
+      if(a) sp.position.set(a.x,4.8+(i%2)*0.75,a.z); });
+    const du=Math.max(0,Math.min(1,(f-470)/90)), ds=du*du*(3-2*du);
+    if(window.__doorL){ window.__doorL.position.x=-1.4-ds*4.3; window.__doorR.position.x=1.4+ds*4.3;
+      window.__doorGlow.material.opacity=ds*0.16*(f<1500?1:Math.max(0,1-(f-1500)/250)); } }
   { // real volunteer name sprites above heads, placed BEFORE the colour pass
     teacherSprites.forEach((sp, i) => { const p = teacherPos(i);
       sp.visible = false && f >= CLASS_A - 15 && f < TRAVEL_A + 15; sp.position.set(p[0], 5.45, p[2]); });
