@@ -337,21 +337,19 @@ export const lightFor = (S, f) => {
 // officers close from east -> patrol car on road -> fountain residents ->
 // house arcs close -> finale wide once (slow orbit, never a frozen repeat).
 const CAMKEYS = [
-  [0,    [-2.8,4.0,HOSPITAL.z-4],[1.2,2.2,HOSPITAL.z+9],55],
-  [300,  [2.4,3.7,HOSPITAL.z-3],[0.6,2.2,HOSPITAL.z+9],54],
-  [480,  [4.8,4.4,HOSPITAL.z-6], [0,3.2,HOSPITAL.z-18],54],
-  [570,  [5.2,4.5,HOSPITAL.z-5], [0,3.0,HOSPITAL.z-20],54],
-  [780,  [0,4.8,HOSPITAL.z+1],   [0,2.8,HOSPITAL.z-13],55],
-  [1080, [0,4.8,HOSPITAL.z+1],   [0,2.8,HOSPITAL.z-13],55],
-  [1320, [0,6.4,HOSPITAL.z+2],   [0,2.6,HOSPITAL.z-8],58],
-  [1560, [0,7.0,HOSPITAL.z-8],   [0,2.5,HOSPITAL.z+9],56],
-  [1740, [-1.5,4.2,HOSPITAL.z-3],[1.4,2.6,HOSPITAL.z+8.5],52],
-  [1920, [-1.0,4.0,HOSPITAL.z-2], [1.2,2.5,HOSPITAL.z+9],52],
-  [2040, [0,5.0,HOSPITAL.z-6],   [0,3.0,HOSPITAL.z+6],55],
-  [2115, [0,5.2,HOSPITAL.z-18],  [0,4.0,HOSPITAL.z-30],56],
-  [2190, [13,17,HOSPITAL.z-48],  [0,9,HOSPITAL.z-10],58],
-  [2280, [22,48,238],            [0,0,42],62],
-  [2369, [24,66,262],            [0,0,28],64],
+  [0,    [-2.2,5.4,HOSPITAL.z-7],[0.8,2.6,HOSPITAL.z+9],54],
+  [240,  [2.6,4.8,HOSPITAL.z-6],[0.8,2.6,HOSPITAL.z+9],54],
+  [430,  [-8,7.5,HOSPITAL.z-12],[0,2.6,HOSPITAL.z-40],56],
+  [650,  [8,6.5,HOSPITAL.z-7],[0,2.8,HOSPITAL.z-24],55],
+  [880,  [-8,6.2,HOSPITAL.z-8],[0,2.8,HOSPITAL.z-18],55],
+  [1140, [-7,6.5,HOSPITAL.z-16],[0,2.8,HOSPITAL.z-8],55],
+  [1380, [-2.5,7.0,HOSPITAL.z-6],[0,2.6,HOSPITAL.z+10],54],
+  [1640, [2.5,6.4,HOSPITAL.z-5],[0,2.6,HOSPITAL.z+10],53],
+  [1880, [1.8,4.6,HOSPITAL.z-1],[1.2,2.7,HOSPITAL.z+9],50],
+  [2060, [-2.2,5.2,HOSPITAL.z-4],[0,2.6,HOSPITAL.z+10],52],
+  [2200, [0,8,HOSPITAL.z-18],[0,3.5,HOSPITAL.z-4],56],
+  [2280, [16,34,232],[0,2,60],60],
+  [2369, [24,66,262],[0,0,28],64],
 ];
 const smoother = (t) => { t=Math.max(0,Math.min(1,t)); return t*t*t*(t*(t*6-15)+10); };
 export const camAt = (f) => {
