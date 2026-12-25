@@ -1,0 +1,38 @@
+name: unpack
+on:
+  push:
+    paths:
+      - '.github/workflows/unpack.yml'
+permissions:
+  contents: write
+concurrency:
+  group: unpack-ep10
+  cancel-in-progress: false
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack and commit
+        run: |
+          set -euo pipefail
+          python3 -m zipfile -l ep10-render-pack-v5.zip | head -100
+          TMP=$(mktemp -d)
+          python3 -m zipfile -e ep10-render-pack-v5.zip "$TMP"
+          find "$TMP" -maxdepth 4 -type f | head -100
+          RENDER=$(find "$TMP" -type f -path '*/.github/workflows/render.yml' | head -1)
+          test -n "$RENDER"
+          ROOT=$(dirname "$(dirname "$(dirname "$RENDER")")")
+          echo "pack root: $ROOT"
+          find "$ROOT" -maxdepth 3 -type f | sort
+          grep -R "TOTAL_FRAMES=2190" "$ROOT" || grep -R "TOTAL_FRAMES" "$ROOT" | head -20
+          cp -a "$ROOT"/. .
+          rm -f ep10-render-pack-v5.zip .github/workflows/unpack.yml
+          ls -la .github/workflows/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "ep10 v5 unpack"
+          git push
+
