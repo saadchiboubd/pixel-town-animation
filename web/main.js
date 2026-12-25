@@ -1288,14 +1288,14 @@ roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
   B(2.0, 0.6, 3.9, whiteM, -3.0, 1.95, 9);
   B(0.4, 3.0, 4.9, tealM, -4.55, 2.6, 9); B(0.4, 1.9, 4.9, tealM, 4.95, 2.05, 9);
   B(8.6, 0.9, 4.2, steelM, 0.2, 1.15, 9);
-  for (const sx of [-2.62, 2.62]) B(6.4, 0.2, 0.2, steelM, 0.6, 3.55, 9 + sx);
+  B(6.4, 0.2, 0.2, steelM, 0.6, 3.55, 9 + 2.62);
   for (const lx of [-3.8, 4.2]) for (const lz of [7.1, 10.9])
     add(new THREE.CylinderGeometry(0.44, 0.44, 0.3, 12), darkM, lx, 0.55, lz, g, { cast: false }).rotation.z = Math.PI / 2;
   // mother armchair beside bed head
-  B(2.4, 0.55, 2.6, toon({ color: '#7a4fd0' }), -3.1, 1.25, 4.8);
-  const mb = B(2.4, 2.5, 0.5, toon({ color: '#5a3aa8' }), -3.1, 2.7, 6.0); mb.rotation.x = 0.08;
-  for (const sx of [-4.75, -1.45]) B(0.55, 1.5, 2.9, toon({ color: '#6a42c0' }), sx, 2.1, 4.8);
-  for (const lx of [-4.2, -2.0]) B(0.3, 1.6, 0.3, darkM, lx, 0.85, 4.8);
+  B(2.4, 0.55, 2.6, toon({ color: '#7a4fd0' }), 3.6, -5, 8.2);
+  const mb = B(2.4, 2.5, 0.5, toon({ color: '#5a3aa8' }), 3.6, -5, 9.4); mb.rotation.x = 0.08;
+  for (const sx of [2.15, 5.05]) B(0.55, 1.5, 2.9, toon({ color: '#6a42c0' }), sx, 2.1, 8.0);
+  for (const lx of [2.7, 4.5]) B(0.3, 1.6, 0.3, darkM, lx, 0.85, 8.0);
   monitor(6.3, 5.9, 13.8, Math.PI * 0.88);
   add(new THREE.CylinderGeometry(0.13, 0.13, 5.0, 8), steelM, 6.3, 3.4, 13.8, g, { cast: false });
   ivStand(-5.6, 12.8);
@@ -1478,8 +1478,8 @@ function nameSprite(name, bg, k = 1) {
   sp.scale.set(w, w * 176 / 768, 1); sp.renderOrder = 8; sp.userData.ndSkip = true; scene.add(sp); return sp;
 }
 const teacherSprites = TEACHERS.map((n) => nameSprite(n, 'rgba(14,110,120,.9)', 0.72));
-const STAFF_NAMES=['abdou__benm25','nihalll_elf','afaf_cat','n__i__ss__r__i__ne','mgj._5','nour._.issss','nerme_en54','chochita_chams','si__rayen____m','hidaya.125','3echirt__babah_123','a.d.e.m_do0','ali_s_1a','x9s.imo','chwayba_sahrawia'];
-const staffSprites=STAFF_NAMES.map((n,i)=>{ const sp=nameSprite(n, i<6?'rgba(122,40,90,.92)':i===6?'rgba(20,60,140,.92)':i===14?'rgba(10,110,80,.92)':'rgba(10,90,100,.92)', 0.42); sp.material.sizeAttenuation=false; sp.scale.set(sp.scale.x*0.055,sp.scale.y*0.055,1); return sp; });
+const STAFF_NAMES=['abdou__benm25','nihalll_elf','afaf_cat','n__i__ss__r__i__ne','mgj._5','nour._.issss','omayma96328','nerme_en54','chochita_chams','si__rayen____m','hidaya.125','3echirt__babah_123','a.d.e.m_do0','ali_s_1a','x9s.imo','v1__abdo___22','chwayba_sahrawia'];
+const staffSprites=STAFF_NAMES.map((n,i)=>{ const sp=nameSprite(n, i<7?'rgba(20,70,160,.92)':i===7?'rgba(20,60,140,.92)':i===16?'rgba(10,110,80,.92)':'rgba(10,90,100,.92)', 0.42); sp.material.sizeAttenuation=true; sp.scale.set(sp.scale.x*0.85,sp.scale.y*0.85,1); return sp; });
 const officerSprites = OFFICERS.map((n) => nameSprite(n, 'rgba(20,44,110,.9)', 0.78));
 
 // ---------- cards ----------
@@ -1569,15 +1569,18 @@ function txt(g, t, x, y, size, col = '#fff', align = 'center', weight = 900) {
   g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8; g.shadowOffsetY = 3; g.fillStyle = col; g.fillText(t, x, y);
   g.shadowBlur = 0; g.shadowOffsetY = 0; }
 function drawHUD(f) {
-  const phase = f < 660 ? 0 : f < 1140 ? 1 : f < 2040 ? 2 : 3;
+  const phase = (f>=660&&f<750) ? 1 : (f>=2130&&f<2280) ? 3 : 0;
   hudScene.visible = (phase===1||phase===3);
   const key = '' + phase;
   if (key === hudKey) return; hudKey = key;
   const g = hudG; g.clearRect(0, 0, W, H);
   if (phase === 1) { rr(g, 170, 120, 740, 150, 40, 'rgba(10,40,50,.88)', '#3affc8');
     txt(g, 'وصل الطاقم! 🩺', 540, 195, 64, '#a8ffe8'); }
-  if (phase === 3) { rr(g, 120, 1250, 840, 190, 40, 'rgba(14,16,26,.88)', '#ffd94a');
-    txt(g, 'المستشفى لم يعد فارغاً ❤️', 540, 1345, 60, '#ffffff'); }
+  if (phase === 3) { rr(g, 90, 1120, 900, 620, 40, 'rgba(14,16,26,.90)', '#ffd94a');
+    txt(g, 'شكراً للمتطوّعين ❤️', 540, 1195, 62, '#ffd94a');
+    txt(g, 'لولاكم لما تعالج الناس', 540, 1275, 52, '#ffffff');
+    STAFF_NAMES.forEach((n,i)=>{ const col=i%3,row=Math.floor(i/3);
+      txt(g, '@'+n, 250+col*290, 1355+row*56, n.length>16?26:31, '#a8ffe8'); }); }
   hudTex.needsUpdate = true;
 }
 const tmpV = new THREE.Vector3();
@@ -1629,7 +1632,7 @@ const swapForNd = (on) => {
 
 // ep3: NO name panel/card overlay — usernames live only on the house signs.
 
-window.renderFrame = (f) => {
+window.renderFrame = (f0) => { const f = Math.round(f0*2370/2190); // 73s voice, internal cues 2370
   const S = shotAt(f), L = lightFor(S, f), C = camAt(f);
   applyLight(L, f);
   camera.position.set(...C.pos); camera.up.set(0, 1, 0); camera.lookAt(...C.look); camera.rotateZ(rx(C.roll || 0));
@@ -1638,7 +1641,7 @@ window.renderFrame = (f) => {
   placeSun(L, new THREE.Vector3(...(C.shadowAt || C.look)));
   { const acts=actorsAt(f,T); drawActors([...acts, ...fxAt(f, T)], camera);
     staffSprites.forEach((sp,i)=>{ const a=acts.find(a=>a.name==='staff:'+STAFF_NAMES[i]);
-      sp.visible=!!a && f<2040; if(a) sp.position.set(a.x,4.05,a.z); });
+      { const st=570+Math.floor(i/2)*80; sp.visible=!!a && (f>=st&&f<st+180); } if(a) sp.position.set(a.x,4.25,a.z); });
     const du=Math.max(0,Math.min(1,(f-570)/90)), ds=du*du*(3-2*du);
     if(window.__doorL){ window.__doorL.position.x=-1.4-ds*2.6; window.__doorR.position.x=1.4+ds*2.6;
       window.__doorGlow.material.opacity=ds*0.28*(f<820?1:Math.max(0,1-(f-820)/200)); } }

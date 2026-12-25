@@ -1,1 +1,82 @@
-{"decision":"Saad 2026-12-25: each person gets the role they asked for","diagnosing":[{"role":"diagnosing doctor","username":"nerme_en54"}],"episode":10,"general_doctors":[{"resident":137,"username":"chochita_chams"},{"resident":239,"username":"si__rayen____m"},{"username":"hidaya.125"},{"resident":233,"username":"3echirt__babah_123"},{"username":"a.d.e.m_do0"},{"resident":255,"username":"ali_s_1a"},{"username":"x9s.imo"}],"male_nurses":0,"nurses":[{"role":"anesthesia nurse","username":"chwayba_sahrawia"}],"specialists":[{"role":"specialist","username":"abdou__benm25"},{"resident":70,"role":"specialist","username":"nihalll_elf"},{"resident":261,"role":"heart doctor","username":"afaf_cat"},{"resident":260,"role":"emergency doctor","username":"n__i__ss__r__i__ne"},{"role":"pediatrician","username":"mgj._5"},{"resident":259,"role":"pediatrician","username":"nour._.issss"}],"total_staff":15}
+{
+ "decision": "Saad 2026-12-25: each person gets the role they asked for",
+ "diagnosing": [
+  {
+   "role": "diagnosing doctor",
+   "username": "nerme_en54"
+  }
+ ],
+ "episode": 10,
+ "general_doctors": [
+  {
+   "resident": 137,
+   "username": "chochita_chams"
+  },
+  {
+   "resident": 239,
+   "username": "si__rayen____m"
+  },
+  {
+   "username": "hidaya.125"
+  },
+  {
+   "resident": 233,
+   "username": "3echirt__babah_123"
+  },
+  {
+   "username": "a.d.e.m_do0"
+  },
+  {
+   "resident": 255,
+   "username": "ali_s_1a"
+  },
+  {
+   "username": "x9s.imo"
+  },
+  {
+   "username": "v1__abdo___22"
+  }
+ ],
+ "male_nurses": 0,
+ "nurses": [
+  {
+   "role": "anesthesia nurse",
+   "username": "chwayba_sahrawia"
+  }
+ ],
+ "specialists": [
+  {
+   "role": "specialist",
+   "username": "abdou__benm25"
+  },
+  {
+   "resident": 70,
+   "role": "specialist",
+   "username": "nihalll_elf"
+  },
+  {
+   "resident": 261,
+   "role": "heart doctor",
+   "username": "afaf_cat"
+  },
+  {
+   "resident": 260,
+   "role": "emergency doctor",
+   "username": "n__i__ss__r__i__ne"
+  },
+  {
+   "role": "pediatrician",
+   "username": "mgj._5"
+  },
+  {
+   "resident": 259,
+   "role": "pediatrician",
+   "username": "nour._.issss"
+  },
+  {
+   "role": "operations doctor",
+   "username": "omayma96328"
+  }
+ ],
+ "total_staff": 17
+}

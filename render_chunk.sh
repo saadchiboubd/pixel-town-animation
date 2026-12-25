@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# ep10 full: 2370 frames / 79s @30fps, 20 chunks (119 each, last 109)
+# ep10 full: 2190 frames / 73s @30fps, 20 chunks (110 each, last 100)
 set -euo pipefail
-PART=$1; TOTAL_CHUNKS=20; TOTAL_FRAMES=2370; START_FRAME=0
+PART=$1; TOTAL_CHUNKS=20; TOTAL_FRAMES=2190; START_FRAME=0
 case "${GITHUB_REF:-}" in refs/heads/output*) echo skip; mkdir -p out; echo skip > out/skip.txt; exit 0;; esac
 mkdir -p out
 PER=$(( (TOTAL_FRAMES + TOTAL_CHUNKS - 1) / TOTAL_CHUNKS ))
