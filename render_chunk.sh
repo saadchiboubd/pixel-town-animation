@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# ep9 SEGMENT anti-flicker: frames 330-1449 (1120f), 20 chunks x56, absolute numbering
+# ep10 full: 2370 frames / 79s @30fps, 20 chunks (119 each, last 109)
 set -euo pipefail
-PART=$1; TOTAL_CHUNKS=20; TOTAL_FRAMES=1120; START_FRAME=330
+PART=$1; TOTAL_CHUNKS=20; TOTAL_FRAMES=2370; START_FRAME=0
 case "${GITHUB_REF:-}" in refs/heads/output*) echo skip; mkdir -p out; echo skip > out/skip.txt; exit 0;; esac
 mkdir -p out
 PER=$(( (TOTAL_FRAMES + TOTAL_CHUNKS - 1) / TOTAL_CHUNKS ))
 A=$(( START_FRAME + PART * PER )); B=$(( A + PER - 1 ))
+if [ "$B" -ge $(( START_FRAME + TOTAL_FRAMES )) ]; then B=$(( START_FRAME + TOTAL_FRAMES - 1 )); fi
 COUNT=$(( B - A + 1 ))
-echo "segment chunk $PART frames $A-$B"
+echo "ep10 chunk $PART frames $A-$B"
 npm install --no-audit --no-fund playwright@1.66.0
 npx playwright install --with-deps chromium
 mkdir -p frames

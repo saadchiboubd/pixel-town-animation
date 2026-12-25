@@ -1069,8 +1069,10 @@ roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
   for (const gx of [-7.6, -4.9, 4.9, 7.6]) { B(2.5, 7.6, 0.22, glassM, gx, 4.3, -18.35, { noink: true });
     B(0.3, 7.8, 0.4, steelM, gx + (gx < 0 ? -1.35 : 1.35), 4.3, -18.35); }
   B(19.5, 0.5, 0.5, steelM, 0, 8.25, -18.35); B(19.5, 0.45, 0.5, steelM, 0, 0.6, -18.35);
-  for (const dx of [-3.4, 3.4]) { B(2.7, 7.6, 0.22, glassM, dx, 4.3, -17.9, { noink: true });   // slid-open doors
-    B(0.22, 3.4, 0.35, steelM, dx + (dx < 0 ? 1.1 : -1.1), 4.0, -18.1); }
+  window.__doorL=B(2.7, 7.6, 0.22, glassM, -1.4, 4.3, -17.9, { noink: true });
+  window.__doorR=B(2.7, 7.6, 0.22, glassM, 1.4, 4.3, -17.9, { noink: true });
+  B(0.22, 3.4, 0.35, steelM, -0.3, 4.0, -18.1); B(0.22, 3.4, 0.35, steelM, 0.3, 4.0, -18.1);
+  window.__doorGlow=B(9,8.2,0.15,new THREE.MeshBasicMaterial({color:'#fff3b0',transparent:true,opacity:0,fog:true,depthWrite:false}),0,4.3,-19.2,{noink:true});
   cross(0, 12.6, -18.6, 1.0);
   // planters + benches + bollards + flag + totem sign
   for (const px of [-12, 12]) { B(6.5, 1.1, 2.2, toon({ color: '#c8d2d8' }), px, 0.55, -24.5);
@@ -1476,6 +1478,8 @@ function nameSprite(name, bg, k = 1) {
   sp.scale.set(w, w * 176 / 768, 1); sp.renderOrder = 8; sp.userData.ndSkip = true; scene.add(sp); return sp;
 }
 const teacherSprites = TEACHERS.map((n) => nameSprite(n, 'rgba(14,110,120,.9)', 0.72));
+const STAFF_NAMES=['abdou__benm25','nihalll_elf','afaf_cat','n__i__ss__r__i__ne','mgj._5','nour._.issss','nerme_en54','chochita_chams','si__rayen____m','hidaya.125','3echirt__babah_123','a.d.e.m_do0','ali_s_1a','x9s.imo','chwayba_sahrawia'];
+const staffSprites=STAFF_NAMES.map((n,i)=>{ const sp=nameSprite(n, i<6?'rgba(122,40,90,.92)':i===6?'rgba(20,60,140,.92)':i===14?'rgba(10,110,80,.92)':'rgba(10,90,100,.92)', 0.42); sp.material.sizeAttenuation=false; sp.scale.set(sp.scale.x*0.055,sp.scale.y*0.055,1); return sp; });
 const officerSprites = OFFICERS.map((n) => nameSprite(n, 'rgba(20,44,110,.9)', 0.78));
 
 // ---------- cards ----------
@@ -1565,44 +1569,15 @@ function txt(g, t, x, y, size, col = '#fff', align = 'center', weight = 900) {
   g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8; g.shadowOffsetY = 3; g.fillStyle = col; g.fillText(t, x, y);
   g.shadowBlur = 0; g.shadowOffsetY = 0; }
 function drawHUD(f) {
-  const phase = f < 330 ? 0 : f < 600 ? 1 : f < 780 ? 2 : f < 1050 ? 3 : f < 1200 ? 4 : 5;
+  const phase = f < 660 ? 0 : f < 1140 ? 1 : f < 2040 ? 2 : 3;
+  hudScene.visible = (phase===1||phase===3);
   const key = '' + phase;
   if (key === hudKey) return; hudKey = key;
   const g = hudG; g.clearRect(0, 0, W, H);
-  if (phase === 0) {
-    rr(g, 60, 120, 960, 270, 40, 'rgba(14,16,26,.88)', '#ff8a9a');
-    txt(g, 'طفل صغير مريض…', 540, 205, 72, '#ffd9de');
-    txt(g, 'ينتظر طبيباً لا يأتي 💔', 540, 305, 66, '#ffffff');
-  }
-  if (phase === 1) {
-    rr(g, 70, 110, 940, 210, 36, 'rgba(14,16,26,.85)', '#7ec8e8');
-    txt(g, 'بنينا كل شيء…', 540, 175, 58, '#bfe6ff');
-    txt(g, 'لكن المستشفى فارغ 🏥', 540, 255, 58, '#ffffff');
-  }
-  if (phase === 2) {
-    rr(g, 70, 110, 940, 210, 36, 'rgba(14,16,26,.85)', '#ff8a9a');
-    txt(g, 'أسرة بلا أطباء', 540, 175, 60, '#ffd9de');
-    txt(g, 'ومرضى ينتظرون الأمل…', 540, 255, 54, '#ffffff');
-  }
-  if (phase === 3) {
-    rr(g, 60, 100, 960, 430, 40, 'rgba(10,40,50,.92)', '#3affc8');
-    txt(g, 'نحتاج متطوعين 🩺', 540, 170, 62, '#a8ffe8');
-    txt(g, 'أطباء مختصين للعمليات', 540, 265, 52, '#ffffff');
-    txt(g, 'أطباء لتشخيص المرضى', 540, 350, 52, '#ffffff');
-    txt(g, 'ممرضين وممرضات للعناية', 540, 435, 52, '#ffffff');
-  }
-  if (phase === 4) {
-    rr(g, 60, 110, 960, 300, 40, 'rgba(14,16,26,.9)', '#ffd94a');
-    txt(g, 'كن جزءاً من هذا 🤝', 540, 195, 64, '#ffd94a');
-    txt(g, 'اكتب اسمك ودورك', 540, 290, 62, '#ffffff');
-    txt(g, 'في التعليقات 💬', 540, 365, 54, '#cfd8ff');
-  }
-  if (phase === 5) {
-    rr(g, 60, 1180, 960, 400, 40, 'rgba(14,16,26,.9)', '#ff8a9a');
-    txt(g, 'هذا الطفل ينتظركم…', 540, 1285, 64, '#ffd9de');
-    txt(g, 'فلا تتركوه وحده 💔', 540, 1390, 66, '#ffffff');
-    txt(g, 'اكتب اسمك ودورك في التعليقات', 540, 1495, 48, '#cfd8ff');
-  }
+  if (phase === 1) { rr(g, 170, 120, 740, 150, 40, 'rgba(10,40,50,.88)', '#3affc8');
+    txt(g, 'وصل الطاقم! 🩺', 540, 195, 64, '#a8ffe8'); }
+  if (phase === 3) { rr(g, 120, 1250, 840, 190, 40, 'rgba(14,16,26,.88)', '#ffd94a');
+    txt(g, 'المستشفى لم يعد فارغاً ❤️', 540, 1345, 60, '#ffffff'); }
   hudTex.needsUpdate = true;
 }
 const tmpV = new THREE.Vector3();
@@ -1661,7 +1636,12 @@ window.renderFrame = (f) => {
   camera.fov = C.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   const W_ = worldAt(f); worldState(W_, f);
   placeSun(L, new THREE.Vector3(...(C.shadowAt || C.look)));
-  drawActors([...actorsAt(f, T), ...fxAt(f, T)], camera);
+  { const acts=actorsAt(f,T); drawActors([...acts, ...fxAt(f, T)], camera);
+    staffSprites.forEach((sp,i)=>{ const a=acts.find(a=>a.name==='staff:'+STAFF_NAMES[i]);
+      sp.visible=!!a && f<2040; if(a) sp.position.set(a.x,4.05,a.z); });
+    const du=Math.max(0,Math.min(1,(f-570)/90)), ds=du*du*(3-2*du);
+    if(window.__doorL){ window.__doorL.position.x=-1.4-ds*2.6; window.__doorR.position.x=1.4+ds*2.6;
+      window.__doorGlow.material.opacity=ds*0.28*(f<820?1:Math.max(0,1-(f-820)/200)); } }
   { // real volunteer name sprites above heads, placed BEFORE the colour pass
     teacherSprites.forEach((sp, i) => { const p = teacherPos(i);
       sp.visible = false && f >= CLASS_A - 15 && f < TRAVEL_A + 15; sp.position.set(p[0], 5.45, p[2]); });

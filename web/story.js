@@ -8,8 +8,8 @@ import { M, idle, blinkAt, q, clamp, lerp, ramp } from './motion.js';
 export const FPS = 30, DECK = 0;
 // ep8 v2 REAL final roster: 1800f / 60s @30fps. 2 teachers + 5 officers (forever____y10, __mar__yam69 officers; v_3_abde teacher — per Saad).
 // Real added content, no slow-motion. Keep middle name card + spoken thanks once; NO finale thanks.
-export const TOTAL = 1500;
-export const HOOK_A=0, EXPAND_A=330, SCHOOL_A=600, CLASS_A=780, TRAVEL_A=1050, POLICE_A=1200, LIFE_A=1320, HOUSES_A=1400, FIN_A=1200;
+export const TOTAL = 2370; // 79s = Enzo voice 79.10s
+export const HOOK_A=0, EXPAND_A=570, SCHOOL_A=660, CLASS_A=900, TRAVEL_A=1140, POLICE_A=1320, LIFE_A=1830, HOUSES_A=2040, FIN_A=2040;
 export const SHOTS = [{ id: 'one', a: 0, b: TOTAL - 1 }];
 export const shotAt = (f) => SHOTS[0];
 const smooth = M.smooth;
@@ -314,7 +314,7 @@ const PRESETS = {
     skyTop: '#5f8fd2', skyHor: '#eed3ac', sunDisc: '#fff0c8', sunSize: 0.003, sat: 1.08, gain: '#fff8ee', waterDeep: '#2e5a86', waterShal: '#6ab0c8', glint: '#ffe2a8', vig: 0.18, shadowExt: 52 },
 };
 export const LIGHTS = PRESETS;
-const LKEYS = [[0,'day'],[1150,'day'],[TOTAL-1,'golden']];
+const LKEYS = [[0,'day'],[2040,'day'],[TOTAL-1,'golden']];
 const hexLerp = (a,b,t) => { const pa=[1,3,5].map(i=>parseInt(a.slice(i,i+2),16)), pb=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));
   return '#'+pa.map((v,i)=>Math.round(lerp(v,pb[i],t)).toString(16).padStart(2,'0')).join(''); };
 export const lightFor = (S, f) => {
@@ -337,22 +337,18 @@ export const lightFor = (S, f) => {
 // officers close from east -> patrol car on road -> fountain residents ->
 // house arcs close -> finale wide once (slow orbit, never a frozen repeat).
 const CAMKEYS = [
-  [0,    [3.5,5.2,HOSPITAL.z-9],[-0.5,2.3,HOSPITAL.z+9],55],
-  [150,  [-2.5,4.4,HOSPITAL.z-8],[-0.2,2.3,HOSPITAL.z+9],55],
-  [300,  [0,7.5,HOSPITAL.z-16],  [0,2.5,HOSPITAL.z+10],56],
-  [360,  [-4,9,HOSPITAL.z-34],   [0,5,HOSPITAL.z-6],   57],
-  [430,  [-40,15,HOSPITAL.z-82], [0,11,HOSPITAL.z-14], 58],
-  [500,  [38,26,HOSPITAL.z-96],  [0,9,HOSPITAL.z-18],  60],
-  [560,  [-24,8.5,HOSPITAL.z-62],[-16,5,HOSPITAL.z-20],57],
-  [620,  [-1,6.0,HOSPITAL.z-20], [8,3.0,HOSPITAL.z+4], 57],
-  [700,  [-2,7.5,HOSPITAL.z-17], [15,2.8,HOSPITAL.z+4],58],
-  [790,  [2,6.5,HOSPITAL.z-14],  [-19,2.8,HOSPITAL.z+2],57],
-  [910,  [-13,7.0,HOSPITAL.z-11],[7,2.6,HOSPITAL.z+10],57],
-  [1050, [0,6.5,HOSPITAL.z-12],  [0,2.5,HOSPITAL.z+9], 56],
-  [1180, [1.5,4.6,HOSPITAL.z-8], [-1.6,2.3,HOSPITAL.z+9],55],
-  [1300, [0,27,HOSPITAL.z-98],   [0,10,HOSPITAL.z-14], 58],
-  [1400, [20,60,252],            [0,0,40],             62],
-  [1499, [24,66,262],            [0,0,28],             64],
+  [0,    [4.5,4.8,HOSPITAL.z-7],[-0.8,2.2,HOSPITAL.z+9],55],
+  [300,  [-4.5,4.3,HOSPITAL.z-6],[-1.2,2.2,HOSPITAL.z+9],55],
+  [480,  [6,5.0,HOSPITAL.z-4],   [0,3.6,HOSPITAL.z-18],56],
+  [570,  [0,4.7,HOSPITAL.z-5],   [0,3.7,HOSPITAL.z-19],56],
+  [780,  [9,5,HOSPITAL.z-18],[0,2.6,HOSPITAL.z-10],57],
+  [1080, [-9,5,HOSPITAL.z-18],[0,2.6,HOSPITAL.z-9],57],
+  [1260, [0,7.5,HOSPITAL.z-30],  [0,2.6,HOSPITAL.z-8],58],
+  [1500, [8,6,HOSPITAL.z-12],   [0,2.4,HOSPITAL.z+8],56],
+  [1740, [-8,5,HOSPITAL.z-11],  [-2.2,2.5,HOSPITAL.z+7],55],
+  [1920, [6,5,HOSPITAL.z-11], [0,2.3,HOSPITAL.z+9],55],
+  [2160, [20,26,HOSPITAL.z-70],  [0,9,HOSPITAL.z-12],58],
+  [2369, [24,66,262],            [0,0,28],64],
 ];
 const smoother = (t) => { t=Math.max(0,Math.min(1,t)); return t*t*t*(t*(t*6-15)+10); };
 export const camAt = (f) => {
@@ -403,13 +399,13 @@ export const actorsAt=(f,T)=>{
   });
   // mother beside sick child in hospital bed (sad, holding on, waiting)
   { const seed=2001, id=idle(fq,seed);
-    const o={seed,expr:'nervous',blink:blinkAt(fq,seed),bob:q(id.bob*0.4,3),tilt:q(id.tilt+3,1),headTilt:q(id.headTilt+6,1),
-      step:0,run:0,kick:0,L:'point',R:'hang'};
+    const o={seed,expr:f>=1650?'smile':'nervous',blink:blinkAt(fq,seed),bob:q(id.bob*0.4,3),tilt:q(id.tilt+(f>=1650?0:3),1),headTilt:q(id.headTilt+(f>=1650?0:6),1),
+      step:0,run:0,kick:0,L:'point',R:f>=1650?'wave':'hang',wv:q(Math.sin(Math.floor(f/3)*0.55+seed),2)};
     const who={tunic:'#7a4fd0',skin:SKINS[0],hair:HAIRS[0],pants:'#3a2a4a'};
     out.push(R(T,who,o,[-3.1,1.05,HOSPITAL.z+4.8],
       {s:2.3,order:3,name:'mother',pose:'seated',draw:seatedDraw(T,who,o),blob:false})); }
   { const seed=2002, id=idle(fq,seed);
-    const o={seed,expr:'stubborn',blink:blinkAt(fq,seed),bob:q(id.bob*0.15,3),tilt:0,headTilt:q(id.headTilt+4,1),
+    const o={seed,expr:f>=1860?'laugh':'stubborn',blink:blinkAt(fq,seed),bob:q(id.bob*0.15,3),tilt:0,headTilt:q(id.headTilt+(f>=1860?0:4),1),
       step:0,run:0,kick:0,L:'hang',R:'hang'};
     const who={tunic:'#7ec8e8',skin:SKINS[1],hair:HAIRS[1],pants:'#2e3a5c'};
     out.push(R(T,who,o,[0.2,-0.95,HOSPITAL.z+8.2],
@@ -418,7 +414,7 @@ export const actorsAt=(f,T)=>{
   for(let i=0;i<6;i++){
     const seed=2010+i, id=idle(fq,seed);
     const x=[10,14.5,19,10,14.5,19][i], z=HOSPITAL.z+(i<3?-7:-1);
-    const o={seed,expr:i%2?'nervous':'neutral',blink:blinkAt(fq,seed),bob:q(id.bob*0.35,3),tilt:q(id.tilt+4,1),headTilt:q(id.headTilt+7,1),
+    const o={seed,expr:f>=1140?'smile':(i%2?'nervous':'neutral'),blink:blinkAt(fq,seed),bob:q(id.bob*0.35,3),tilt:q(id.tilt+4,1),headTilt:q(id.headTilt+7,1),
       step:0,run:0,kick:0,L:'hang',R:'hang'};
     const who={tunic:['#5a6a7a','#8a6a5a','#4a5a6e','#6e5a7a','#5a7a6a','#7a5a5a'][i],skin:SKINS[i%6],hair:HAIRS[i%6],pants:'#2e2e38'};
     out.push(R(T,who,o,[x,1.78,z],
@@ -430,6 +426,58 @@ export const actorsAt=(f,T)=>{
       step:0,run:0,kick:0,L:'hang',R:'hang'};
     out.push(R(T,{tunic:i?'#a85a6a':'#4a6a8a',skin:SKINS[(i+2)%6],hair:HAIRS[(i+3)%6],pants:'#2e2e38'},o,[12.5+i*7,0,HOSPITAL.z+5.5],
       {s:2.05,order:3,name:'waiting-stand'+i})); }
+
+  // ===== ep10 staff: 15 real volunteers, each own role =====
+  const STAFF=[
+    // specialists distinct outfits: [name,tunic,accent,symbol]
+    ['abdou__benm25','#0e7c86','#ffd94a','✚','spec'],['nihalll_elf','#7a4fd0','#ffffff','✚','spec'],
+    ['afaf_cat','#c23b4e','#ffffff','♥','spec'],['n__i__ss__r__i__ne','#e86a2a','#ffffff','🚑','spec'],
+    ['mgj._5','#e86a92','#ffffff','🧸','spec'],['nour._.issss','#f2b230','#7a4a00','🧸','spec'],
+    ['nerme_en54','#2456a6','#7ec8e8','🔍','diag'],
+    ['chochita_chams','#f4f6f8','#12808a','✚','gen'],['si__rayen____m','#f4f6f8','#12808a','✚','gen'],
+    ['hidaya.125','#f4f6f8','#12808a','✚','gen'],['3echirt__babah_123','#f4f6f8','#12808a','✚','gen'],
+    ['a.d.e.m_do0','#f4f6f8','#12808a','✚','gen'],['ali_s_1a','#f4f6f8','#12808a','✚','gen'],
+    ['x9s.imo','#f4f6f8','#12808a','✚','gen'],
+    ['chwayba_sahrawia','#2ea88a','#ffffff','💉','nurse'],
+  ];
+  const staffDraw=(who,o,accent,sym)=>(p)=>{ T.romanFront(p,who,o); const g=p.g;
+    // white coat / uniform front panel + role symbol badge on chest
+    g.save(); g.fillStyle='rgba(255,255,255,.92)'; g.strokeStyle='#263238'; g.lineWidth=5;
+    g.beginPath(); g.roundRect(238,505,124,210,26); g.fill(); g.stroke();
+    g.strokeStyle=accent; g.lineWidth=10; g.beginPath(); g.moveTo(300,505); g.lineTo(300,715); g.stroke();
+    g.fillStyle=accent; g.beginPath(); g.arc(300,585,42,0,7); g.fill(); g.strokeStyle='#263238'; g.lineWidth=4; g.stroke();
+    g.font='900 44px Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle='#fff'; g.fillText(sym,300,588);
+    // stethoscope
+    g.strokeStyle='#263238'; g.lineWidth=9; g.beginPath(); g.arc(300,500,58,0.15*Math.PI,0.85*Math.PI); g.stroke();
+    g.fillStyle='#263238'; g.beginPath(); g.arc(358,545,15,0,7); g.fill(); g.restore(); };
+  STAFF.forEach((st,i)=>{
+    const [name,tunic,accent,sym,kind]=st;
+    const start = kind==='spec' ? 620+i*26 : 900+(i-6)*22;
+    if (f < start) return;
+    const gi = kind==='spec'? i : i-6; // index in entry group
+    const gn = kind==='spec'? 6 : 9;
+    const doorX=(gi-(gn-1)/2)*2.35;
+    // lobby arc (all 15, two rows)
+    const row=i<8?0:1, col=i<8?i:i-8, ncol=i<8?8:7;
+    const lobby=[(col-(ncol-1)/2)*2.95, HOSPITAL.z-7-row*4.5];
+    // bed surround: specialists+diag+nurse close, generals back row
+    let bed;
+    if (kind==='spec') bed=[-5+i*2.0, HOSPITAL.z+1.5];
+    else if (kind==='diag') bed=[8.6,HOSPITAL.z+4];
+    else if (kind==='nurse') bed=[5.2,HOSPITAL.z+6.5];
+    else bed=[-6+(i-7)*2.0, HOSPITAL.z-3.5];
+    const e1=smooth(ramp(f,start,start+210));       // door -> lobby
+    const e2=smooth(ramp(f,1320,1560));             // lobby -> bed
+    let x=lerp(doorX,lobby[0],e1), z=lerp(HOSPITAL.z-24,lobby[1],e1);
+    x=lerp(x,bed[0],e2); z=lerp(z,bed[1],e2);
+    const moving=(e1>0&&e1<1)||(e2>0&&e2<1);
+    const seed=3100+i, id=idle(fq,seed);
+    const o={seed,expr:'smile',blink:blinkAt(fq,seed),bob:q(id.bob+(moving?Math.abs(Math.sin(f*0.57+seed))*0.05:0),3),
+      tilt:q(id.tilt,1),headTilt:q(id.headTilt,1),step:moving?q((f/11+seed*0.37)%1,2):0,run:moving?0.5:0,kick:0,
+      L:'hang',R:(f>=1860&&i%3===0)?'wave':'hang',wv:q(Math.sin(Math.floor(f/3)*0.55+seed),2)};
+    const who={tunic,skin:SKINS[i%6],hair:HAIRS[(i+2)%6],pants:kind==='gen'?'#12808a':'#2e3a4a'};
+    out.push(R(T,who,o,[x,0,z],{s:1.6,order:4,name:'staff:'+name,draw:staffDraw(who,o,accent,sym)}));
+  });
   return out;
 };
 const FX=(key,draw,pos,s,extra={})=>({key,draw,x:pos[0],y:pos[1],z:pos[2],s,blob:false,shadow:false,order:5,ground:0,...extra});
