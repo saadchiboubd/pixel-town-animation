@@ -1,0 +1,32 @@
+name: unpack
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack and commit
+        run: |
+          set -e
+          rm -rf /tmp/pkg && mkdir -p /tmp/pkg
+          unzip -o ep10-render-pack.zip -d /tmp/pkg
+          ls -la /tmp/pkg
+          if [ ! -f /tmp/pkg/render_chunk.sh ]; then
+            d=$(find /tmp/pkg -maxdepth 3 -name render_chunk.sh -printf '%h\n' | head -1)
+            echo "nested dir: $d"
+            cp -a "$d/." .
+          else
+            cp -a /tmp/pkg/. .
+          fi
+          rm -f ep10-render-pack.zip .github/workflows/unpack.yml
+          find .github/workflows -type f ! -name 'render.yml' -delete
+          ls -la
+          ls -la .github/workflows
+          grep -n TOTAL_FRAMES render_chunk.sh || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Unpack ep10 render pack"
+          git push
