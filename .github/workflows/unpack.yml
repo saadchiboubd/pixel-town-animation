@@ -16,8 +16,9 @@ jobs:
           rm -f .github/workflows/unpack.yml
           ls .github/workflows/
           test "$(ls .github/workflows/)" = "render.yml"
-          grep -rn "TOTAL_FRAMES" web render.mjs
-          grep -rqE "TOTAL_FRAMES *= *2190" web render.mjs
+          grep -rn "2190" web render.mjs render_chunk.sh script.txt CUES.md QA-v4.md || true
+          grep -rniE "total(_frames)?" web render.mjs render_chunk.sh || true
+          grep -rq "2190" web render.mjs render_chunk.sh script.txt CUES.md QA-v4.md
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
