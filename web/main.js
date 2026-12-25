@@ -936,7 +936,7 @@ roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
   const tealM = toon({ color: '#0f7a86' }), tealD = toon({ color: '#0a5a66' });
   const redM = toon({ color: '#d7263d' }), whiteM = toon({ color: '#f8fafc' });
   const steelM = toon({ color: '#8a9aa8' }), darkM = toon({ color: '#2e3a46' });
-  const glassM = new THREE.MeshBasicMaterial({ color: '#bfe6f5', transparent: true, opacity: 0.02, fog: true, depthWrite: false });
+  const glassM = new THREE.MeshBasicMaterial({ color: '#bfe6f5', transparent: true, opacity: 0.13, fog: true, depthWrite: false });
   const litM = new THREE.MeshBasicMaterial({ color: '#ffe9b0', fog: true });
   const winM = new THREE.MeshBasicMaterial({ color: '#9fd4ec', fog: true });
   const B = (w, h, d, m, x, y, z, o = {}) => { const q = add(box(w, h, d), m, x, y, z, g, { cast: o.cast ?? false }); if (o.ry) q.rotation.y = o.ry; if (o.rz) q.rotation.z = o.rz; if (o.rx) q.rotation.x = o.rx; if (o.noink) q.userData.ndSkip = true; return q; };
@@ -1288,7 +1288,7 @@ roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
   B(2.0, 0.6, 3.9, whiteM, -3.0, 1.95, 9);
   B(0.4, 3.0, 4.9, tealM, -4.55, 2.6, 9); B(0.4, 1.9, 4.9, tealM, 4.95, 2.05, 9);
   B(8.6, 0.9, 4.2, steelM, 0.2, 1.15, 9);
-  B(6.4, 0.16, 0.16, steelM, 0.6, -5, 9 + 2.62);
+  B(6.4, 0.2, 0.2, steelM, 0.6, 3.55, 9 + 2.62);
   for (const lx of [-3.8, 4.2]) for (const lz of [7.1, 10.9])
     add(new THREE.CylinderGeometry(0.44, 0.44, 0.3, 12), darkM, lx, 0.55, lz, g, { cast: false }).rotation.z = Math.PI / 2;
   // mother armchair beside bed head
@@ -1479,180 +1479,8 @@ function nameSprite(name, bg, k = 1) {
 }
 const teacherSprites = TEACHERS.map((n) => nameSprite(n, 'rgba(14,110,120,.9)', 0.72));
 const STAFF_NAMES=['abdou__benm25','nihalll_elf','afaf_cat','n__i__ss__r__i__ne','mgj._5','nour._.issss','omayma96328','nerme_en54','chochita_chams','si__rayen____m','hidaya.125','3echirt__babah_123','a.d.e.m_do0','ali_s_1a','x9s.imo','v1__abdo___22','chwayba_sahrawia'];
-const staffSprites=STAFF_NAMES.map((n,i)=>{ const sp=nameSprite(n, i<7?'rgba(20,70,160,.95)':i===7?'rgba(20,60,140,.95)':i===16?'rgba(10,110,80,.95)':'rgba(10,90,100,.95)', 0.44); sp.material.sizeAttenuation=true; sp.material.depthTest=true; sp.renderOrder=20; return sp; });
+const staffSprites=STAFF_NAMES.map((n,i)=>{ const sp=nameSprite(n, i<7?'rgba(20,70,160,.92)':i===7?'rgba(20,60,140,.92)':i===16?'rgba(10,110,80,.92)':'rgba(10,90,100,.92)', 0.42); sp.material.sizeAttenuation=true; sp.scale.set(sp.scale.x,sp.scale.y,1); return sp; });
 const officerSprites = OFFICERS.map((n) => nameSprite(n, 'rgba(20,44,110,.9)', 0.78));
-
-
-// ===== ep10 v4: REAL 3D CHARACTERS (no paper cards) =====
-const V4 = (() => {
-  const M3 = (c, r=0.85) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: 0.02 });
-  const add3 = (geo, mat, x, y, z, parent) => { const q = new THREE.Mesh(geo, mat); q.position.set(x,y,z); q.castShadow = true; q.receiveShadow = true; parent.add(q); return q; };
-  const SK = ['#f0c39c','#dfa878','#c68a5e','#a06a42','#7d4f30','#eac6a8'];
-  const HR = ['#1c1410','#2b1a12','#54331f','#201626','#6e4020','#33241a'];
-  function badge(parent, sym, accent) {
-    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
-    g.fillStyle = '#fff'; g.beginPath(); g.arc(64,64,58,0,7); g.fill();
-    g.strokeStyle = accent; g.lineWidth = 10; g.stroke();
-    g.fillStyle = accent; g.font = '900 58px Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(sym,64,68);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-    const p = new THREE.Mesh(new THREE.CircleGeometry(0.21, 24), new THREE.MeshBasicMaterial({ map: t, transparent: true }));
-    p.position.set(0.34, 2.28, 0.47); parent.add(p);
-  }
-  function person(kind, i, accent='#12808a', sym='+') {
-    const g = new THREE.Group(); const skin = M3(SK[i%6], .65), hair = M3(HR[(i+2)%6], .95);
-    const spec = kind==='spec', nurse = kind==='nurse', mother = kind==='mother';
-    const topC = spec ? ['#1d6fd1','#2456c8','#2e86de'][i%3] : nurse ? '#159a7c' : mother ? '#7a4fd0' : '#f7f9fb';
-    const legC = spec ? '#174a8a' : nurse ? '#eef4f2' : mother ? '#5a3aa8' : '#12808a';
-    const top = M3(topC, .8), legsM = M3(legC, .85);
-    // legs with hip pivots + shoes
-    const legL = new THREE.Group(), legR = new THREE.Group();
-    legL.position.set(-0.27,1.52,0); legR.position.set(0.27,1.52,0); g.add(legL, legR);
-    for (const leg of [legL, legR]) {
-      add3(new THREE.CylinderGeometry(0.21,0.16,1.42,12), mother?skin:legsM, 0,-0.71,0, leg);
-      const shoe = add3(new THREE.BoxGeometry(0.34,0.18,0.62), M3('#263238',.6), 0,-1.43,0.13, leg);
-    }
-    // torso: tapered volume, scaled depth
-    const torso = add3(new THREE.CylinderGeometry(0.54,0.66,1.34,20), top, 0,2.18,0, g); torso.scale.z = 0.74;
-    const hips = add3(new THREE.SphereGeometry(0.62,18,12), mother?top:legsM, 0,1.56,0, g); hips.scale.set(1,0.62,0.74);
-    if (mother) { const skirt = add3(new THREE.CylinderGeometry(0.58,0.92,1.25,20,1,true), top, 0,1.45,0, g); skirt.scale.z=0.78;
-      const belt = add3(new THREE.TorusGeometry(0.58,0.07,8,24), M3('#ffd94a'), 0,2.02,0, g); belt.rotation.x=Math.PI/2; belt.scale.z=0.78; }
-    if (!spec && !nurse && !mother) { // white coat with thickness: skirt, lapels, shirt, buttons, pockets
-      const coat = add3(new THREE.CylinderGeometry(0.68,0.78,1.05,20,1,true), top, 0,1.62,0, g); coat.scale.z=0.76;
-      const shirt = add3(new THREE.BoxGeometry(0.52,1.05,0.1), M3('#12808a'), 0,2.28,0.42, g);
-      for (const sx of [-1,1]) { const lap = add3(new THREE.BoxGeometry(0.34,1.15,0.09), M3('#ffffff'), sx*0.36,2.3,0.47, g); lap.rotation.z = sx*-0.18; lap.rotation.y = sx*0.22;
-        add3(new THREE.BoxGeometry(0.34,0.3,0.07), M3('#e8eef2'), sx*0.42,1.78,0.5, g); }
-      for (const by of [2.0,1.78]) add3(new THREE.SphereGeometry(0.055,8,8), M3('#78909c'), 0,by,0.52, g);
-      // stethoscope: neck loop + tube + chest disc
-      const loop = add3(new THREE.TorusGeometry(0.34,0.045,8,24), M3('#263238',.5), 0,2.72,0.18, g); loop.rotation.x=1.15;
-      const tube = add3(new THREE.CylinderGeometry(0.04,0.04,0.62,8), M3('#263238',.5), 0.3,2.35,0.5, g); tube.rotation.z=0.25;
-      add3(new THREE.CylinderGeometry(0.13,0.13,0.07,16), M3('#90a4ae',.35), 0.38,2.02,0.52, g).rotation.x=Math.PI/2;
-    }
-    if (spec) { // scrubs V-neck skin inset, chest pocket, waist band
-      const v = add3(new THREE.BoxGeometry(0.34,0.5,0.08), skin, 0,2.6,0.44, g); v.rotation.z=0.0;
-      add3(new THREE.BoxGeometry(0.36,0.34,0.07), M3('#155a9e'), -0.36,2.05,0.46, g);
-      const band = add3(new THREE.TorusGeometry(0.64,0.06,8,24), M3('#0f3f7a'), 0,1.72,0, g); band.rotation.x=Math.PI/2; band.scale.z=0.76;
-    }
-    if (nurse) { add3(new THREE.BoxGeometry(0.5,0.12,0.08), M3('#ffffff'), 0,2.62,0.46, g);
-      add3(new THREE.BoxGeometry(0.36,0.34,0.07), M3('#0f7a62'), -0.36,2.05,0.46, g); }
-    if (!mother) badge(g, sym, accent);
-    // arms shoulder pivots: sleeve + forearm skin + hand
-    const armL = new THREE.Group(), armR = new THREE.Group();
-    armL.position.set(-0.62,2.68,0); armR.position.set(0.62,2.68,0); g.add(armL, armR);
-    for (const arm of [armL, armR]) {
-      add3(new THREE.SphereGeometry(0.24,14,10), top, 0,0,0, arm);
-      add3(new THREE.CylinderGeometry(0.19,0.16,0.62,12), top, 0,-0.34,0, arm);
-      add3(new THREE.CylinderGeometry(0.14,0.12,0.58,12), skin, 0,-0.9,0, arm);
-      add3(new THREE.SphereGeometry(0.16,12,10), skin, 0,-1.24,0, arm);
-    }
-    armL.rotation.z = 0.14; armR.rotation.z = -0.14;
-    // neck + head + hair + face (front +z)
-    add3(new THREE.CylinderGeometry(0.17,0.2,0.34,12), skin, 0,2.96,0, g);
-    const head = add3(new THREE.SphereGeometry(0.44,24,18), skin, 0,3.38,0, g); head.scale.set(0.92,1.05,0.96);
-    const hairTop = add3(new THREE.SphereGeometry(0.47,24,16), hair, 0,3.52,-0.07, g); hairTop.scale.set(0.96,0.82,1.0);
-    if (mother || nurse) { const back = add3(new THREE.BoxGeometry(0.78,1.05,0.28), hair, 0,3.02,-0.36, g); }
-    for (const sx of [-1,1]) {
-      add3(new THREE.SphereGeometry(0.055,10,8), M3('#1a1210',.4), sx*0.16,3.44,0.41, g);
-      const brow = add3(new THREE.BoxGeometry(0.17,0.04,0.04), hair, sx*0.16,3.58,0.42, g);
-      add3(new THREE.SphereGeometry(0.11,10,8), skin, sx*0.42,3.36,0, g); // ears
-    }
-    add3(new THREE.SphereGeometry(0.07,10,8), skin, 0,3.3,0.44, g); // nose
-    const mouth = add3(new THREE.TorusGeometry(0.13,0.032,8,18,Math.PI), M3('#8a3b2e',.6), 0,3.16,0.42, g);
-    mouth.rotation.z = Math.PI; // smile arc
-    if (spec) { // كمامة volumetric mask + pleats + straps
-      const mask = add3(new THREE.SphereGeometry(0.4,20,14), M3('#dff2ff',.7), 0,3.18,0.26, g); mask.scale.set(0.92,0.72,0.62);
-      for (const py of [3.3,3.18,3.06]) add3(new THREE.BoxGeometry(0.56,0.035,0.04), M3('#7ec8e8'), 0,py,0.5, g);
-      for (const sx of [-1,1]) { const st = add3(new THREE.TorusGeometry(0.2,0.025,6,16), M3('#e8f6ff'), sx*0.44,3.34,0.05, g); st.rotation.y=Math.PI/2; }
-    }
-    if (nurse) { const cap = add3(new THREE.CylinderGeometry(0.4,0.44,0.3,18), M3('#ffffff'), 0,3.82,0, g);
-      add3(new THREE.BoxGeometry(0.1,0.3,0.05), M3('#d7263d'), 0,3.84,0.43, g);
-      add3(new THREE.BoxGeometry(0.3,0.1,0.05), M3('#d7263d'), 0,3.84,0.43, g); }
-    g.traverse(o=>{ if(o.isMesh) o.castShadow=true; });
-    scene.add(g);
-    return { g, armL, armR, legL, legR, mouth, head };
-  }
-  function walkPose(p, f, moving, seed, wave=false) {
-    const sw = moving ? Math.sin(f*0.32+seed) : 0;
-    p.legL.rotation.x = sw*0.62; p.legR.rotation.x = -sw*0.62;
-    p.armL.rotation.x = -sw*0.5; p.armR.rotation.x = wave ? -2.5+Math.sin(f*0.3+seed)*0.35 : sw*0.5;
-    p.g.position.y = moving ? Math.abs(Math.cos(f*0.32+seed))*0.09 : Math.sin(f*0.05+seed)*0.02;
-  }
-  const STAFFDEF = [
-    ['spec','#ffd94a','+'],['spec','#ffd94a','+'],['spec','#d7263d','♥'],['spec','#d7263d','✚'],
-    ['spec','#e86a92','🧸'],['spec','#e86a92','🧸'],['spec','#7a4fd0','✚'],
-    ['diag','#2456a6','🔍'],
-    ['gen','#12808a','+'],['gen','#12808a','+'],['gen','#12808a','+'],['gen','#12808a','+'],
-    ['gen','#12808a','+'],['gen','#12808a','+'],['gen','#12808a','+'],['gen','#12808a','+'],
-    ['nurse','#159a7c','💉']];
-  const staff = STAFFDEF.map((d,i)=>person(d[0], i, d[1], d[2]));
-  const mother = person('mother', 0);
-  // child: small lying body, head on pillow, face toward camera (-z)
-  const child = new THREE.Group(); scene.add(child);
-  { const skin=M3('#dfa878',.65), hair=M3('#2b1a12',.95);
-    const body = add3(new THREE.CylinderGeometry(0.42,0.5,2.5,16), M3('#7ec8e8'), 0.35,0,0, child);
-    body.rotation.z = Math.PI/2; body.scale.z=0.8;
-    const head = add3(new THREE.SphereGeometry(0.5,24,18), skin, -1.55,0.18,0, child); head.scale.set(0.95,1.0,0.95);
-    const ht = add3(new THREE.SphereGeometry(0.52,24,16), hair, -1.62,0.42,0.14, child); ht.scale.set(0.95,0.75,0.95);
-    for (const sx of [-1,1]) add3(new THREE.SphereGeometry(0.06,10,8), M3('#1a1210',.4), -1.55+sx*0.18,0.28,-0.47, child);
-    const mouth = add3(new THREE.TorusGeometry(0.15,0.04,8,18,Math.PI), M3('#8a3b2e',.6), -1.55,0.02,-0.48, child);
-    mouth.rotation.z = Math.PI; child.userData.mouth = mouth;
-    const arm = add3(new THREE.CylinderGeometry(0.13,0.11,1.15,12), skin, -0.35,0.32,-0.42, child);
-    arm.rotation.z = 1.25; child.userData.arm = arm;
-    add3(new THREE.SphereGeometry(0.15,12,10), skin, 0.22,0.52,-0.42, child);
-  }
-  // waiting adults seated (3D, adult proportions)
-  const waiters = [0,1,2,3].map(i=>{ const p=person('waiter', i+3); return p; });
-  const clamp01 = v => Math.max(0, Math.min(1, v));
-  const seg = (f,a,b) => clamp01((f-a)/(b-a));
-  const lerp3 = (a,b,t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t];
-  function pathPos(f, pts, times) {
-    if (f<=times[0]) return pts[0];
-    for (let k=0;k<times.length-1;k++) if (f<times[k+1]) return lerp3(pts[k], pts[k+1], (f-times[k])/(times[k+1]-times[k]));
-    return pts[pts.length-1];
-  }
-  const HZ = HOSPITAL.z;
-  function update(f) {
-    // mother adult beside bed head, taller than child, holds hand then smiles/waves
-    mother.g.position.set(2.2, 0, HZ+4.6); mother.g.scale.setScalar(1.06); mother.g.rotation.y = Math.PI-0.5;
-    walkPose(mother, f, false, 3, f>=1860);
-    mother.armR.rotation.x = f>=1860 ? -0.4 : -0.95; // reaching to child
-    mother.mouth.rotation.z = f>=1650 ? Math.PI : 0; mother.mouth.position.y = f>=1650?3.16:3.08;
-    mother.head.rotation.x = f>=1650 ? -0.05 : 0.22;
-    // child small in bed
-    child.position.set(0.1, 2.62, HZ+9); child.rotation.y = 0;
-    const laugh = f>=1860;
-    child.position.y = 2.62 + (laugh ? Math.abs(Math.sin(f*0.35))*0.1 : Math.sin(f*0.06)*0.02);
-    child.userData.mouth.rotation.z = laugh ? Math.PI : 0;
-    child.userData.mouth.scale.setScalar(laugh?1.35:0.8);
-    child.userData.arm.rotation.z = laugh ? 1.25+Math.sin(f*0.35)*0.35 : 1.25;
-    // waiters seated in lobby sides
-    waiters.forEach((p,i)=>{ const x = i<2 ? -13.5+i*3.4 : 10.5+(i-2)*3.4;
-      p.g.position.set(x, 0.55, HZ-7.5); p.g.rotation.y = Math.PI;
-      p.legL.rotation.x = -1.35; p.legR.rotation.x = -1.35;
-      p.armL.rotation.x = -0.5; p.armR.rotation.x = -0.5; p.head.rotation.x = f>=1200?-0.05:0.28;
-      p.mouth.rotation.z = f>=1200?Math.PI:0; });
-    // staff: walk from far street -> gate -> door -> lobby arc -> exam arc. No spawn.
-    staff.forEach((p,i)=>{
-      const lane = ((i%4)-1.5)*3.4, dep = 340 + i*34;
-      const lobby = [ -8.4 + (i%9)*2.1, HZ-7.5 - Math.floor(i/9)*3.4 ];
-      let exam;
-      if (i<7) exam = [-6.3+i*2.1, HZ+13.6];
-      else if (i===7) exam = [7.0, HZ+12.8];
-      else if (i===16) exam = [-7.0, HZ+12.8];
-      else { const gi=i-8; exam = [ (gi%2?1:-1)*5.8, HZ+4.6+Math.floor(gi/2)*2.6 ]; }
-      const pts = [ [lane*1.7, HZ-64], [lane*1.25, HZ-42], [lane*0.55, HZ-24], [lane*0.32, HZ-17.5], lobby, lobby, exam ];
-      const times = [dep, dep+150, dep+250, dep+300, dep+430, 1400+i*7, 1580+i*7];
-      const [x,z] = pathPos(f, pts, times);
-      const [x2,z2] = pathPos(f+4, pts, times);
-      const moving = Math.hypot(x2-x,z2-z) > 0.01;
-      p.g.position.x = x; p.g.position.z = z;
-      if (moving) p.g.rotation.y = Math.atan2(x2-x, z2-z);
-      else if (f>=1580) p.g.rotation.y = Math.atan2(-0.7-x, (HZ+9)-z); // face child
-      walkPose(p, f, moving, i*1.7, f>=1980 && i%3===0);
-      p._pos = [x,z]; p._dep = dep;
-    });
-  }
-  return { update, staff };
-})();
 
 // ---------- cards ----------
 const CW = 900, CH = 1500, CM = 2.25; // canvas px, card height in metres (design 600x1000 -> 2.25 m)
@@ -1741,18 +1569,18 @@ function txt(g, t, x, y, size, col = '#fff', align = 'center', weight = 900) {
   g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8; g.shadowOffsetY = 3; g.fillStyle = col; g.fillText(t, x, y);
   g.shadowBlur = 0; g.shadowOffsetY = 0; }
 function drawHUD(f) {
-  const phase = (f>=660&&f<750) ? 1 : (f>=2020&&f<2190) ? 3 : 0;
+  const phase = (f>=660&&f<750) ? 1 : (f>=2130&&f<2280) ? 3 : 0;
   hudScene.visible = (phase===1||phase===3);
   const key = '' + phase;
   if (key === hudKey) return; hudKey = key;
   const g = hudG; g.clearRect(0, 0, W, H);
   if (phase === 1) { rr(g, 170, 120, 740, 150, 40, 'rgba(10,40,50,.88)', '#3affc8');
     txt(g, 'وصل الطاقم! 🩺', 540, 195, 64, '#a8ffe8'); }
-  if (phase === 3) { rr(g, 60, 1090, 960, 680, 40, 'rgba(14,16,26,.90)', '#ffd94a');
+  if (phase === 3) { rr(g, 90, 1120, 900, 620, 40, 'rgba(14,16,26,.90)', '#ffd94a');
     txt(g, 'شكراً للمتطوّعين ❤️', 540, 1195, 62, '#ffd94a');
     txt(g, 'لولاكم لما تعالج الناس', 540, 1275, 52, '#ffffff');
     STAFF_NAMES.forEach((n,i)=>{ const col=i%2,row=Math.floor(i/2);
-      txt(g, '@'+n, 300+col*480, 1345+row*44, n.length>15?30:34, '#a8ffe8'); }); }
+      txt(g, '@'+n, 300+col*480, 1345+row*44, n.length>16?30:34, '#a8ffe8'); }); }
   hudTex.needsUpdate = true;
 }
 const tmpV = new THREE.Vector3();
@@ -1811,13 +1639,12 @@ window.renderFrame = (f0) => { const f = Math.round(f0*2370/2190); // 73s voice,
   camera.fov = C.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   const W_ = worldAt(f); worldState(W_, f);
   placeSun(L, new THREE.Vector3(...(C.shadowAt || C.look)));
-  { const acts=actorsAt(f,T).filter(a=>!a.name.startsWith('staff:')&&a.name!=='mother'&&a.name!=='sick-child'&&!a.name.startsWith('waiting')); drawActors([...acts, ...fxAt(f, T)], camera); V4.update(f);
-    staffSprites.forEach((sp,i)=>{ const p=V4.staff[i];
-      sp.visible = f>=p._dep+90 && f<p._dep+340;
-      if(p._pos) sp.position.set(p._pos[0], 4.35+(i%2)*0.65, p._pos[1]); });
-    const du=Math.max(0,Math.min(1,(f-570)/90)), ds=du*du*(3-2*du);
-    if(window.__doorL){ window.__doorL.position.x=-1.4-ds*2.6; window.__doorR.position.x=1.4+ds*2.6;
-      window.__doorGlow.material.opacity=ds*0.28*(f<820?1:Math.max(0,1-(f-820)/200)); } }
+  { const acts=actorsAt(f,T); drawActors([...acts, ...fxAt(f, T)], camera);
+    staffSprites.forEach((sp,i)=>{ const a=acts.find(a=>a.name==='staff:'+STAFF_NAMES[i]);
+      { const st=570+Math.floor(i/2)*80; sp.visible=!!a && (f>=st+120&&f<st+250); } if(a) sp.position.set(a.x,4.7,a.z); });
+    const du=Math.max(0,Math.min(1,(f-500)/80)), ds=du*du*(3-2*du);
+    if(window.__doorL){ window.__doorL.position.x=-1.4-ds*3.4; window.__doorR.position.x=1.4+ds*3.4;
+      window.__doorGlow.material.opacity=ds*0.42*(f<1500?1:Math.max(0,1-(f-1500)/250)); } }
   { // real volunteer name sprites above heads, placed BEFORE the colour pass
     teacherSprites.forEach((sp, i) => { const p = teacherPos(i);
       sp.visible = false && f >= CLASS_A - 15 && f < TRAVEL_A + 15; sp.position.set(p[0], 5.45, p[2]); });

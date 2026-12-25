@@ -337,18 +337,22 @@ export const lightFor = (S, f) => {
 // officers close from east -> patrol car on road -> fountain residents ->
 // house arcs close -> finale wide once (slow orbit, never a frozen repeat).
 const CAMKEYS = [
-  [0,    [-2.2,5.4,HOSPITAL.z-7],[0.8,2.6,HOSPITAL.z+9],54],
-  [240,  [2.6,4.8,HOSPITAL.z-6],[0.8,2.6,HOSPITAL.z+9],54],
-  [430,  [-8,7.5,HOSPITAL.z-12],[0,2.6,HOSPITAL.z-40],56],
-  [650,  [8,6.5,HOSPITAL.z-7],[0,2.8,HOSPITAL.z-24],55],
-  [880,  [-8,6.2,HOSPITAL.z-8],[0,2.8,HOSPITAL.z-18],55],
-  [1140, [-7,6.5,HOSPITAL.z-16],[0,2.8,HOSPITAL.z-8],55],
-  [1380, [-2.5,7.0,HOSPITAL.z-6],[0,2.6,HOSPITAL.z+10],54],
-  [1640, [2.5,6.4,HOSPITAL.z-5],[0,2.6,HOSPITAL.z+10],53],
-  [1880, [1.8,4.6,HOSPITAL.z-1],[1.2,2.7,HOSPITAL.z+9],50],
-  [2060, [-2.2,5.2,HOSPITAL.z-4],[0,2.6,HOSPITAL.z+10],52],
-  [2200, [0,8,HOSPITAL.z-18],[0,3.5,HOSPITAL.z-4],56],
-  [2280, [16,34,232],[0,2,60],60],
+  [0,    [-2.8,4.0,HOSPITAL.z-4],[1.2,2.2,HOSPITAL.z+9],55],
+  [180,  [1.8,3.6,HOSPITAL.z-2],[2.2,2.4,HOSPITAL.z+8],52],
+  [340,  [4.8,4.4,HOSPITAL.z-6],[0,3.2,HOSPITAL.z-14],54],
+  [480,  [5.2,4.5,HOSPITAL.z-20],[0,3.0,HOSPITAL.z-18],54],
+  [600,  [-5.5,4.6,HOSPITAL.z-26],[0,3.0,HOSPITAL.z-17],52],
+  [760,  [-4.5,5.0,HOSPITAL.z-8],[0,2.8,HOSPITAL.z-10],55],
+  [950,  [4.8,5.4,HOSPITAL.z-6],[0,2.8,HOSPITAL.z-6],55],
+  [1140, [-5.5,5.8,HOSPITAL.z-2],[0,2.6,HOSPITAL.z+4],56],
+  [1320, [0,6.6,HOSPITAL.z-4],[0,2.5,HOSPITAL.z+9],58],
+  [1500, [-4.2,4.6,HOSPITAL.z-1],[0.6,2.5,HOSPITAL.z+9],53],
+  [1680, [2.6,3.8,HOSPITAL.z+0],[2.6,2.6,HOSPITAL.z+7.5],50],
+  [1860, [-1.8,3.8,HOSPITAL.z+1],[0.8,2.4,HOSPITAL.z+9],50],
+  [2040, [0,5.2,HOSPITAL.z-8],[0,3.2,HOSPITAL.z+5],55],
+  [2115, [0,5.2,HOSPITAL.z-18],[0,4.0,HOSPITAL.z-30],56],
+  [2190, [13,17,HOSPITAL.z-48],[0,9,HOSPITAL.z-10],58],
+  [2280, [22,48,238],[0,0,42],62],
   [2369, [24,66,262],[0,0,28],64],
 ];
 const smoother = (t) => { t=Math.max(0,Math.min(1,t)); return t*t*t*(t*(t*6-15)+10); };
@@ -404,13 +408,13 @@ export const actorsAt=(f,T)=>{
       step:0,run:0,kick:0,L:'point',R:f>=1650?'wave':'hang',wv:q(Math.sin(Math.floor(f/3)*0.55+seed),2)};
     const who={tunic:'#7a4fd0',skin:SKINS[0],hair:HAIRS[0],pants:'#3a2a4a'};
     out.push(R(T,who,o,[3.4,0,HOSPITAL.z+6.2],
-      {s:1.7,order:3,name:'mother'})); }
+      {s:2.15,order:3,name:'mother'})); }
   { const seed=2002, id=idle(fq,seed);
     const o={seed,expr:f>=1860?'laugh':'stubborn',blink:blinkAt(fq,seed),bob:q(id.bob*0.15,3),tilt:0,headTilt:q(id.headTilt+(f>=1860?0:4),1),
       step:0,run:0,kick:0,L:'hang',R:'hang'};
     const who={tunic:'#7ec8e8',skin:SKINS[1],hair:HAIRS[1],pants:'#2e3a5c'};
-    out.push(R(T,who,o,[0.6,f>=1860?-2.05:-1.9,HOSPITAL.z+9.0],
-      {s:4.3,order:3,name:'sick-child',pose:'lying',draw:lyingDraw(T,who,o),blob:false,shadow:false})); }
+    out.push(R(T,who,o,[0.6,f>=1860?-1.15:-1.0,HOSPITAL.z+9.0],
+      {s:3.3,order:3,name:'sick-child',pose:'lying',draw:lyingDraw(T,who,o),blob:false,shadow:false})); }
   // sad waiting people on chairs, NO doctor anywhere
   for(let i=0;i<6;i++){
     const seed=2010+i, id=idle(fq,seed);
@@ -447,7 +451,7 @@ export const actorsAt=(f,T)=>{
     // = white coat; nurse distinct green + cap. Badge symbol stays distinct.
     g.save();
     g.fillStyle=who.tunic; g.strokeStyle='#263238'; g.lineWidth=5;
-    g.beginPath(); g.roundRect(205,470,190,300,34); g.fill(); g.stroke();
+    g.beginPath(); g.roundRect(222,470,156,300,30); g.fill(); g.stroke(); g.fillStyle='rgba(0,0,0,.14)'; g.fillRect(222,470,26,300); g.fillRect(352,470,26,300); g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(292,470,16,300);
     if(kind==='spec'){ // blue scrubs V-neck, no white coat panels
       g.fillStyle='#0f3f7a'; g.beginPath(); g.moveTo(262,470); g.lineTo(338,470); g.lineTo(300,545); g.closePath(); g.fill(); g.stroke();
       g.strokeStyle='#bfe3ff'; g.lineWidth=6; g.beginPath(); g.moveTo(262,470); g.lineTo(300,545); g.lineTo(338,470); g.stroke();
@@ -458,7 +462,7 @@ export const actorsAt=(f,T)=>{
       g.beginPath(); g.moveTo(395,470); g.lineTo(336,470); g.lineTo(308,560); g.lineTo(318,770); g.lineTo(395,770); g.closePath(); g.fill(); g.stroke();
       g.fillStyle='#90a4ae'; for(const by of [600,650,700]){ g.beginPath(); g.arc(300,by,7,0,7); g.fill(); }
     }
-    g.fillStyle=accent; g.fillRect(205,735,190,35);
+    g.fillStyle=accent; g.fillRect(222,735,156,35); g.strokeStyle='rgba(38,50,56,.55)'; g.lineWidth=4; g.strokeRect(238,672,42,48); g.strokeRect(320,672,42,48); if(kind!=='nurse'){g.strokeStyle='#263238';g.lineWidth=8;g.beginPath();g.arc(300,505,52,0.1*Math.PI,0.9*Math.PI);g.stroke();g.beginPath();g.arc(352,552,12,0,7);g.fillStyle='#90a4ae';g.fill();g.stroke();}
     g.beginPath(); g.arc(300,640,42,0,7); g.fillStyle='#ffffff'; g.fill(); g.strokeStyle=accent; g.lineWidth=8; g.stroke();
     g.font='900 32px Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=accent; g.fillText(sym,300,644);
     if(kind==='nurse'){ g.fillStyle='#ffffff'; g.beginPath(); g.roundRect(238,318,124,58,18); g.fill(); g.strokeStyle='#263238'; g.lineWidth=5; g.stroke();
@@ -480,7 +484,7 @@ export const actorsAt=(f,T)=>{
     const pair=Math.floor(i/2), side=i%2?1:-1, row=pair;
     const start = 570+pair*80;
     if (f < start) return;
-    const outside=[side*1.9, HOSPITAL.z-26];
+    const outside=[side*3.4, HOSPITAL.z-52];
     const door=[side*1.9, HOSPITAL.z-18];
     const dwell=[side*1.9, HOSPITAL.z-11];
     // aside staging arc in lobby (names already read in pairs at door)
@@ -490,9 +494,9 @@ export const actorsAt=(f,T)=>{
     else if (kind==='diag') bed=[7.6,HOSPITAL.z+6.5];
     else if (kind==='nurse') bed=[-7.6,HOSPITAL.z+6.5];
     else { const gi=i-8, sd=gi%2?1:-1, rr2=Math.floor(gi/2); bed=[sd*9.6, HOSPITAL.z+8-rr2*3.4]; }
-    const eDoor=smooth(ramp(f,start,start+70));
-    const eDwell=smooth(ramp(f,start+70,start+130));
-    const eLobby=smooth(ramp(f,start+160,start+250));
+    const eDoor=smooth(ramp(f,start,start+95));
+    const eDwell=smooth(ramp(f,start+95,start+150));
+    const eLobby=smooth(ramp(f,start+175,start+265));
     const eBed=smooth(ramp(f,1400+i*6,1620+i*6));
     let x=lerp(outside[0],door[0],eDoor), z=lerp(outside[1],door[1],eDoor);
     x=lerp(x,dwell[0],eDwell); z=lerp(z,dwell[1],eDwell);
