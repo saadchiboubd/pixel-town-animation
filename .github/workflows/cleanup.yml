@@ -1,0 +1,28 @@
+name: temp-cleanup-ep10-v6
+on: workflow_dispatch
+permissions:
+  contents: write
+  actions: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Delete render artifacts and temp workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ids=$(gh api "repos/saadchiboubd/pixel-town-animation/actions/runs/51845637973/artifacts?per_page=100" -q '.artifacts[].id')
+          echo "artifacts: $ids"
+          for id in $ids; do gh api -X DELETE "repos/saadchiboubd/pixel-town-animation/actions/artifacts/$id"; done
+          left=$(gh api "repos/saadchiboubd/pixel-town-animation/actions/runs/51845637973/artifacts" -q '.total_count')
+          echo "remaining=$left"
+          test "$left" = "0"
+          rm -f .github/workflows/cleanup.yml ep10-render-pack-v6.zip .github/workflows/unpack.yml
+          ls .github/workflows
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "ep10 v6: delete artifacts, cleanup temp"
+          git push
