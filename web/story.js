@@ -8,7 +8,7 @@ import { M, idle, blinkAt, q, clamp, lerp, ramp } from './motion.js';
 export const FPS = 30, DECK = 0;
 // ep8 v2 REAL final roster: 1800f / 60s @30fps. 2 teachers + 5 officers (forever____y10, __mar__yam69 officers; v_3_abde teacher — per Saad).
 // Real added content, no slow-motion. Keep middle name card + spoken thanks once; NO finale thanks.
-export const TOTAL = 2190; // 73s = Enzo v3 voice 73.06s; main.js remaps 2190->2370 internal cue timeline
+export const TOTAL = 1110; // 37.0s @30fps; voice_ep11.mp3 36.53s + tail; main remaps 1110->2370 internal
 export const HOOK_A=0, EXPAND_A=570, SCHOOL_A=660, CLASS_A=900, TRAVEL_A=1140, POLICE_A=1320, LIFE_A=1830, HOUSES_A=2040, FIN_A=2040;
 export const SHOTS = [{ id: 'one', a: 0, b: TOTAL - 1 }];
 export const shotAt = (f) => SHOTS[0];
@@ -341,29 +341,17 @@ export const lightFor = (S, f) => {
 // through door -> aerial orbit all-17 lobby -> follow to exam -> orbit bed ->
 // close mother/child -> rise pullback hospital -> city aerial. No cuts.
 const CAMKEYS = [
-  // v8 TRUE drone path: INSIDE child room close mother/child -> pull back
-  // through lobby -> out centre of OPEN door -> orbit staff+door outside ->
-  // follow through door -> INSIDE lobby/exam arcs -> close happy mother/child
-  // -> thank wide -> exit south, rise clear of roof, city aerial. No facade filming.
-  [0,    [-6.5,4.2,HOSPITAL.z-1],[1.8,2.2,HOSPITAL.z+7.5],54],
-  [170,  [0,3.9,HOSPITAL.z-4],[1.8,2.2,HOSPITAL.z+7.5],54],
-  [320,  [6.5,4.2,HOSPITAL.z-1],[1.5,2.3,HOSPITAL.z+7],55],
-  [430,  [7,5.2,HOSPITAL.z-4],[0,3.4,HOSPITAL.z-22],57],
-  [560,  [5,5,HOSPITAL.z-10],[0,3.4,HOSPITAL.z-28],57],
-  [660,  [13,7,HOSPITAL.z-42],[0,3,HOSPITAL.z-24],58],
-  
-  [830,  [0,7.5,HOSPITAL.z-46],[0,3,HOSPITAL.z-22],59],
-  [980,  [-13,7,HOSPITAL.z-42],[0,3,HOSPITAL.z-18],58],
-  [1100, [0,6.5,HOSPITAL.z-28],[0,2.8,HOSPITAL.z-8],57],
-  [1220, [0,5.5,HOSPITAL.z-13],[0,2.6,HOSPITAL.z+4],57],
-  [1400, [-10,7.5,HOSPITAL.z-13],[0,2.4,HOSPITAL.z+6],57],
-  [1580, [10,7.5,HOSPITAL.z-13],[0,2.4,HOSPITAL.z+6],57],
-  [1750, [-5,3.8,HOSPITAL.z-1],[1.8,2.1,HOSPITAL.z+7.5],53],
-  [1920, [5,3.8,HOSPITAL.z-1],[1.8,2.1,HOSPITAL.z+7.5],53],
-  [2050, [0,7.5,HOSPITAL.z-13],[0,2.6,HOSPITAL.z+5],58],
-  [2150, [0,6,HOSPITAL.z-34],[0,5,HOSPITAL.z-12],59],
-  [2260, [15,36,HOSPITAL.z-72],[0,8,HOSPITAL.z-5],61],
-  [2369, [24,68,HOSPITAL.z-18],[0,0,34],64],
+  [0,[0,7,HOSPITAL.z-58],[0,5,HOSPITAL.z-20],60],
+  [180,[-16,14,HOSPITAL.z-70],[0,4,HOSPITAL.z-18],62],
+  [420,[-55,55,40],[0,0,60],64],
+  [700,[45,48,-35],[0,0,55],64],
+  [950,[18,18,HOSPITAL.z-78],[0,5,HOSPITAL.z-20],61],
+  [1200,[0,6.5,HOSPITAL.z-52],[0,4,HOSPITAL.z-27],60],
+  [1450,[-7,6,HOSPITAL.z-30],[0,3,HOSPITAL.z-5],58],
+  [1700,[6,6.5,HOSPITAL.z-12],[0,2.8,HOSPITAL.z+6],58],
+  [1950,[-6,6,HOSPITAL.z-8],[0,2.8,HOSPITAL.z+7],58],
+  [2150,[0,8,HOSPITAL.z-42],[0,5,HOSPITAL.z-18],61],
+  [2369,[24,68,HOSPITAL.z-18],[0,0,34],64],
 ];
 const smoother = (t) => { t=Math.max(0,Math.min(1,t)); return t*t*t*(t*(t*6-15)+10); };
 export const camAt = (f) => {
@@ -412,111 +400,89 @@ export const actorsAt=(f,T)=>{
       ...{L:'hang',R:'hang'}};
     out.push(R(T,who,o,[x,0,z],{s:1.05,order:2,name:'plaza'+i}));
   });
-  // mother beside sick child in hospital bed (sad, holding on, waiting)
-  { const seed=2001, id=idle(fq,seed);
-    const o={seed,expr:f>=1650?'smile':'nervous',blink:blinkAt(fq,seed),bob:q(id.bob*0.4,3),tilt:q(id.tilt+(f>=1650?0:3),1),headTilt:q(id.headTilt+(f>=1650?0:6),1),
-      step:0,run:0,kick:0,L:'point',R:f>=1650?'wave':'hang',wv:q(Math.sin(Math.floor(f/3)*0.55+seed),2)};
-    const who={tunic:'#7a4fd0',skin:SKINS[0],hair:HAIRS[0],pants:'#3a2a4a'};
-    out.push(R(T,who,o,[3.4,0,HOSPITAL.z+6.2],
-      {s:2.6,order:3,name:'mother'})); }
-  { const seed=2002, id=idle(fq,seed);
-    const o={seed,expr:f>=1860?'laugh':'stubborn',blink:blinkAt(fq,seed),bob:q(id.bob*0.15,3),tilt:0,headTilt:q(id.headTilt+(f>=1860?0:4),1),
-      step:0,run:0,kick:0,L:'hang',R:'hang'};
-    const who={tunic:'#7ec8e8',skin:SKINS[1],hair:HAIRS[1],pants:'#2e3a5c'};
-    out.push(R(T,who,o,[0.6,f>=1860?-1.15:-1.0,HOSPITAL.z+9.0],
-      {s:3.3,order:3,name:'sick-child',pose:'lying',draw:lyingDraw(T,who,o),blob:false,shadow:false})); }
-  // sad waiting people on chairs, NO doctor anywhere
-  for(let i=0;i<6;i++){
-    const seed=2010+i, id=idle(fq,seed);
-    const x=[10,14.5,19,10,14.5,19][i], z=HOSPITAL.z+(i<3?-7:-1);
-    const o={seed,expr:f>=1140?'smile':(i%2?'nervous':'neutral'),blink:blinkAt(fq,seed),bob:q(id.bob*0.35,3),tilt:q(id.tilt+4,1),headTilt:q(id.headTilt+7,1),
-      step:0,run:0,kick:0,L:'hang',R:'hang'};
-    const who={tunic:['#5a6a7a','#8a6a5a','#4a5a6e','#6e5a7a','#5a7a6a','#7a5a5a'][i],skin:SKINS[i%6],hair:HAIRS[i%6],pants:'#2e2e38'};
-    out.push(R(T,who,o,[x,1.78,z],
-      {s:2.35,order:3,name:'waiting'+i,pose:'seated',draw:seatedDraw(T,who,o),blob:false})); }
-  // two more waiting near reception, standing, looking at empty desk
-  for(let i=0;i<2;i++){
-    const seed=2030+i, id=idle(fq,seed);
-    const o={seed,expr:'nervous',blink:blinkAt(fq,seed),bob:q(id.bob*0.4,3),tilt:q(id.tilt+3,1),headTilt:q(id.headTilt+6,1),
-      step:0,run:0,kick:0,L:'hang',R:'hang'};
-    out.push(R(T,{tunic:i?'#a85a6a':'#4a6a8a',skin:SKINS[(i+2)%6],hair:HAIRS[(i+3)%6],pants:'#2e2e38'},o,[16+i*4.5,0,HOSPITAL.z-4.5],
-      {s:2.05,order:3,name:'waiting-stand'+i})); }
-
   // ===== ep10 staff: 17 real volunteers, each own role =====
   const STAFF=[
-    // Saad 2026-12-25: doctors white; specialists blue scrubs + كمامة (mask), badge distinct
-    ['abdou__benm25','#1d6fd1','#ffd94a','+','spec'],['nihalll_elf','#2456c8','#ffd94a','+','spec'],
-    ['afaf_cat','#1d6fd1','#d7263d','♥','spec'],['n__i__ss__r__i__ne','#2456c8','#d7263d','🚑','spec'],
-    ['mgj._5','#2e86de','#e86a92','🧸','spec'],['nour._.issss','#1d6fd1','#e86a92','🧸','spec'],
-    ['omayma96328','#2456c8','#7a4fd0','✚','spec'],
-    ['nerme_en54','#f4f6f8','#2456a6','🔍','diag'],
-    ['chochita_chams','#f4f6f8','#12808a','+','gen'],['si__rayen____m','#f4f6f8','#12808a','+','gen'],
-    ['hidaya.125','#f4f6f8','#12808a','+','gen'],['3echirt__babah_123','#f4f6f8','#12808a','+','gen'],
-    ['a.d.e.m_do0','#f4f6f8','#12808a','+','gen'],['ali_s_1a','#f4f6f8','#12808a','+','gen'],
-    ['x9s.imo','#f4f6f8','#12808a','+','gen'],['v1__abdo___22','#f4f6f8','#12808a','+','gen'],
-    ['chwayba_sahrawia','#2ea88a','#ffffff','💉','nurse'],
+    ['chef1','#ffffff','#d7263d','👨‍🍳','chef'],['chef2','#ffffff','#d7263d','👩‍🍳','chef'],
+    ['chef3','#ffffff','#e86a13','🍳','chef'],['chef4','#ffffff','#e86a13','🥘','chef'],
+    ['waiter1','#12808a','#ffd94a','🍽️','waiter'],['waiter2','#12808a','#ffd94a','☕','waiter'],
+    ['waiter3','#7a4fd0','#ffffff','🍰','waiter'],['waiter4','#e86a92','#ffffff','🧁','waiter'],
+    ['helper1','#e8a13a','#ffffff','🥗','helper'],['helper2','#2ea88a','#ffffff','🍞','helper'],
+    ['helper3','#2456c8','#ffffff','🍕','helper'],['helper4','#d7263d','#ffffff','🍔','helper'],
+    ['res1','#5a6a7a','#ffffff','❤️','helper'],['res2','#8a6a5a','#ffffff','⭐','helper'],
+    ['res3','#4a5a6e','#ffffff','🎉','helper'],['res4','#6e5a7a','#ffffff','✨','helper'],
+    ['res5','#5a7a6a','#ffffff','🏆','helper'],
   ];
   const staffDraw=(who,o,accent,sym,kind)=>(p)=>{ T.romanFront(p,who,o); const g=p.g;
-    // Saad: specialists = blue scrubs + face mask; general/diagnosing doctors
-    // = white coat; nurse distinct green + cap. Badge symbol stays distinct.
     g.save();
+    // uniform torso
     g.fillStyle=who.tunic; g.strokeStyle='#263238'; g.lineWidth=5;
-    g.beginPath(); g.roundRect(222,470,156,300,30); g.fill(); g.stroke(); g.fillStyle='rgba(0,0,0,.14)'; g.fillRect(222,470,26,300); g.fillRect(352,470,26,300); g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(292,470,16,300);
-    if(kind==='spec'){ // blue scrubs V-neck, no white coat panels
-      g.fillStyle='#0f3f7a'; g.beginPath(); g.moveTo(262,470); g.lineTo(338,470); g.lineTo(300,545); g.closePath(); g.fill(); g.stroke();
-      g.strokeStyle='#bfe3ff'; g.lineWidth=6; g.beginPath(); g.moveTo(262,470); g.lineTo(300,545); g.lineTo(338,470); g.stroke();
-    } else if(kind!=='nurse'){ // white coat: lapels + teal shirt V + buttons
-      g.fillStyle='#12808a'; g.beginPath(); g.moveTo(264,470); g.lineTo(336,470); g.lineTo(300,560); g.closePath(); g.fill();
-      g.fillStyle='#ffffff'; g.strokeStyle='#263238'; g.lineWidth=5;
-      g.beginPath(); g.moveTo(205,470); g.lineTo(264,470); g.lineTo(292,560); g.lineTo(282,770); g.lineTo(205,770); g.closePath(); g.fill(); g.stroke();
-      g.beginPath(); g.moveTo(395,470); g.lineTo(336,470); g.lineTo(308,560); g.lineTo(318,770); g.lineTo(395,770); g.closePath(); g.fill(); g.stroke();
-      g.fillStyle='#90a4ae'; for(const by of [600,650,700]){ g.beginPath(); g.arc(300,by,7,0,7); g.fill(); }
+    g.beginPath(); g.roundRect(222,470,156,300,30); g.fill(); g.stroke();
+    g.fillStyle='rgba(0,0,0,.14)'; g.fillRect(222,470,26,300); g.fillRect(352,470,26,300);
+    if(kind==='chef'){ // white chef jacket buttons + red neckerchief + tall chef hat
+      g.fillStyle='#90a4ae'; for(const by of [560,620,680]){ g.beginPath(); g.arc(278,by,7,0,7); g.fill(); g.beginPath(); g.arc(322,by,7,0,7); g.fill(); }
+      g.fillStyle=accent; g.beginPath(); g.moveTo(258,470); g.lineTo(342,470); g.lineTo(300,540); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle='#ffffff'; g.beginPath(); g.roundRect(240,262,120,80,16); g.fill(); g.stroke();
+      g.beginPath(); g.arc(262,264,34,0,7); g.arc(300,244,40,0,7); g.arc(338,264,34,0,7); g.fill(); g.stroke();
+    } else if(kind==='waiter'){ // apron + bow tie
+      g.fillStyle='#ffffff'; g.beginPath(); g.roundRect(248,545,104,225,14); g.fill(); g.stroke();
+      g.strokeStyle=accent; g.lineWidth=7; g.strokeRect(262,660,76,72);
+      g.fillStyle=accent; g.beginPath(); g.moveTo(300,492); g.lineTo(262,472); g.lineTo(262,512); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(300,492); g.lineTo(338,472); g.lineTo(338,512); g.closePath(); g.fill(); g.stroke();
+    } else { // helper: cap + apron stripe
+      g.fillStyle='#ffffff'; g.beginPath(); g.roundRect(252,580,96,190,14); g.fill(); g.stroke();
+      g.fillStyle=accent; g.beginPath(); g.arc(300,338,62,Math.PI,0); g.fill(); g.stroke();
+      g.fillRect(232,334,136,20); g.strokeRect(232,334,136,20);
     }
-    g.fillStyle=accent; g.fillRect(222,735,156,35); g.strokeStyle='rgba(38,50,56,.55)'; g.lineWidth=4; g.strokeRect(238,672,42,48); g.strokeRect(320,672,42,48); if(kind!=='nurse'){g.strokeStyle='#263238';g.lineWidth=8;g.beginPath();g.arc(300,505,52,0.1*Math.PI,0.9*Math.PI);g.stroke();g.beginPath();g.arc(352,552,12,0,7);g.fillStyle='#90a4ae';g.fill();g.stroke();}
+    g.fillStyle=accent; g.fillRect(222,735,156,35);
     g.beginPath(); g.arc(300,640,42,0,7); g.fillStyle='#ffffff'; g.fill(); g.strokeStyle=accent; g.lineWidth=8; g.stroke();
     g.font='900 32px Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=accent; g.fillText(sym,300,644);
-    if(kind==='nurse'){ g.fillStyle='#ffffff'; g.beginPath(); g.roundRect(238,318,124,58,18); g.fill(); g.strokeStyle='#263238'; g.lineWidth=5; g.stroke();
-      g.fillStyle='#d7263d'; g.fillRect(288,328,24,38); g.fillRect(281,335,38,24); }
-    if(kind==='diag'){ g.strokeStyle='#2456a6'; g.lineWidth=10; g.beginPath(); g.arc(300,520,66,0.15*Math.PI,0.85*Math.PI); g.stroke();
-      g.beginPath(); g.arc(366,585,14,0,7); g.fillStyle='#2456a6'; g.fill(); }
-    if(kind==='spec'){ // كمامة: light mask over nose+mouth, ear straps, pleats — big/readable
-      g.strokeStyle='#e8f6ff'; g.lineWidth=7;
-      g.beginPath(); g.moveTo(240,388); g.lineTo(208,372); g.moveTo(360,388); g.lineTo(392,372);
-      g.moveTo(242,432); g.lineTo(210,448); g.moveTo(358,432); g.lineTo(390,448); g.stroke();
-      g.fillStyle='#dff2ff'; g.strokeStyle='#263238'; g.lineWidth=5;
-      g.beginPath(); g.roundRect(232,368,136,88,22); g.fill(); g.stroke();
-      g.strokeStyle='#7ec8e8'; g.lineWidth=5;
-      for(const py of [390,408,426]){ g.beginPath(); g.moveTo(244,py); g.lineTo(356,py); g.stroke(); }
-    }
     g.restore(); };
   STAFF.forEach((st,i)=>{
     const [name,tunic,accent,sym,kind]=st;
-    // v6: 4 full groups (rows of 5/5/5/2) walk together street->door->lobby,
-    // dwell in front of the OPEN door, then ALL 17 group, then exam arc.
+    // v9: 5/5/5/2 formation in front of door (row0 specialists nearest door),
+    // name rows dwell 700-1020 frontal, then cross in row order, lobby
+    // waypoint, tight exam arc AROUND bed, then part to sides revealing
+    // mother/child. Spacing 2.4 + alternating row offset: heads countable.
     const col=i%5, row=Math.floor(i/5);
-    const fx=(col-2)*1.75 + (row===3?1.75:0);       // last row centred (2 people)
-    const fz=-row*2.6;
-    const start=260+row*18;
+    const fx=row===3?(col-0.5)*2.7:(col-2)*2.4+(row%2?0.55:-0.55);
+    const slotZ=HOSPITAL.z-24.4-row*3.3;
+    const start=180+row*12;
     if (f < start) return;
-    const street=[fx, HOSPITAL.z-50+fz];
-    const doorFront=[fx, HOSPITAL.z-31+fz];
-    const lobby=[fx*1.15, HOSPITAL.z-10+fz];
-    const arcN=i<9?9:8, arcI=i<9?i:i-9, arcR=i<9?6.8:10.2;
-    const ang=-1.15+2.3*(arcI/(arcN-1));
-    const bed=[Math.sin(ang)*arcR, HOSPITAL.z+8.2-Math.cos(ang)*arcR*0.62];
-    const eApproach=smooth(ramp(f,start,560+row*18));
-    const eCross=smooth(ramp(f,640+row*30,830+row*30));
-    const eBed=smooth(ramp(f,1180+i*7,1400+i*7));
+    const street=[fx, slotZ-16];
+    const doorFront=[fx, slotZ];
+    const lobby=[fx*0.62, HOSPITAL.z-6-row*2.4];
+    // exam arc around bed centre (0.2, z+9): inner 9 / outer 8, centre gap
+    const inner=i<9, arcI=inner?i:i-9;
+    const ang=inner?(arcI-4)*0.31+0.155:(arcI-3.5)*0.34;
+    const Rx=inner?5.6:6.0, Rz=inner?4.8:6.8;
+    const bed=[0.2+Math.sin(ang)*Rx, HOSPITAL.z+9-Math.cos(ang)*Rz];
+    // reveal: part to side clusters, centre view to mother/child clear
+    const sgn=ang<0?-1:1, rank=Math.abs(ang);
+    const side=[0.2+sgn*(5.4+rank*0.9), HOSPITAL.z+5.2+rank*2.6];
+    const gate=[fx*0.38, HOSPITAL.z-17.5];        // funnel through 7.2m door opening
+    const roomGate=[bed[0]*0.32, HOSPITAL.z+3.5]; // funnel through partition centre gap
+    const eApproach=smooth(ramp(f,start,450+row*12));
+    const eCrossA=smooth(ramp(f,1020+row*25,1130+row*25));
+    const eCrossB=smooth(ramp(f,1130+row*25,1260+row*25));
+    const eBedA=smooth(ramp(f,1260+i*4,1370+i*4));
+    const eBedB=smooth(ramp(f,1370+i*4,1500+i*4));
+    const eReveal=smooth(ramp(f,1650,1830));
     let x=lerp(street[0],doorFront[0],eApproach), z=lerp(street[1],doorFront[1],eApproach);
-    x=lerp(x,lobby[0],eCross); z=lerp(z,lobby[1],eCross);
-    x=lerp(x,bed[0],eBed); z=lerp(z,bed[1],eBed);
-    const moving=(eApproach>0&&eApproach<1)||(eCross>0&&eCross<1)||(eBed>0&&eBed<1);
+    x=lerp(x,gate[0],eCrossA); z=lerp(z,gate[1],eCrossA);
+    x=lerp(x,lobby[0],eCrossB); z=lerp(z,lobby[1],eCrossB);
+    x=lerp(x,roomGate[0],eBedA); z=lerp(z,roomGate[1],eBedA);
+    x=lerp(x,bed[0],eBedB); z=lerp(z,bed[1],eBedB);
+    x=lerp(x,side[0],eReveal); z=lerp(z,side[1],eReveal);
+    const moving=[eApproach,eCrossA,eCrossB,eBedA,eBedB,eReveal].some(e=>e>0&&e<1);
+    const nameRow=(f>=700&&f<1020)?Math.floor((f-700)/80):-1;
+    const waving=(row===nameRow)||(f>=1860&&i%3===0);
     const seed=3100+i, id=idle(fq,seed);
     const o={seed,expr:'smile',blink:blinkAt(fq,seed),bob:q(id.bob+(moving?Math.abs(Math.sin(f*0.57+seed))*0.05:0),3),
       tilt:q(id.tilt,1),headTilt:q(id.headTilt,1),step:moving?q((f/11+seed*0.37)%1,2):0,run:moving?0.5:0,kick:0,
-      L:'hang',R:(f>=1860&&i%3===0)?'wave':'hang',wv:q(Math.sin(Math.floor(f/3)*0.55+seed),2)};
-    const who={tunic,skin:SKINS[i%6],hair:HAIRS[(i+2)%6],pants:kind==='spec'?'#174a8a':kind==='nurse'?'#ffffff':'#12808a'};
-    out.push(R(T,who,o,[x,0,z],{s:1.65,order:4,name:'staff:'+name,row,draw:staffDraw(who,o,accent,sym,kind)}));
+      L:'hang',R:waving?'wave':'hang',wv:q(Math.sin(Math.floor(f/3)*0.55+seed),2)};
+    const who={tunic,skin:SKINS[i%6],hair:HAIRS[(i+2)%6],pants:'#2e2e38'};
+    const sc=lerp(1.9,1.6,smooth(ramp(f,1020,1500))); // large at door/names, smaller in exam arc, mother/child dominate
+    out.push(R(T,who,o,[x,0,z],{s:sc,order:4,name:'staff:'+name,row,col,draw:staffDraw(who,o,accent,sym,kind)}));
   });
   return out;
 };
