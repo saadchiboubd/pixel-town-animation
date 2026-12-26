@@ -1419,10 +1419,10 @@ function drawHUD(f) {
   if (key === hudKey) return; hudKey = key;
   const g = hudG; g.clearRect(0, 0, W, H);
   if (phase === 1) { rr(g, 90, 110, 900, 190, 40, 'rgba(60,20,10,.90)', '#ffd94a');
-    txt(g, 'مسابقة! 🍽️', 540, 175, 72, '#ffd94a');
-    txt(g, 'المطعم سيُسمّى باسم واحد منكم', 540, 245, 52, '#ffffff'); }
+    txt(g, 'بدأت مدينتنا بـ0 سكان', 540, 175, 64, '#ffd94a');
+    txt(g, 'والآن أصبح فيها 254 ساكناً', 540, 245, 52, '#ffffff'); }
   if (phase === 2) { rr(g, 90, 1180, 900, 300, 40, 'rgba(14,16,26,.90)', '#3affc8');
-    txt(g, 'اقترح اسماً للمطعم 💬', 540, 1265, 60, '#a8ffe8');
+    txt(g, 'مسابقة! اقترح اسماً للمطعم 💬', 540, 1265, 56, '#a8ffe8');
     txt(g, 'سنختار اسماً عشوائياً من التعليقات', 540, 1355, 48, '#ffffff'); }
   if (phase === 3) { rr(g, 90, 1120, 900, 420, 40, 'rgba(14,16,26,.90)', '#ffd94a');
     txt(g, 'نحتاج إلى عمّال 👨‍🍳', 540, 1205, 62, '#ffd94a');
@@ -1479,7 +1479,7 @@ const swapForNd = (on) => {
 
 // ep3: NO name panel/card overlay — usernames live only on the house signs.
 
-window.renderFrame = (f0) => { const f = Math.round(f0*2370/1110); // 36.53s voice, 1110f/37s, internal cues 2370
+window.renderFrame = (f0) => { const f = Math.round(f0*2370/1344); // v4 final Enzo 44.31s, TOTAL 1344=44.8s, internal cues 2370
   const S = shotAt(f), L = lightFor(S, f), C = camAt(f);
   applyLight(L, f);
   camera.position.set(...C.pos); camera.up.set(0, 1, 0); camera.lookAt(...C.look); camera.rotateZ(rx(C.roll || 0));

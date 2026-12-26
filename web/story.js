@@ -8,7 +8,7 @@ import { M, idle, blinkAt, q, clamp, lerp, ramp } from './motion.js';
 export const FPS = 30, DECK = 0;
 // ep8 v2 REAL final roster: 1800f / 60s @30fps. 2 teachers + 5 officers (forever____y10, __mar__yam69 officers; v_3_abde teacher — per Saad).
 // Real added content, no slow-motion. Keep middle name card + spoken thanks once; NO finale thanks.
-export const TOTAL = 1110; // 37.0s @30fps; voice_ep11.mp3 36.53s + tail; main remaps 1110->2370 internal
+export const TOTAL = 1344; // v4 final 44.8s @30fps = Enzo 44.31s + 0.49s tail; main remaps 1344->2370 internal
 export const HOOK_A=0, EXPAND_A=570, SCHOOL_A=660, CLASS_A=900, TRAVEL_A=1140, POLICE_A=1320, LIFE_A=1830, HOUSES_A=2040, FIN_A=2040;
 export const SHOTS = [{ id: 'one', a: 0, b: TOTAL - 1 }];
 export const shotAt = (f) => SHOTS[0];
@@ -341,8 +341,8 @@ export const lightFor = (S, f) => {
 // through door -> aerial orbit all-17 lobby -> follow to exam -> orbit bed ->
 // close mother/child -> rise pullback hospital -> city aerial. No cuts.
 const CAMKEYS = [
-  [0,[0,7,HOSPITAL.z-58],[0,5,HOSPITAL.z-20],60],
-  [180,[-16,14,HOSPITAL.z-70],[0,4,HOSPITAL.z-18],62],
+  [0,[-34,42,72],[0,0,10],64],
+  [180,[-18,30,86],[0,0,24],63],
   [420,[-30,36,88],[0,0,28],64],
   [700,[30,32,82],[0,0,22],64],
   [950,[16,16,HOSPITAL.z-78],[0,5,HOSPITAL.z-20],61],
@@ -421,8 +421,8 @@ export const actorsAt=(f,T)=>{
     if(kind==='chef'){ // white chef jacket buttons + red neckerchief + tall chef hat
       g.fillStyle='#90a4ae'; for(const by of [560,620,680]){ g.beginPath(); g.arc(278,by,7,0,7); g.fill(); g.beginPath(); g.arc(322,by,7,0,7); g.fill(); }
       g.fillStyle=accent; g.beginPath(); g.moveTo(258,470); g.lineTo(342,470); g.lineTo(300,540); g.closePath(); g.fill(); g.stroke();
-      g.fillStyle='#ffffff'; g.beginPath(); g.roundRect(240,262,120,80,16); g.fill(); g.stroke();
-      g.beginPath(); g.arc(262,264,34,0,7); g.arc(300,244,40,0,7); g.arc(338,264,34,0,7); g.fill(); g.stroke();
+      g.fillStyle='#ffffff'; g.beginPath(); g.roundRect(242,238,116,44,14); g.fill(); g.stroke();
+      g.beginPath(); g.arc(264,240,32,0,7); g.arc(300,218,38,0,7); g.arc(336,240,32,0,7); g.fill(); g.stroke();
     } else if(kind==='waiter'){ // apron + bow tie
       g.fillStyle='#ffffff'; g.beginPath(); g.roundRect(248,545,104,225,14); g.fill(); g.stroke();
       g.strokeStyle=accent; g.lineWidth=7; g.strokeRect(262,660,76,72);
@@ -430,8 +430,8 @@ export const actorsAt=(f,T)=>{
       g.beginPath(); g.moveTo(300,492); g.lineTo(338,472); g.lineTo(338,512); g.closePath(); g.fill(); g.stroke();
     } else { // helper: cap + apron stripe
       g.fillStyle='#ffffff'; g.beginPath(); g.roundRect(252,580,96,190,14); g.fill(); g.stroke();
-      g.fillStyle=accent; g.beginPath(); g.arc(300,338,62,Math.PI,0); g.fill(); g.stroke();
-      g.fillRect(232,334,136,20); g.strokeRect(232,334,136,20);
+      g.fillStyle=who.tunic; g.beginPath(); g.arc(300,272,60,Math.PI,0); g.fill(); g.stroke();
+      g.fillRect(234,268,132,18); g.strokeRect(234,268,132,18);
     }
     g.fillStyle=accent; g.fillRect(222,735,156,35);
     g.beginPath(); g.arc(300,640,42,0,7); g.fillStyle='#ffffff'; g.fill(); g.strokeStyle=accent; g.lineWidth=8; g.stroke();
