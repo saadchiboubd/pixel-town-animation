@@ -1,0 +1,38 @@
+name: unpack-ep11
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack ep11 render pack
+        run: |
+          python3 - <<'PY'
+          import zipfile, os, pathlib
+          z=zipfile.ZipFile('ep11-render-pack.zip')
+          names=[n for n in z.namelist() if not n.endswith('/')]
+          print(names)
+          tops={n.split('/')[0] for n in names}
+          strip=''
+          if len(tops)==1:
+              t=list(tops)[0]
+              if t not in ('web',) and any('/web/' in '/'+n or n.endswith('/render_chunk.sh') for n in names):
+                  strip=t+'/'
+          for n in names:
+              dest=n[len(strip):] if strip and n.startswith(strip) else n
+              if not dest or dest.startswith('.github/'): continue
+              p=pathlib.Path(dest); p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_bytes(z.read(n))
+              print('wrote',dest)
+          PY
+          rm -f ep11-render-pack.zip .github/workflows/unpack-ep11.yml
+          grep -n 1110 web/story.js render_chunk.sh || true
+          ls -la; ls -R web | head -n 100
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git status --short
+          git commit -m 'ep11 render: unpack render pack' || echo 'no changes'
+          git push
