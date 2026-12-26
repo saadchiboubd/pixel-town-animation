@@ -343,14 +343,14 @@ export const lightFor = (S, f) => {
 const CAMKEYS = [
   [0,[0,7,HOSPITAL.z-58],[0,5,HOSPITAL.z-20],60],
   [180,[-16,14,HOSPITAL.z-70],[0,4,HOSPITAL.z-18],62],
-  [420,[-55,55,40],[0,0,60],64],
-  [700,[45,48,-35],[0,0,55],64],
-  [950,[18,18,HOSPITAL.z-78],[0,5,HOSPITAL.z-20],61],
-  [1200,[0,6.5,HOSPITAL.z-52],[0,4,HOSPITAL.z-27],60],
-  [1450,[-7,6,HOSPITAL.z-30],[0,3,HOSPITAL.z-5],58],
-  [1700,[6,6.5,HOSPITAL.z-12],[0,2.8,HOSPITAL.z+6],58],
-  [1950,[-6,6,HOSPITAL.z-8],[0,2.8,HOSPITAL.z+7],58],
-  [2150,[0,8,HOSPITAL.z-42],[0,5,HOSPITAL.z-18],61],
+  [420,[-30,36,88],[0,0,28],64],
+  [700,[30,32,82],[0,0,22],64],
+  [950,[16,16,HOSPITAL.z-78],[0,5,HOSPITAL.z-20],61],
+  [1200,[0,7,HOSPITAL.z-60],[0,4.5,HOSPITAL.z-24],60],
+  [1450,[-6,5.5,HOSPITAL.z-30],[0,3,HOSPITAL.z-6],58],
+  [1700,[7,6,HOSPITAL.z-14],[0,2.8,HOSPITAL.z+6],58],
+  [1950,[-7,6,HOSPITAL.z-12],[0,2.8,HOSPITAL.z+7],58],
+  [2150,[0,9,HOSPITAL.z-54],[0,5,HOSPITAL.z-18],61],
   [2369,[24,68,HOSPITAL.z-18],[0,0,34],64],
 ];
 const smoother = (t) => { t=Math.max(0,Math.min(1,t)); return t*t*t*(t*(t*6-15)+10); };
