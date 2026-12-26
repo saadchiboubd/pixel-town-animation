@@ -1,0 +1,33 @@
+name: unpack-ep11-v2
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack ep11 v2 render pack
+        run: |
+          set -e
+          ls -la
+          mkdir -p /tmp/pack
+          unzip -o ep11-render-pack-v2.zip -d /tmp/pack
+          find /tmp/pack -maxdepth 3 -type f | sort
+          ROOT=/tmp/pack
+          if [ ! -f "$ROOT/render_chunk.sh" ]; then
+            FOUND=$(find /tmp/pack -name render_chunk.sh | head -n 1)
+            ROOT=$(dirname "$FOUND")
+          fi
+          echo "Pack root: $ROOT"
+          cp -a "$ROOT"/. ./
+          rm -f ep11-render-pack-v2.zip
+          rm -f .github/workflows/unpack-ep11-v2.yml
+          ls -la
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "ep11 v2 render pack unpacked" || echo "nothing to commit"
+          git push
