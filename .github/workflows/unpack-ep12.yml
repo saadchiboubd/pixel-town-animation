@@ -1,0 +1,17 @@
+name: unpack-ep12
+on: push
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o ep12-render-pack.zip
+          rm -f ep12-render-pack.zip .github/workflows/unpack-ep12.yml
+          git config user.name actions-user
+          git config user.email actions@github.com
+          git add -A
+          git commit -m 'unpack ep12 render pack' || echo 'nothing to commit'
+          git push
