@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# ep11 v4 final: 1344 frames / 44.8s @30fps (Enzo 44.31s + 0.49s tail), 20 chunks (68 each, last 52)
+# ep12 final: 1578 frames / 52.6s @30fps (Enzo 52.1s + 0.5s tail), 20 chunks (79 each, last 77)
 set -euo pipefail
-PART=$1; TOTAL_CHUNKS=20; TOTAL_FRAMES=1344; START_FRAME=0
+PART=$1; TOTAL_CHUNKS=20; TOTAL_FRAMES=1578; START_FRAME=0
 case "${GITHUB_REF:-}" in refs/heads/output*) echo skip; mkdir -p out; echo skip > out/skip.txt; exit 0;; esac
 mkdir -p out
 PER=$(( (TOTAL_FRAMES + TOTAL_CHUNKS - 1) / TOTAL_CHUNKS ))
 A=$(( START_FRAME + PART * PER )); B=$(( A + PER - 1 ))
 if [ "$B" -ge $(( START_FRAME + TOTAL_FRAMES )) ]; then B=$(( START_FRAME + TOTAL_FRAMES - 1 )); fi
 COUNT=$(( B - A + 1 ))
-echo "ep11 chunk $PART frames $A-$B"
+echo "ep12 chunk $PART frames $A-$B"
 npm install --no-audit --no-fund playwright@1.66.0
 npx playwright install --with-deps chromium
 mkdir -p frames

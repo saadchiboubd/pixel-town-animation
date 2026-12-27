@@ -984,8 +984,8 @@ roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
   B(1.3, 13, 1.3, brownM, -14, 6.5, -50);
   B(9.5, 6.2, 0.8, creamM, -14, 13.5, -50);
   burgerLogo(-14, 15.6, -50.6, 0.85);
-  SG('؟؟؟', '#c1272d', 6.5, -14, 11.4, -50.6);
-  SG('مطعم المدينة 🍔', '#7a1f16', 15, 14, 8.6, -52.5);
+  SG('مطعم الأمل', '#c1272d', 9.5, -14, 11.4, -50.6);
+  SG('مطعم الأمل 🍔', '#7a1f16', 17, 14, 8.6, -52.5);
   B(0.4, 8, 0.4, steelM, 8, 4, -52.5); B(0.4, 8, 0.4, steelM, 20, 4, -52.5);
 
   // ===== building: low wide glass restaurant, mansard roof =====
@@ -1014,7 +1014,7 @@ roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
   for (const [vx, vz] of [[-16, 8], [0, 10], [16, 8]]) { CY(1.5, 1.8, 3.2, steelM, vx, 20.2, vz); CY(2.1, 2.1, 0.5, darkM, vx, 21.9, vz); }
   // main sign: blank contest name + burger logos both sides
   B(34, 4.8, 1.0, creamM, 0, 17.6, -19.6);
-  SG('؟؟؟ اسم المطعم ؟؟؟', '#c1272d', 27, 0, 17.6, -20.25);
+  SG('🍔 مطعم الأمل 🍔', '#c1272d', 30, 0, 17.6, -20.25);
   burgerLogo(-21.5, 17.6, -19.8, 1.05); burgerLogo(21.5, 17.6, -19.8, 1.05);
   SG('برغر • بيتزا • عصير 🍔🍕🥤', '#7a1f16', 20, 0, 13.6, -19.35);
   // side windows + drive-thru pickup window (west side)
@@ -1311,10 +1311,11 @@ function nameSprite(name, bg, k = 1) {
   g.fillStyle = bg; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 10;
   g.beginPath(); g.roundRect(10, 16, 748, 144, 72); g.fill(); g.stroke();
   g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  let size = 112; g.font = `900 ${size}px Arial, sans-serif`;
-  while (g.measureText(name).width > 716 && size > 40) { size -= 4; g.font = `900 ${size}px Arial, sans-serif`; }
+  const lines=name.split('\n');
+  let size = lines.length>1?70:112; g.font = `900 ${size}px Arial, sans-serif`;
+  while (Math.max(...lines.map(l=>g.measureText(l).width)) > 716 && size > 34) { size -= 4; g.font = `900 ${size}px Arial, sans-serif`; }
   g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 7; g.shadowOffsetY = 4;
-  g.fillText(name, 384, 94);
+  lines.forEach((l,i)=>g.fillText(l,384, lines.length>1?52+i*72:94));
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: true, fog: false }));
@@ -1322,7 +1323,7 @@ function nameSprite(name, bg, k = 1) {
   sp.scale.set(w, w * 176 / 768, 1); sp.renderOrder = 8; sp.userData.ndSkip = true; scene.add(sp); return sp;
 }
 const teacherSprites = TEACHERS.map((n) => nameSprite(n, 'rgba(14,110,120,.9)', 0.72));
-const STAFF_NAMES=[];
+const STAFF_NAMES=['_1_ilyas\nرئيس الطبخ / طباخ','penguin.5313009\nمساعد طباخ','nouha._br\nمديرة','mimo_anaba\nرئيس المطعم','its__adem.br2011\nرئيس هذا المطعم','salafiya_200\nمحاسبة','yassir.ait.messaad\nمسير أوضاع المالية'];
 const staffSprites=STAFF_NAMES.map((n,i)=>{ const sp=nameSprite(n, i<7?'rgba(20,70,160,.97)':i===7?'rgba(20,60,140,.97)':i===16?'rgba(10,110,80,.97)':'rgba(10,90,100,.97)', 1); const w=Math.min(6.0,Math.max(4.6,3.6+n.length*0.24)); sp.scale.set(w,w*176/768,1); sp.material.depthTest=false; sp.renderOrder=20; sp.userData.baseW=w; return sp; });
 const officerSprites = OFFICERS.map((n) => nameSprite(n, 'rgba(20,44,110,.9)', 0.78));
 
@@ -1413,21 +1414,21 @@ function txt(g, t, x, y, size, col = '#fff', align = 'center', weight = 900) {
   g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8; g.shadowOffsetY = 3; g.fillStyle = col; g.fillText(t, x, y);
   g.shadowBlur = 0; g.shadowOffsetY = 0; }
 function drawHUD(f) {
-  const phase = (f>=0&&f<260) ? 1 : (f>=1250&&f<1550) ? 2 : (f>=1900&&f<2250) ? 3 : 0;
+  const phase = (f>=0&&f<560) ? 1 : (f>=900&&f<1280) ? 2 : (f>=2100&&f<2370) ? 3 : 0; // winner HUD only over exterior sign shot
   hudScene.visible = (phase>0);
   const key = '' + phase;
   if (key === hudKey) return; hudKey = key;
   const g = hudG; g.clearRect(0, 0, W, H);
   if (phase === 1) { rr(g, 90, 110, 900, 190, 40, 'rgba(60,20,10,.90)', '#ffd94a');
     txt(g, 'بدأت مدينتنا بـ0 سكان', 540, 175, 64, '#ffd94a');
-    txt(g, 'والآن أصبح فيها 254 ساكناً', 540, 245, 52, '#ffffff'); }
+    txt(g, 'والآن أصبح فيها 265 ساكناً', 540, 245, 52, '#ffffff'); }
   if (phase === 2) { rr(g, 90, 1180, 900, 300, 40, 'rgba(14,16,26,.90)', '#3affc8');
-    txt(g, 'مسابقة! اقترح اسماً للمطعم 💬', 540, 1265, 56, '#a8ffe8');
-    txt(g, 'سنختار اسماً عشوائياً من التعليقات', 540, 1355, 48, '#ffffff'); }
-  if (phase === 3) { rr(g, 90, 1120, 900, 420, 40, 'rgba(14,16,26,.90)', '#ffd94a');
-    txt(g, 'نحتاج إلى عمّال 👨‍🍳', 540, 1205, 62, '#ffd94a');
-    txt(g, 'اكتب الوظيفة التي تريدها', 540, 1295, 52, '#ffffff');
-    txt(g, 'طبّاخ • مساعد • نادل • نادلة', 540, 1385, 50, '#a8ffe8'); }
+    txt(g, 'الاسم الفائز: مطعم الأمل 🍔', 540, 1265, 54, '#a8ffe8');
+    txt(g, 'اقترحته @salafiya_200 — شكراً لك!', 540, 1355, 46, '#ffffff'); }
+  if (phase === 3) { rr(g, 90, 1300, 900, 400, 40, 'rgba(14,16,26,.90)', '#ffd94a');
+    txt(g, 'المطعم مفتوح الآن! 🍽️', 540, 1385, 62, '#ffd94a');
+    txt(g, 'تابعنا وكن ساكناً في مدينتنا', 540, 1475, 52, '#ffffff');
+    txt(g, 'واكتب وظيفتك في التعليقات', 540, 1565, 50, '#a8ffe8'); }
   hudTex.needsUpdate = true;
 }
 const tmpV = new THREE.Vector3();
@@ -1479,7 +1480,7 @@ const swapForNd = (on) => {
 
 // ep3: NO name panel/card overlay — usernames live only on the house signs.
 
-window.renderFrame = (f0) => { const f = Math.round(f0*2370/1344); // v4 final Enzo 44.31s, TOTAL 1344=44.8s, internal cues 2370
+window.renderFrame = (f0) => { const f = Math.round(f0*2370/1578); // ep12 Enzo 52.1s, TOTAL 1578=52.6s, internal cues 2370
   const S = shotAt(f), L = lightFor(S, f), C = camAt(f);
   applyLight(L, f);
   camera.position.set(...C.pos); camera.up.set(0, 1, 0); camera.lookAt(...C.look); camera.rotateZ(rx(C.roll || 0));
@@ -1487,20 +1488,23 @@ window.renderFrame = (f0) => { const f = Math.round(f0*2370/1344); // v4 final E
   const W_ = worldAt(f); worldState(W_, f);
   placeSun(L, new THREE.Vector3(...(C.shadowAt || C.look)));
   { const acts=actorsAt(f,T); drawActors([...acts, ...fxAt(f, T)], camera);
-    staffSprites.forEach((sp,i)=>{ const a=acts.find(a=>a.name==='staff:'+STAFF_NAMES[i]);
-      const row=Math.floor(i/5), col=i%5;
+    staffSprites.forEach((sp,i)=>{ const a=acts.filter(a=>a.name&&a.name.startsWith('staff:'))[i];
+      const row=Math.floor(i/4), col=i%4;
       // v9: ONE name row dwells at a time in frontal formation (700-1020),
       // 3-level stagger, row-depth scale compensation, outer pills nudged
       // inward — large, no overlap, no crop. Off during crossing/exam.
-      const nameRow=(f>=700&&f<1020)?Math.floor((f-700)/80):-1;
-      sp.visible=false;
-      if(a){ const rf=[1.0,0.96,0.92,0.88][row], w=sp.userData.baseW*rf;
+      // readable presentation: front 4 split 2+2 (camera pan/dwell),
+      // then back 3; only focused pills show, OFF before door opens
+      const win=i<2?[1220,1440]:i<4?[1400,1620]:[1580,1760];
+      const fade=(t0,t1)=>{const u=Math.max(0,Math.min(1,(f-t0)/(t1-t0)));return u*u*(3-2*u);};
+      sp.visible=f>=win[0]&&f<win[1];
+      sp.material.opacity=fade(win[0],win[0]+40)*(1-fade(win[1]-40,win[1]));
+      if(a){ const w=3.4; // ~380-420px at pair cameras, spacing 2.7 + stagger = no overlap/crop
         sp.scale.set(w,w*176/768,1);
-        const px=Math.max(-4.4,Math.min(4.4,a.x));
-        sp.position.set(px,5.15+(col%3)*1.75+row*0.12,a.z); } });
-    const du=Math.max(0,Math.min(1,(f-470)/90)), ds=du*du*(3-2*du);
+        sp.position.set(a.x-Math.sign(a.x)*0.1,5.35+row*0.55+(col%2)*0.95,a.z); } }); // above 2.2-scale heads
+    const du=Math.max(0,Math.min(1,(f-1760)/90)), ds=du*du*(3-2*du);
     if(window.__doorL){ window.__doorL.position.x=-1.8-ds*3.6; window.__doorR.position.x=1.8+ds*3.6;
-      window.__doorGlow.material.opacity=0.14*ds*(f<1150?1:Math.max(0,1-(f-1150)/200)); } }
+      window.__doorGlow.material.opacity=0.14*ds*(f<2150?1:Math.max(0,1-(f-2150)/200)); } }
   { // real volunteer name sprites above heads, placed BEFORE the colour pass
     teacherSprites.forEach((sp, i) => { const p = teacherPos(i);
       sp.visible = false && f >= CLASS_A - 15 && f < TRAVEL_A + 15; sp.position.set(p[0], 5.45, p[2]); });
