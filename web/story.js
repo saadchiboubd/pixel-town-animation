@@ -8,7 +8,7 @@ import { M, idle, blinkAt, q, clamp, lerp, ramp } from './motion.js';
 export const FPS = 30, DECK = 0;
 // ep8 v2 REAL final roster: 1800f / 60s @30fps. 2 teachers + 5 officers (forever____y10, __mar__yam69 officers; v_3_abde teacher — per Saad).
 // Real added content, no slow-motion. Keep middle name card + spoken thanks once; NO finale thanks.
-export const TOTAL = 1578; // ep12 Enzo 52.1s + 0.5s tail = 52.6s @30fps; main remaps 1578->2370 internal
+export const TOTAL = 1340; // ep13 Enzo 44.15s + 0.5s tail = 44.67s @30fps; main remaps 1340->1800 internal
 export const HOOK_A=0, EXPAND_A=570, SCHOOL_A=660, CLASS_A=900, TRAVEL_A=1140, POLICE_A=1320, LIFE_A=1830, HOUSES_A=2040, FIN_A=2150;
 export const SHOTS = [{ id: 'one', a: 0, b: TOTAL - 1 }];
 export const shotAt = (f) => SHOTS[0];
@@ -314,7 +314,7 @@ const PRESETS = {
     skyTop: '#5f8fd2', skyHor: '#eed3ac', sunDisc: '#fff0c8', sunSize: 0.003, sat: 1.08, gain: '#fff8ee', waterDeep: '#2e5a86', waterShal: '#6ab0c8', glint: '#ffe2a8', vig: 0.18, shadowExt: 52 },
 };
 export const LIGHTS = PRESETS;
-const LKEYS = [[0,'day'],[2050,'day'],[2369,'golden']]; // internal timeline
+const LKEYS = [[0,'day'],[1170,'day'],[1500,'golden'],[1799,'golden']]; // ep13 internal: day -> golden ghost/finale
 const hexLerp = (a,b,t) => { const pa=[1,3,5].map(i=>parseInt(a.slice(i,i+2),16)), pb=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));
   return '#'+pa.map((v,i)=>Math.round(lerp(v,pb[i],t)).toString(16).padStart(2,'0')).join(''); };
 export const lightFor = (S, f) => {
@@ -341,22 +341,20 @@ export const lightFor = (S, f) => {
 // through door -> aerial orbit all-17 lobby -> follow to exam -> orbit bed ->
 // close mother/child -> rise pullback hospital -> city aerial. No cuts.
 const CAMKEYS = [
-  // ep12 (internal 2370 = ext 1578): city 0->265, travel, winner over FULL
-  // exterior sign, close team names, door opens, cross in, interior finale.
-  [0,[-34,42,72],[0,0,10],64],
-  [300,[-16,28,88],[0,0,26],63],
-  [560,[26,30,84],[0,2,58],63],
-  [820,[10,15,86],[0,10,150],60],
-  [1050,[0,11,76],[0,10.5,152],58],
-  [1220,[-2.2,4.8,129],[-2.7,4.2,144],56], // team pair 1 dwell (front 4 split 2+2 for readable pills)
-  [1380,[-1.8,4.9,129.5],[-2.5,4.3,144],56],
-  [1470,[1.8,4.9,129.5],[2.5,4.3,144],56], // pan to pair 2
-  [1590,[2.2,5.0,130],[2.7,4.4,144],56],
-  [1670,[0,6.0,132.5],[0,5.0,148.5],56], // back 3 dwell
-  [1760,[0,5.4,127.5],[0,4.2,150],56], // pull back, door opens
-  [1960,[-6,5,134],[0,3,156],57],
-  [2180,[0,7,154],[0,2.5,174],58], // inside, past glass/piers
-  [2369,[0,7.5,153],[0,2.5,174],59],
+  // ep13 (internal 1800 = ext 1200 provisional): hook tower locked -> city
+  // 0->267 fountain/houses -> return plots/counter -> tower chains close ->
+  // conditional ghost fireworks rise -> finale pullback CTA. One drone move.
+  [0,[20,20,88],[0,24,168],60],        // hook: tower+chains+sign, crowd base
+  [270,[-24,28,84],[0,20,162],60],     // orbit left, tower still hero
+  [420,[-34,40,66],[0,2,6],63],        // swoop north to fountain/city
+  [570,[24,34,78],[0,2,-6],63],        // sweep houses arc (0->267)
+  [720,[38,34,76],[4,22,160],62],      // travel back south: tower top+sign below HUD, plaque in frame
+  [900,[26,30,68],[5,22,162],62],      // need-33: full tower, sign clear of HUD, plaque complete
+  [1080,[-22,28,66],[5,22,164],62],    // tower close: top, sign and names plaque all in frame
+  [1260,[-28,30,84],[0,28,170],60],   // rise for ghost fireworks
+  [1500,[28,34,84],[0,26,166],61],     // ghost orbit, plaque + fireworks
+  [1680,[34,44,58],[0,14,120],63],     // finale pullback tower+city road
+  [1799,[0,52,34],[0,10,110],64],      // wide finale, crowd + tower + city
 ];
 const smoother = (t) => { t=Math.max(0,Math.min(1,t)); return t*t*t*(t*(t*6-15)+10); };
 export const camAt = (f) => {
@@ -405,88 +403,25 @@ export const actorsAt=(f,T)=>{
       ...{L:'hang',R:'hang'}};
     out.push(R(T,who,o,[x,0,z],{s:1.05,order:2,name:'plaza'+i}));
   });
-  // ===== ep10 staff: 17 real volunteers, each own role =====
-  const STAFF=[
-    ['_1_ilyas','#ffffff','#d7263d','👨‍🍳','chef'],
-    ['penguin.5313009','#e8a13a','#ffffff','🍳','helper'],
-    ['nouha._br','#7a4fd0','#ffd94a','⭐','waiter'],
-    ['mimo_anaba','#12808a','#ffd94a','🍽️','waiter'],
-    ['its__adem.br2011','#2456c8','#ffffff','🏆','waiter'],
-    ['salafiya_200','#e86a92','#ffffff','🧮','helper'],
-    ['yassir.ait.messaad','#2ea88a','#ffffff','💰','helper'],
-  ];
-  const staffDraw=(who,o,accent,sym,kind)=>(p)=>{ T.romanFront(p,who,o); const g=p.g;
-    g.save();
-    // uniform torso
-    g.fillStyle=who.tunic; g.strokeStyle='#263238'; g.lineWidth=5;
-    g.beginPath(); g.roundRect(222,470,156,300,30); g.fill(); g.stroke();
-    g.fillStyle='rgba(0,0,0,.14)'; g.fillRect(222,470,26,300); g.fillRect(352,470,26,300);
-    if(kind==='chef'){ // white chef jacket buttons + red neckerchief + tall chef hat
-      g.fillStyle='#90a4ae'; for(const by of [560,620,680]){ g.beginPath(); g.arc(278,by,7,0,7); g.fill(); g.beginPath(); g.arc(322,by,7,0,7); g.fill(); }
-      g.fillStyle=accent; g.beginPath(); g.moveTo(258,470); g.lineTo(342,470); g.lineTo(300,540); g.closePath(); g.fill(); g.stroke();
-      g.fillStyle='#ffffff'; g.beginPath(); g.roundRect(242,222,116,42,14); g.fill(); g.stroke();
-      g.beginPath(); g.arc(264,224,32,0,7); g.arc(300,200,38,0,7); g.arc(336,224,32,0,7); g.fill(); g.stroke();
-    } else if(kind==='waiter'){ // apron + bow tie
-      g.fillStyle='#ffffff'; g.beginPath(); g.roundRect(248,545,104,225,14); g.fill(); g.stroke();
-      g.strokeStyle=accent; g.lineWidth=7; g.strokeRect(262,660,76,72);
-      g.fillStyle=accent; g.beginPath(); g.moveTo(300,492); g.lineTo(262,472); g.lineTo(262,512); g.closePath(); g.fill();
-      g.beginPath(); g.moveTo(300,492); g.lineTo(338,472); g.lineTo(338,512); g.closePath(); g.fill(); g.stroke();
-    } else { // helper: cap + apron stripe
-      g.fillStyle='#ffffff'; g.beginPath(); g.roundRect(252,580,96,190,14); g.fill(); g.stroke();
-      g.fillStyle=who.tunic; g.beginPath(); g.arc(300,256,60,Math.PI,0); g.fill(); g.stroke();
-      g.fillRect(234,252,132,18); g.strokeRect(234,252,132,18);
-    }
-    g.fillStyle=accent; g.fillRect(222,735,156,35);
-    g.beginPath(); g.arc(300,640,42,0,7); g.fillStyle='#ffffff'; g.fill(); g.strokeStyle=accent; g.lineWidth=8; g.stroke();
-    g.font='900 32px Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillStyle=accent; g.fillText(sym,300,644);
-    g.restore(); };
-  STAFF.forEach((st,i)=>{
-    const [name,tunic,accent,sym,kind]=st;
-    // v9: 5/5/5/2 formation in front of door (row0 specialists nearest door),
-    // name rows dwell 700-1020 frontal, then cross in row order, lobby
-    // waypoint, tight exam arc AROUND bed, then part to sides revealing
-    // mother/child. Spacing 2.4 + alternating row offset: heads countable.
-    const col=i%4, row=Math.floor(i/4);
-    const fx=row===1?(col-1)*2.7:(col-1.5)*2.7; // two presentation groups: front 4, back 3; pills never overlap
-    const slotZ=HOSPITAL.z-28.3+row*4.8; // row0 z143.7 front group, row1 z148.5 back group
-    const start=420+row*12;
-    if (f < start) return;
-    const street=[fx, slotZ-16];
-    const doorFront=[fx, slotZ];
-    const lobby=[fx*0.62, HOSPITAL.z-6-row*2.4];
-    // exam arc around bed centre (0.2, z+9): inner 9 / outer 8, centre gap
-    const inner=i<4, arcI=inner?i:i-4;
-    const ang=inner?(arcI-1.5)*0.42:(arcI-1)*0.46;
-    const Rx=inner?5.6:6.0, Rz=inner?4.8:6.8;
-    const bed=[0.2+Math.sin(ang)*Rx*2.2, HOSPITAL.z+2-Math.cos(ang)*Rz]; // wide arc before counter
-    // reveal: part to side clusters, centre view to mother/child clear
-    const sgn=ang<0?-1:1, rank=Math.abs(ang);
-    const side=bed; // finale: team stays in counter arc, never exits frame
-    const gate=[fx*0.38, HOSPITAL.z-17.5];        // funnel through 7.2m door opening
-    const roomGate=[bed[0]*0.32, HOSPITAL.z+3.5]; // funnel through partition centre gap
-    const eApproach=smooth(ramp(f,start,900+row*12)); // team assembled before winner/team lines
-    const eCrossA=smooth(ramp(f,1850+row*30,1960+row*30));
-    const eCrossB=smooth(ramp(f,1960+row*30,2080+row*30));
-    const eBedA=smooth(ramp(f,2080+i*4,2180+i*4));
-    const eBedB=smooth(ramp(f,2180+i*4,2300+i*4));
-    const eReveal=smooth(ramp(f,2280,2369));
-    let x=lerp(street[0],doorFront[0],eApproach), z=lerp(street[1],doorFront[1],eApproach);
-    x=lerp(x,gate[0],eCrossA); z=lerp(z,gate[1],eCrossA);
-    x=lerp(x,lobby[0],eCrossB); z=lerp(z,lobby[1],eCrossB);
-    x=lerp(x,roomGate[0],eBedA); z=lerp(z,roomGate[1],eBedA);
-    x=lerp(x,bed[0],eBedB); z=lerp(z,bed[1],eBedB);
-    x=lerp(x,side[0],eReveal); z=lerp(z,side[1],eReveal);
-    const moving=[eApproach,eCrossA,eCrossB,eBedA,eBedB,eReveal].some(e=>e>0&&e<1);
-    const nameRow=(f>=1200&&f<1850)?row:-1;
-    const waving=(f>=1200&&f<1850)||f>=2100;
-    const seed=3100+i, id=idle(fq,seed);
-    const o={seed,expr:'smile',blink:blinkAt(fq,seed),bob:q(id.bob+(moving?Math.abs(Math.sin(f*0.57+seed))*0.05:0),3),
+  // ===== ep13 crowd: 9 residents at tower base, countable, faces clean =====
+  const CROWD_COLS=['#c23b2e','#12808a','#e8a13a','#3f9a4a','#7a4fd0','#e86a92','#2456c8','#2ea88a','#d94f7a'];
+  for(let i=0;i<9;i++){
+    const col=i%5, row=Math.floor(i/5);
+    const baseX=(col-(row?1.5:2))*5.4 + (row?2.7:0);
+    const baseZ=140+row*6.5;
+    // gentle approach during hook, then dwell; finale wave. No door crossing.
+    const e=smooth(ramp(f,0,240));
+    const x=lerp(baseX*1.5,baseX,e), z=lerp(baseZ-12,baseZ,e);
+    const moving=e>0&&e<1;
+    const waving=f>=1170;
+    const seed=4100+i, id=idle(fq,seed);
+    const o={seed,expr:f>=1170?'laugh':'smile',blink:blinkAt(fq,seed),
+      bob:q(id.bob+(moving?Math.abs(Math.sin(f*0.57+seed))*0.05:0),3),
       tilt:q(id.tilt,1),headTilt:q(id.headTilt,1),step:moving?q((f/11+seed*0.37)%1,2):0,run:moving?0.5:0,kick:0,
       L:'hang',R:waving?'wave':'hang',wv:q(Math.sin(Math.floor(f/3)*0.55+seed),2)};
-    const who={tunic,skin:SKINS[i%6],hair:HAIRS[(i+2)%6],pants:'#2e2e38'};
-    const sc=lerp(2.2,1.6,smooth(ramp(f,1850,2300))); // team fits frame with readable pills, normal inside // large at door/names, smaller in exam arc, mother/child dominate
-    out.push(R(T,who,o,[x,0,z],{s:sc,order:4,name:'staff:'+name,row,col,draw:staffDraw(who,o,accent,sym,kind)}));
-  });
+    const who={tunic:CROWD_COLS[i],skin:SKINS[i%6],hair:HAIRS[(i+2)%6],pants:'#2e2e38'};
+    out.push(R(T,who,o,[x,0,z],{s:1.9,order:4,name:'crowd'+i}));
+  }
   return out;
 };
 const FX=(key,draw,pos,s,extra={})=>({key,draw,x:pos[0],y:pos[1],z:pos[2],s,blob:false,shadow:false,order:5,ground:0,...extra});

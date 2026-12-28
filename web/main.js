@@ -1155,6 +1155,133 @@ roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
   burgerLogo(-18, 8.8, 16.55, 0.8, 0); burgerLogo(18, 8.8, 16.55, 0.8, 0);
 }
 
+
+// ---------- ep13: برج السكان (locked tower, race to 300) ----------
+// Restaurant group from ep12 sits at HOSPITAL plot; hide it, tower takes plot.
+for (const o of [...world.children]) if (o.isGroup && o.position.x===HOSPITAL.x && o.position.z===HOSPITAL.z) o.visible=false;
+const ep13 = { chainMats: [], fireworks: [], plaqueGlow: null, star: null };
+{
+  const g = new THREE.Group(); g.position.set(HOSPITAL.x, 0, HOSPITAL.z); world.add(g);
+  const creamM = toon({ map: P.tex(plasterTex, 4, 3), color: '#fff3d0' });
+  const tealM = toon({ color: '#12808a' }), goldM = toon({ color: '#e8b84a' });
+  const darkM = toon({ color: '#2b2430' }), stoneM = texM(P.stone(4), 3, 1);
+  const litM = new THREE.MeshBasicMaterial({ color: '#ffd98a', fog: true });
+  const B=(w,h,d,m,x,y,z,o={})=>{const q=add(box(w,h,d),m,x,y,z,g,{cast:o.cast??false}); if(o.ry)q.rotation.y=o.ry; if(o.rz)q.rotation.z=o.rz; if(o.rx)q.rotation.x=o.rx; return q;};
+  // plaza disc + approach
+  const plaza2=add(new THREE.CircleGeometry(38,48), texM(P.plazaStone(23),8,8),0,0.06,-14,g,{cast:false}); plaza2.rotation.x=-Math.PI/2;
+  B(14,0.18,52,texM(P.plazaStone(23),2,8),0,0.09,-34);
+  // 33 empty plots, two wings (blank flags, no invented names/numbers)
+  const plotM=toon({color:'#d8c49a'}), edgeM=toon({color:'#8a6a42'});
+  let plotI=0;
+  for(const sgn of [-1,1]) for(let row=0;row<6&&plotI<33;row++) for(let col=0;col<3&&plotI<33;col++,plotI++){
+    const x=sgn*(17+col*7.5), z=-46+row*6.4;
+    B(6,0.16,5,plotM,x,0.14,z);
+    B(6.2,0.3,0.35,edgeM,x,0.28,z-2.5); B(6.2,0.3,0.35,edgeM,x,0.28,z+2.5);
+    B(0.35,0.3,5.2,edgeM,x-3.1,0.28,z); B(0.35,0.3,5.2,edgeM,x+3.1,0.28,z);
+    add(new THREE.CylinderGeometry(0.07,0.09,2.6,6),M.wood,x+2.2,1.3,z-1.8,g,{cast:false});
+    B(1.15,0.7,0.08,toon({color:'#ffffff'}),x+2.85,2.25,z-1.8);
+  }
+  // tower body: tapered square shaft, tallest building in city
+  B(24,1.2,24,stoneM,0,0.6,0); B(20,1.2,20,stoneM,0,1.7,0);
+  const shaft=add(new THREE.CylinderGeometry(7.4,10.6,38,4,1),creamM,0,21.2,0,g);
+  shaft.rotation.y=Math.PI/4;
+  for(const yy of [12,22,32]){ const r=10.6-(yy-2.2)/38*3.2; const band=add(new THREE.CylinderGeometry(r+0.35,r+0.35,1.1,4,1),tealM,0,yy,0,g,{cast:false}); band.rotation.y=Math.PI/4; }
+  // lit windows front face
+  for(let row=0;row<6;row++){ const y=8+row*5.2, half=(10.6-(y-2.2)/38*3.2)*0.707;
+    for(const wx of [-3.4,0,3.4]){ if(row===0&&wx===0) continue;
+      B(1.7,2.5,0.22,goldM,wx,y,-half-0.12); B(1.35,2.15,0.26,litM,wx,y,-half-0.16); } }
+  // crown balcony + spire + star + flag
+  const crown=add(new THREE.CylinderGeometry(8.6,7.8,3.2,4,1),tealM,0,41.8,0,g); crown.rotation.y=Math.PI/4;
+  const spire=add(new THREE.ConeGeometry(6.4,11,4),toon({color:'#c23b2e'}),0,48.8,0,g); spire.rotation.y=Math.PI/4;
+  ep13.star=add(new THREE.SphereGeometry(1.35,14,10),new THREE.MeshBasicMaterial({color:'#ffd94a',fog:true}),0,55.2,0,g,{cast:false});
+  add(new THREE.CylinderGeometry(0.12,0.16,6,6),darkM,0,53,0,g,{cast:false});
+  B(3.6,2.0,0.14,toon({color:'#3f9a4a',side:THREE.DoubleSide}),1.9,54.6,0);
+  // main sign, readable front
+  const sign=bigSign('برج السكان 🏙️','#0e5a64',19); sign.position.set(0,35.5,-6.4); sign.rotation.y=Math.PI; g.add(sign);
+  // door (stays locked all episode)
+  B(7.4,11,0.6,goldM,0,5.5,-7.35); B(6.2,10,0.7,darkM,0,5.0,-7.55);
+  const arch=add(new THREE.CylinderGeometry(3.1,3.1,0.7,20,1,false,0,Math.PI),darkM,0,10,-7.55,g,{cast:false});
+  arch.rotation.x=Math.PI/2; arch.rotation.z=Math.PI/2;
+  B(9,0.7,3,stoneM,0,0.35,-8.6);
+  // chains: two diagonals + horizontal, torus links, clear at phone size
+  const chainMat=new THREE.MeshToonMaterial({gradientMap:grad,color:'#3a3f47',transparent:true});
+  const chainMat2=new THREE.MeshToonMaterial({gradientMap:grad,color:'#59616c',transparent:true});
+  ep13.chainMats=[chainMat,chainMat2];
+  const chainLine=(x1,y1,x2,y2,z)=>{
+    const n=Math.floor(Math.hypot(x2-x1,y2-y1)/1.05);
+    for(let i=0;i<=n;i++){ const t=i/n;
+      const link=add(new THREE.TorusGeometry(0.58,0.19,8,14),i%2?chainMat:chainMat2,
+        x1+(x2-x1)*t,y1+(y2-y1)*t,z,g,{cast:false});
+      link.rotation.z=Math.atan2(y2-y1,x2-x1)+(i%2?Math.PI/2:0);
+      if(i%2) link.rotation.y=Math.PI/2;
+    } };
+  chainLine(-7,15,7,3.5,-8.3);
+  chainLine(7,15,-7,3.5,-8.3);
+  chainLine(-7.5,9.5,7.5,9.5,-8.45);
+  // big padlock centre
+  const lockG=new THREE.Group(); lockG.position.set(0,9.5,-9.3); g.add(lockG); ep13.lockG=lockG;
+  const lockMat=new THREE.MeshToonMaterial({gradientMap:grad,color:'#f2b230',transparent:true});
+  const lockDark=new THREE.MeshToonMaterial({gradientMap:grad,color:'#7a5214',transparent:true});
+  ep13.chainMats.push(lockMat,lockDark);
+  add(box(4.2,4.8,1.3),lockMat,0,-0.6,0,lockG,{cast:false});
+  const shackle=add(new THREE.TorusGeometry(1.55,0.42,10,20,Math.PI),chainMat,0,1.8,0,lockG,{cast:false});
+  add(new THREE.CylinderGeometry(0.62,0.62,0.5,14),lockDark,0,0.1,-0.75,lockG,{cast:false}).rotation.x=Math.PI/2;
+  add(box(0.55,1.5,0.5),lockDark,0,-1.15,-0.75,lockG,{cast:false});
+  // blank names plaque: title + 33 empty lines (3 cols x 11), no invented names
+  { const cv=document.createElement('canvas'); cv.width=768; cv.height=1024; const x2=cv.getContext('2d');
+    x2.fillStyle='#fff6dc'; x2.fillRect(0,0,768,1024);
+    x2.strokeStyle='#b8860b'; x2.lineWidth=22; x2.strokeRect(14,14,740,996);
+    x2.fillStyle='#0e5a64'; x2.textAlign='center'; x2.font='900 64px Arial';
+    x2.fillText('أسماء السكان الجدد',384,96);
+    x2.font='900 44px Arial'; x2.fillStyle='#c23b2e'; x2.fillText('33 اسماً',384,160);
+    x2.strokeStyle='rgba(90,70,40,.55)'; x2.lineWidth=5;
+    for(let c=0;c<3;c++) for(let r2=0;r2<11;r2++){ const y=225+r2*68;
+      x2.beginPath(); x2.moveTo(60+c*240,y); x2.lineTo(250+c*240,y); x2.stroke(); }
+    const tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; tx.anisotropy=16;
+    const plaque=new THREE.Mesh(new THREE.PlaneGeometry(10.5,14),new THREE.MeshBasicMaterial({map:tx,fog:true}));
+    plaque.position.set(14.5,7.6,-8.2); plaque.rotation.y=Math.PI; g.add(plaque);
+    B(11.3,14.8,0.5,M.wood,14.5,7.6,-7.85);
+    ep13.plaqueGlow=makeGlow(HOSPITAL.x+14.5,7.6,HOSPITAL.z-10,17);
+  }
+  // conditional ghost fireworks (visible only in ghost phase)
+  const fwCols=['#ffd94a','#ff5a7a','#3affc8','#5ab8ff','#c89aff'];
+  for(let b=0;b<5;b++){
+    const fg=new THREE.Group();
+    fg.position.set([-22,-11,0,12,23][b],[46,53,56,52,45][b],-6-(b%2)*7);
+    const mat=new THREE.MeshBasicMaterial({color:fwCols[b],transparent:true,opacity:0,fog:false});
+    for(let i=0;i<26;i++){ const a=i/26*Math.PI*2, r2=4.6+(i%3)*1.5;
+      const spark=new THREE.Mesh(new THREE.SphereGeometry(0.34,8,6),mat);
+      spark.position.set(Math.cos(a)*r2,Math.sin(a)*r2,0); spark.userData.ndSkip=true; fg.add(spark);
+      const trail=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,r2,4),mat);
+      trail.position.set(Math.cos(a)*r2/2,Math.sin(a)*r2/2,0); trail.rotation.z=a-Math.PI/2; trail.userData.ndSkip=true; fg.add(trail);
+    }
+    fg.visible=false; g.add(fg); ep13.fireworks.push({g:fg,mat,ph:b*0.9});
+  }
+  // lamps + trees around plaza
+  for(const [lx,lz] of [[-13,-30],[13,-30],[-13,-48],[13,-48]]){
+    add(new THREE.CylinderGeometry(0.16,0.2,7.5,8),darkM,lx,3.75,lz,g,{cast:false});
+    add(new THREE.SphereGeometry(0.55,10,8),litM,lx,7.8,lz,g,{cast:false}); }
+  for(const [tx,tz] of [[-34,-12],[34,-12],[-30,10],[30,10]]){
+    add(new THREE.CylinderGeometry(0.35,0.5,4.6,8),M.trunk,tx,2.3,tz,g,{cast:false});
+    const c1=add(new THREE.SphereGeometry(3.6,14,10),toon({color:'#4a9a3c'}),tx,7.4,tz,g); c1.scale.y=1.12; }
+}
+window.__ep13Update=(f)=>{
+  const ghost=f>=1170&&f<1500;
+  const fadeIn=Math.max(0,Math.min(1,(f-1170)/120)), fadeOut=Math.max(0,Math.min(1,(f-1380)/120));
+  const ghostAmt=ghost?fadeIn*(1-fadeOut*0.0):0;
+  const chainOp=ghost?1-0.82*Math.min(1,(f-1170)/150)*(f>1380?Math.max(0,1-(f-1380)/120):1):1;
+  for(const m of ep13.chainMats) m.opacity=chainOp;
+  if(ep13.lockG) ep13.lockG.rotation.z=ghost?Math.sin(f*0.08)*0.06:Math.sin(f*0.05)*0.02;
+  for(const fw of ep13.fireworks){
+    fw.g.visible=ghost;
+    if(ghost){ const pulse=0.75+0.35*Math.sin(f*0.16+fw.ph);
+      fw.g.scale.setScalar(pulse); fw.mat.opacity=Math.min(1,(f-1170)/60)*Math.max(0,Math.min(1,(1500-f)/60));
+      fw.g.rotation.z=f*0.004+fw.ph; }
+  }
+  if(ep13.plaqueGlow) ep13.plaqueGlow.material.opacity=ghost?0.55:0.12;
+  if(ep13.star) ep13.star.scale.setScalar(1+0.12*Math.sin(f*0.12));
+};
+
 // ---------- ep.6 contest props: confetti over pedestal/stadium ----------
 // confetti: instanced coloured bits falling over the plaza
 const CONF_N = 260;
@@ -1323,7 +1450,7 @@ function nameSprite(name, bg, k = 1) {
   sp.scale.set(w, w * 176 / 768, 1); sp.renderOrder = 8; sp.userData.ndSkip = true; scene.add(sp); return sp;
 }
 const teacherSprites = TEACHERS.map((n) => nameSprite(n, 'rgba(14,110,120,.9)', 0.72));
-const STAFF_NAMES=['_1_ilyas\nرئيس الطبخ / طباخ','penguin.5313009\nمساعد طباخ','nouha._br\nمديرة','mimo_anaba\nرئيس المطعم','its__adem.br2011\nرئيس هذا المطعم','salafiya_200\nمحاسبة','yassir.ait.messaad\nمسير أوضاع المالية'];
+const STAFF_NAMES=[]; // ep13: no name pills
 const staffSprites=STAFF_NAMES.map((n,i)=>{ const sp=nameSprite(n, i<7?'rgba(20,70,160,.97)':i===7?'rgba(20,60,140,.97)':i===16?'rgba(10,110,80,.97)':'rgba(10,90,100,.97)', 1); const w=Math.min(6.0,Math.max(4.6,3.6+n.length*0.24)); sp.scale.set(w,w*176/768,1); sp.material.depthTest=false; sp.renderOrder=20; sp.userData.baseW=w; return sp; });
 const officerSprites = OFFICERS.map((n) => nameSprite(n, 'rgba(20,44,110,.9)', 0.78));
 
@@ -1414,21 +1541,38 @@ function txt(g, t, x, y, size, col = '#fff', align = 'center', weight = 900) {
   g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8; g.shadowOffsetY = 3; g.fillStyle = col; g.fillText(t, x, y);
   g.shadowBlur = 0; g.shadowOffsetY = 0; }
 function drawHUD(f) {
-  const phase = (f>=0&&f<560) ? 1 : (f>=900&&f<1280) ? 2 : (f>=2100&&f<2370) ? 3 : 0; // winner HUD only over exterior sign shot
-  hudScene.visible = (phase>0);
-  const key = '' + phase;
+  const phase = f<270?1 : f<570?2 : f<900?3 : f<1170?4 : f<1500?5 : 6;
+  hudScene.visible = true;
+  const count = phase===2 ? Math.round(267*Math.max(0,Math.min(1,(f-270)/240))) : 267;
+  const key = phase+'_'+count;
   if (key === hudKey) return; hudKey = key;
   const g = hudG; g.clearRect(0, 0, W, H);
-  if (phase === 1) { rr(g, 90, 110, 900, 190, 40, 'rgba(60,20,10,.90)', '#ffd94a');
-    txt(g, 'بدأت مدينتنا بـ0 سكان', 540, 175, 64, '#ffd94a');
-    txt(g, 'والآن أصبح فيها 265 ساكناً', 540, 245, 52, '#ffffff'); }
-  if (phase === 2) { rr(g, 90, 1180, 900, 300, 40, 'rgba(14,16,26,.90)', '#3affc8');
-    txt(g, 'الاسم الفائز: مطعم الأمل 🍔', 540, 1265, 54, '#a8ffe8');
-    txt(g, 'اقترحته @salafiya_200 — شكراً لك!', 540, 1355, 46, '#ffffff'); }
-  if (phase === 3) { rr(g, 90, 1300, 900, 400, 40, 'rgba(14,16,26,.90)', '#ffd94a');
-    txt(g, 'المطعم مفتوح الآن! 🍽️', 540, 1385, 62, '#ffd94a');
-    txt(g, 'تابعنا وكن ساكناً في مدينتنا', 540, 1475, 52, '#ffffff');
-    txt(g, 'واكتب وظيفتك في التعليقات', 540, 1565, 50, '#a8ffe8'); }
+  const bar=(y,label)=>{
+    rr(g,140,y,800,120,36,'rgba(10,18,30,.92)','#ffd94a');
+    txt(g,label,540,y+38,46,'#ffffff');
+    rr(g,190,y+68,700,30,15,'rgba(255,255,255,.22)');
+    rr(g,190,y+68,700*267/300,30,15,'#3affc8');
+  };
+  if (phase===1){ rr(g,110,96,860,190,44,'rgba(120,18,18,.94)','#ffd94a');
+    txt(g,'باقي 3 أيام فقط! ⏳',540,158,78,'#ffd94a');
+    txt(g,'قبل رأس السنة',540,232,52,'#ffffff');
+    bar(1620,'267 / 300 ساكناً'); }
+  if (phase===2){ rr(g,110,110,860,200,44,'rgba(10,50,60,.92)','#3affc8');
+    txt(g,'بدأت مدينتنا بـ0 سكان',540,172,60,'#a8ffe8');
+    txt(g,'والآن فيها '+count+' ساكناً',540,248,58,'#ffffff'); }
+  if (phase===3){ rr(g,110,110,860,190,44,'rgba(10,18,30,.92)','#ffd94a');
+    txt(g,'بقي لنا 33 ساكناً فقط',540,175,66,'#ffd94a');
+    txt(g,'لنصل إلى 300',540,245,52,'#ffffff');
+    bar(1620,'267 / 300 ساكناً'); }
+  if (phase===4){ rr(g,140,1640,800,150,40,'rgba(10,18,30,.90)','#ffd94a');
+    txt(g,'برج السكان مقفل 🔒',540,1715,62,'#ffd94a'); }
+  if (phase===5){ rr(g,90,104,900,210,44,'rgba(20,30,70,.90)','#ffd94a');
+    txt(g,'إذا وصلنا إلى 300... 🎆',540,172,66,'#ffd94a');
+    txt(g,'سنكتب أسماء الجدد على البرج',540,250,50,'#ffffff'); }
+  if (phase===6){ rr(g,90,1380,900,330,44,'rgba(10,18,30,.92)','#3affc8');
+    txt(g,'تابعنا واكتب اسمك ✍️',540,1465,64,'#a8ffe8');
+    txt(g,'قد تكون أنت الساكن رقم 300!',540,1555,56,'#ffd94a');
+    txt(g,'267 / 300 — باقي 33',540,1640,50,'#ffffff'); }
   hudTex.needsUpdate = true;
 }
 const tmpV = new THREE.Vector3();
@@ -1480,12 +1624,12 @@ const swapForNd = (on) => {
 
 // ep3: NO name panel/card overlay — usernames live only on the house signs.
 
-window.renderFrame = (f0) => { const f = Math.round(f0*2370/1578); // ep12 Enzo 52.1s, TOTAL 1578=52.6s, internal cues 2370
+window.renderFrame = (f0) => { const f = Math.round(f0*1800/1340); // ep13 Enzo 44.15s, TOTAL 1340=44.67s, internal cues 1800
   const S = shotAt(f), L = lightFor(S, f), C = camAt(f);
   applyLight(L, f);
   camera.position.set(...C.pos); camera.up.set(0, 1, 0); camera.lookAt(...C.look); camera.rotateZ(rx(C.roll || 0));
   camera.fov = C.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-  const W_ = worldAt(f); worldState(W_, f);
+  const W_ = worldAt(f); worldState(W_, f); if(window.__ep13Update) window.__ep13Update(f);
   placeSun(L, new THREE.Vector3(...(C.shadowAt || C.look)));
   { const acts=actorsAt(f,T); drawActors([...acts, ...fxAt(f, T)], camera);
     staffSprites.forEach((sp,i)=>{ const a=acts.filter(a=>a.name&&a.name.startsWith('staff:'))[i];
