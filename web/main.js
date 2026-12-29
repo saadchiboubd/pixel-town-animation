@@ -1156,10 +1156,10 @@ roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
 }
 
 
-// ---------- ep13: برج السكان (locked tower, race to 300) ----------
+// ---------- ep13 v2: برج السكان (open welcoming tower, new names plaque) ----------
 // Restaurant group from ep12 sits at HOSPITAL plot; hide it, tower takes plot.
 for (const o of [...world.children]) if (o.isGroup && o.position.x===HOSPITAL.x && o.position.z===HOSPITAL.z) o.visible=false;
-const ep13 = { chainMats: [], fireworks: [], plaqueGlow: null, star: null };
+const ep13 = { fireworks: [], plaqueGlow: null, star: null };
 {
   const g = new THREE.Group(); g.position.set(HOSPITAL.x, 0, HOSPITAL.z); world.add(g);
   const creamM = toon({ map: P.tex(plasterTex, 4, 3), color: '#fff3d0' });
@@ -1170,16 +1170,18 @@ const ep13 = { chainMats: [], fireworks: [], plaqueGlow: null, star: null };
   // plaza disc + approach
   const plaza2=add(new THREE.CircleGeometry(38,48), texM(P.plazaStone(23),8,8),0,0.06,-14,g,{cast:false}); plaza2.rotation.x=-Math.PI/2;
   B(14,0.18,52,texM(P.plazaStone(23),2,8),0,0.09,-34);
-  // 33 empty plots, two wings (blank flags, no invented names/numbers)
-  const plotM=toon({color:'#d8c49a'}), edgeM=toon({color:'#8a6a42'});
+  // flower gardens, two wings (celebration, no empty-plot pressure)
+  const plotM=toon({color:'#7ac74f'}), edgeM=toon({color:'#8a6a42'});
+  const flagCols=['#e86a92','#f2b230','#3a9ad8','#e85a4a','#9a6fe0','#2ea88a'];
   let plotI=0;
-  for(const sgn of [-1,1]) for(let row=0;row<6&&plotI<33;row++) for(let col=0;col<3&&plotI<33;col++,plotI++){
+  for(const sgn of [-1,1]) for(let row=0;row<6;row++) for(let col=0;col<3;col++,plotI++){
     const x=sgn*(17+col*7.5), z=-46+row*6.4;
     B(6,0.16,5,plotM,x,0.14,z);
     B(6.2,0.3,0.35,edgeM,x,0.28,z-2.5); B(6.2,0.3,0.35,edgeM,x,0.28,z+2.5);
     B(0.35,0.3,5.2,edgeM,x-3.1,0.28,z); B(0.35,0.3,5.2,edgeM,x+3.1,0.28,z);
     add(new THREE.CylinderGeometry(0.07,0.09,2.6,6),M.wood,x+2.2,1.3,z-1.8,g,{cast:false});
-    B(1.15,0.7,0.08,toon({color:'#ffffff'}),x+2.85,2.25,z-1.8);
+    B(1.15,0.7,0.08,toon({color:flagCols[plotI%6]}),x+2.85,2.25,z-1.8);
+    for(let fl=0;fl<5;fl++) add(new THREE.SphereGeometry(0.32,8,6),toon({color:flagCols[(plotI+fl)%6]}),x-2+fl*1.05,0.55,z+((fl%2)?1.1:-1.1),g,{cast:false});
   }
   // tower body: tapered square shaft, tallest building in city
   B(24,1.2,24,stoneM,0,0.6,0); B(20,1.2,20,stoneM,0,1.7,0);
@@ -1198,42 +1200,27 @@ const ep13 = { chainMats: [], fireworks: [], plaqueGlow: null, star: null };
   B(3.6,2.0,0.14,toon({color:'#3f9a4a',side:THREE.DoubleSide}),1.9,54.6,0);
   // main sign, readable front
   const sign=bigSign('برج السكان 🏙️','#0e5a64',19); sign.position.set(0,35.5,-6.4); sign.rotation.y=Math.PI; g.add(sign);
-  // door (stays locked all episode)
-  B(7.4,11,0.6,goldM,0,5.5,-7.35); B(6.2,10,0.7,darkM,0,5.0,-7.55);
-  const arch=add(new THREE.CylinderGeometry(3.1,3.1,0.7,20,1,false,0,Math.PI),darkM,0,10,-7.55,g,{cast:false});
+  // door OPEN and welcoming: warm lit doorway, two leaves swung open
+  B(7.4,11,0.6,goldM,0,5.5,-7.35);
+  B(6.2,10,0.7,new THREE.MeshBasicMaterial({color:'#ffe9b0',fog:true}),0,5.0,-7.5);
+  const arch=add(new THREE.CylinderGeometry(3.1,3.1,0.7,20,1,false,0,Math.PI),goldM,0,10,-7.55,g,{cast:false});
   arch.rotation.x=Math.PI/2; arch.rotation.z=Math.PI/2;
+  const leafL=B(2.9,9.6,0.35,tealM,-4.1,4.9,-8.6); leafL.rotation.y=0.85;
+  const leafR=B(2.9,9.6,0.35,tealM,4.1,4.9,-8.6); leafR.rotation.y=-0.85;
   B(9,0.7,3,stoneM,0,0.35,-8.6);
-  // chains: two diagonals + horizontal, torus links, clear at phone size
-  const chainMat=new THREE.MeshToonMaterial({gradientMap:grad,color:'#3a3f47',transparent:true});
-  const chainMat2=new THREE.MeshToonMaterial({gradientMap:grad,color:'#59616c',transparent:true});
-  ep13.chainMats=[chainMat,chainMat2];
-  const chainLine=(x1,y1,x2,y2,z)=>{
-    const n=Math.floor(Math.hypot(x2-x1,y2-y1)/1.05);
-    for(let i=0;i<=n;i++){ const t=i/n;
-      const link=add(new THREE.TorusGeometry(0.58,0.19,8,14),i%2?chainMat:chainMat2,
-        x1+(x2-x1)*t,y1+(y2-y1)*t,z,g,{cast:false});
-      link.rotation.z=Math.atan2(y2-y1,x2-x1)+(i%2?Math.PI/2:0);
-      if(i%2) link.rotation.y=Math.PI/2;
-    } };
-  chainLine(-7,15,7,3.5,-8.3);
-  chainLine(7,15,-7,3.5,-8.3);
-  chainLine(-7.5,9.5,7.5,9.5,-8.45);
-  // big padlock centre
-  const lockG=new THREE.Group(); lockG.position.set(0,9.5,-9.3); g.add(lockG); ep13.lockG=lockG;
-  const lockMat=new THREE.MeshToonMaterial({gradientMap:grad,color:'#f2b230',transparent:true});
-  const lockDark=new THREE.MeshToonMaterial({gradientMap:grad,color:'#7a5214',transparent:true});
-  ep13.chainMats.push(lockMat,lockDark);
-  add(box(4.2,4.8,1.3),lockMat,0,-0.6,0,lockG,{cast:false});
-  const shackle=add(new THREE.TorusGeometry(1.55,0.42,10,20,Math.PI),chainMat,0,1.8,0,lockG,{cast:false});
-  add(new THREE.CylinderGeometry(0.62,0.62,0.5,14),lockDark,0,0.1,-0.75,lockG,{cast:false}).rotation.x=Math.PI/2;
-  add(box(0.55,1.5,0.5),lockDark,0,-1.15,-0.75,lockG,{cast:false});
-  // blank names plaque: title + 33 empty lines (3 cols x 11), no invented names
+  B(5.4,0.22,4.6,toon({color:'#c23b2e'}),0,0.78,-9.6); // welcome carpet
+  // celebration bunting across the tower front
+  const buntCols=['#e86a92','#f2b230','#3a9ad8','#7ac74f','#e85a4a','#9a6fe0'];
+  for(let i=0;i<13;i++){ const bx=-9+i*1.5, by=17.5-Math.sin(i/12*Math.PI)*1.6;
+    const tri=add(new THREE.ConeGeometry(0.62,1.5,3),toon({color:buntCols[i%6],side:THREE.DoubleSide}),bx,by,-8.7,g,{cast:false});
+    tri.rotation.x=Math.PI; tri.rotation.y=Math.PI; }
+  // names plaque (prominent): title + blank lines for new residents, no invented names
   { const cv=document.createElement('canvas'); cv.width=768; cv.height=1024; const x2=cv.getContext('2d');
     x2.fillStyle='#fff6dc'; x2.fillRect(0,0,768,1024);
     x2.strokeStyle='#b8860b'; x2.lineWidth=22; x2.strokeRect(14,14,740,996);
     x2.fillStyle='#0e5a64'; x2.textAlign='center'; x2.font='900 64px Arial';
     x2.fillText('أسماء السكان الجدد',384,96);
-    x2.font='900 44px Arial'; x2.fillStyle='#c23b2e'; x2.fillText('33 اسماً',384,160);
+    x2.font='900 46px Arial'; x2.fillStyle='#c23b2e'; x2.fillText('✦ ذكرى جميلة ✦',384,162);
     x2.strokeStyle='rgba(90,70,40,.55)'; x2.lineWidth=5;
     for(let c=0;c<3;c++) for(let r2=0;r2<11;r2++){ const y=225+r2*68;
       x2.beginPath(); x2.moveTo(60+c*240,y); x2.lineTo(250+c*240,y); x2.stroke(); }
@@ -1243,7 +1230,7 @@ const ep13 = { chainMats: [], fireworks: [], plaqueGlow: null, star: null };
     B(11.3,14.8,0.5,M.wood,14.5,7.6,-7.85);
     ep13.plaqueGlow=makeGlow(HOSPITAL.x+14.5,7.6,HOSPITAL.z-10,17);
   }
-  // conditional ghost fireworks (visible only in ghost phase)
+  // celebration fireworks (names-plaque celebration through finale)
   const fwCols=['#ffd94a','#ff5a7a','#3affc8','#5ab8ff','#c89aff'];
   for(let b=0;b<5;b++){
     const fg=new THREE.Group();
@@ -1266,19 +1253,14 @@ const ep13 = { chainMats: [], fireworks: [], plaqueGlow: null, star: null };
     const c1=add(new THREE.SphereGeometry(3.6,14,10),toon({color:'#4a9a3c'}),tx,7.4,tz,g); c1.scale.y=1.12; }
 }
 window.__ep13Update=(f)=>{
-  const ghost=f>=1170&&f<1500;
-  const fadeIn=Math.max(0,Math.min(1,(f-1170)/120)), fadeOut=Math.max(0,Math.min(1,(f-1380)/120));
-  const ghostAmt=ghost?fadeIn*(1-fadeOut*0.0):0;
-  const chainOp=ghost?1-0.82*Math.min(1,(f-1170)/150)*(f>1380?Math.max(0,1-(f-1380)/120):1):1;
-  for(const m of ep13.chainMats) m.opacity=chainOp;
-  if(ep13.lockG) ep13.lockG.rotation.z=ghost?Math.sin(f*0.08)*0.06:Math.sin(f*0.05)*0.02;
+  const celeb=f>=1320;
   for(const fw of ep13.fireworks){
-    fw.g.visible=ghost;
-    if(ghost){ const pulse=0.75+0.35*Math.sin(f*0.16+fw.ph);
-      fw.g.scale.setScalar(pulse); fw.mat.opacity=Math.min(1,(f-1170)/60)*Math.max(0,Math.min(1,(1500-f)/60));
+    fw.g.visible=celeb;
+    if(celeb){ const pulse=0.75+0.35*Math.sin(f*0.16+fw.ph);
+      fw.g.scale.setScalar(pulse); fw.mat.opacity=Math.min(1,(f-1320)/60);
       fw.g.rotation.z=f*0.004+fw.ph; }
   }
-  if(ep13.plaqueGlow) ep13.plaqueGlow.material.opacity=ghost?0.55:0.12;
+  if(ep13.plaqueGlow) ep13.plaqueGlow.material.opacity=f>=1020?0.55:0.3;
   if(ep13.star) ep13.star.scale.setScalar(1+0.12*Math.sin(f*0.12));
 };
 
@@ -1541,38 +1523,30 @@ function txt(g, t, x, y, size, col = '#fff', align = 'center', weight = 900) {
   g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8; g.shadowOffsetY = 3; g.fillStyle = col; g.fillText(t, x, y);
   g.shadowBlur = 0; g.shadowOffsetY = 0; }
 function drawHUD(f) {
-  const phase = f<270?1 : f<570?2 : f<900?3 : f<1170?4 : f<1500?5 : 6;
+  const phase = f<180?1 : f<570?2 : f<1020?3 : f<1320?4 : f<1620?5 : 6;
   hudScene.visible = true;
-  const count = phase===2 ? Math.round(267*Math.max(0,Math.min(1,(f-270)/240))) : 267;
+  const count = phase===2 ? Math.round(267*Math.max(0,Math.min(1,(f-180)/330))) : 267;
   const key = phase+'_'+count;
   if (key === hudKey) return; hudKey = key;
   const g = hudG; g.clearRect(0, 0, W, H);
-  const bar=(y,label)=>{
-    rr(g,140,y,800,120,36,'rgba(10,18,30,.92)','#ffd94a');
-    txt(g,label,540,y+38,46,'#ffffff');
-    rr(g,190,y+68,700,30,15,'rgba(255,255,255,.22)');
-    rr(g,190,y+68,700*267/300,30,15,'#3affc8');
-  };
-  if (phase===1){ rr(g,110,96,860,190,44,'rgba(120,18,18,.94)','#ffd94a');
-    txt(g,'باقي 3 أيام فقط! ⏳',540,158,78,'#ffd94a');
-    txt(g,'قبل رأس السنة',540,232,52,'#ffffff');
-    bar(1620,'267 / 300 ساكناً'); }
+  if (phase===1){ rr(g,90,96,900,200,44,'rgba(10,50,60,.94)','#ffd94a');
+    txt(g,'اسمك قد يُكتب ✨',540,162,72,'#ffd94a');
+    txt(g,'على أطول برج في المدينة',540,238,56,'#ffffff'); }
   if (phase===2){ rr(g,110,110,860,200,44,'rgba(10,50,60,.92)','#3affc8');
     txt(g,'بدأت مدينتنا بـ0 سكان',540,172,60,'#a8ffe8');
     txt(g,'والآن فيها '+count+' ساكناً',540,248,58,'#ffffff'); }
-  if (phase===3){ rr(g,110,110,860,190,44,'rgba(10,18,30,.92)','#ffd94a');
-    txt(g,'بقي لنا 33 ساكناً فقط',540,175,66,'#ffd94a');
-    txt(g,'لنصل إلى 300',540,245,52,'#ffffff');
-    bar(1620,'267 / 300 ساكناً'); }
-  if (phase===4){ rr(g,140,1640,800,150,40,'rgba(10,18,30,.90)','#ffd94a');
-    txt(g,'برج السكان مقفل 🔒',540,1715,62,'#ffd94a'); }
+  if (phase===3){ rr(g,90,110,900,200,44,'rgba(10,50,60,.92)','#ffd94a');
+    txt(g,'برج السكان هدية 🎁',540,175,66,'#ffd94a');
+    txt(g,'لكل من ينضم إلينا',540,250,54,'#ffffff'); }
+  if (phase===4){ rr(g,90,1620,900,190,40,'rgba(10,50,60,.92)','#ffd94a');
+    txt(g,'أسماء السكان الجدد',540,1685,62,'#ffd94a');
+    txt(g,'على لوحة البرج',540,1760,52,'#ffffff'); }
   if (phase===5){ rr(g,90,104,900,210,44,'rgba(20,30,70,.90)','#ffd94a');
-    txt(g,'إذا وصلنا إلى 300... 🎆',540,172,66,'#ffd94a');
-    txt(g,'سنكتب أسماء الجدد على البرج',540,250,50,'#ffffff'); }
-  if (phase===6){ rr(g,90,1380,900,330,44,'rgba(10,18,30,.92)','#3affc8');
-    txt(g,'تابعنا واكتب اسمك ✍️',540,1465,64,'#a8ffe8');
-    txt(g,'قد تكون أنت الساكن رقم 300!',540,1555,56,'#ffd94a');
-    txt(g,'267 / 300 — باقي 33',540,1640,50,'#ffffff'); }
+    txt(g,'ذكرى جميلة تبقى 🎆',540,172,66,'#ffd94a');
+    txt(g,'أسماؤكم مكتوبة على البرج',540,250,50,'#ffffff'); }
+  if (phase===6){ rr(g,90,1400,900,310,44,'rgba(10,50,60,.94)','#3affc8');
+    txt(g,'تابعنا واكتب اسمك ✍️',540,1485,64,'#a8ffe8');
+    txt(g,'مرحباً بك في مدينة السكان ❤️',540,1585,56,'#ffd94a'); }
   hudTex.needsUpdate = true;
 }
 const tmpV = new THREE.Vector3();
@@ -1624,7 +1598,7 @@ const swapForNd = (on) => {
 
 // ep3: NO name panel/card overlay — usernames live only on the house signs.
 
-window.renderFrame = (f0) => { const f = Math.round(f0*1800/1340); // ep13 Enzo 44.15s, TOTAL 1340=44.67s, internal cues 1800
+window.renderFrame = (f0) => { const f = Math.round(f0*1800/947); // ep13 v2 Enzo 31.05s, TOTAL 947=31.57s, internal cues 1800
   const S = shotAt(f), L = lightFor(S, f), C = camAt(f);
   applyLight(L, f);
   camera.position.set(...C.pos); camera.up.set(0, 1, 0); camera.lookAt(...C.look); camera.rotateZ(rx(C.roll || 0));
