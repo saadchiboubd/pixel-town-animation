@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ep13 final: 1340 frames / 44.67s @30fps (Enzo 44.15s + 0.5s tail), 20 chunks (67 each)
 set -euo pipefail
-PART=$1; TOTAL_CHUNKS=20; TOTAL_FRAMES=1121; START_FRAME=0
+PART=$1; TOTAL_CHUNKS=20; TOTAL_FRAMES=2278; START_FRAME=0
 case "${GITHUB_REF:-}" in refs/heads/output*) echo skip; mkdir -p out; echo skip > out/skip.txt; exit 0;; esac
 mkdir -p out
 PER=$(( (TOTAL_FRAMES + TOTAL_CHUNKS - 1) / TOTAL_CHUNKS ))
