@@ -1219,10 +1219,10 @@ const ep13 = { fireworks: [], plaqueGlow: null, star: null };
     x2.fillStyle='#fff6dc'; x2.fillRect(0,0,768,1024);
     x2.strokeStyle='#b8860b'; x2.lineWidth=22; x2.strokeRect(14,14,740,996);
     x2.fillStyle='#0e5a64'; x2.textAlign='center'; x2.font='900 64px Arial';
-    x2.fillText('أسماء السكان الجدد',384,96);
-    x2.font='900 46px Arial'; x2.fillStyle='#c23b2e'; x2.fillText('✦ ذكرى جميلة ✦',384,162);
+    x2.fillText('أسماء على لوحة البرج',384,96);
+    x2.font='900 46px Arial'; x2.fillStyle='#c23b2e'; x2.fillText('✦ ذكرى جميلة ✦',384,162); x2.fillStyle='#14343c'; x2.font='900 58px Arial'; x2.fillText('zemouriatef',384,268); x2.font='900 40px Arial'; x2.fillStyle='#b8860b'; x2.fillText('#198',384,322); x2.fillStyle='#14343c'; x2.font='900 52px Arial'; x2.fillText('yassir.ait.messaad',384,420); x2.font='900 40px Arial'; x2.fillStyle='#b8860b'; x2.fillText('#222',384,474);
     x2.strokeStyle='rgba(90,70,40,.55)'; x2.lineWidth=5;
-    for(let c=0;c<3;c++) for(let r2=0;r2<11;r2++){ const y=225+r2*68;
+    for(let c=0;c<3;c++) for(let r2=0;r2<7;r2++){ const y=560+r2*62;
       x2.beginPath(); x2.moveTo(60+c*240,y); x2.lineTo(250+c*240,y); x2.stroke(); }
     const tx=new THREE.CanvasTexture(cv); tx.colorSpace=THREE.SRGBColorSpace; tx.anisotropy=16;
     const plaque=new THREE.Mesh(new THREE.PlaneGeometry(10.5,14),new THREE.MeshBasicMaterial({map:tx,fog:true}));
@@ -1253,16 +1253,44 @@ const ep13 = { fireworks: [], plaqueGlow: null, star: null };
     const c1=add(new THREE.SphereGeometry(3.6,14,10),toon({color:'#4a9a3c'}),tx,7.4,tz,g); c1.scale.y=1.12; }
 }
 window.__ep13Update=(f)=>{
-  const celeb=f>=1320;
+  const celeb=f>=1220;
   for(const fw of ep13.fireworks){
     fw.g.visible=celeb;
     if(celeb){ const pulse=0.75+0.35*Math.sin(f*0.16+fw.ph);
-      fw.g.scale.setScalar(pulse); fw.mat.opacity=Math.min(1,(f-1320)/60);
+      fw.g.scale.setScalar(pulse); fw.mat.opacity=Math.min(1,(f-1220)/60);
       fw.g.rotation.z=f*0.004+fw.ph; }
   }
   if(ep13.plaqueGlow) ep13.plaqueGlow.material.opacity=f>=1020?0.55:0.3;
   if(ep13.star) ep13.star.scale.setScalar(1+0.12*Math.sin(f*0.12));
 };
+
+
+// ---------- ep14 props: house #1 sign, house #280, empty plot #281 ----------
+{
+  const s1=bigSign('الدار رقم 1 🏠','#0e5a64',12); s1.position.set(-36,11.5,-42); s1.rotation.y=0.72; world.add(s1);
+  const g=new THREE.Group(); g.position.set(25,0,-51); g.rotation.y=Math.atan2(-25,51); world.add(g);
+  const B=(w,h,d,mat,x,y,z)=>add(box(w,h,d),mat,x,y,z,g,{cast:false});
+  B(6,6.4,5.7,toon({color:'#ffe9b0'}),0,3.2,0);
+  const roof=add(new THREE.ConeGeometry(4.6,2.6,4),toon({color:'#c23b2e'}),0,7.7,0,g); roof.rotation.y=Math.PI/4;
+  B(1.1,2.3,0.2,toon({color:'#6a5a48'}),0,1.15,2.95);
+  for(const wx of [-1.8,1.8]) B(1,1.2,0.15,new THREE.MeshBasicMaterial({color:'#ffd98a',fog:true}),wx,3.6,2.92);
+  const s280=bigSign('@mr.reven__001','#b8860b',11); s280.position.set(0,10.6,3.4); g.add(s280);
+  const s280b=bigSign('الدار رقم 280 🏠','#0e5a64',11); s280b.position.set(0,12.6,3.4); g.add(s280b);
+  const ring=add(new THREE.TorusGeometry(5.4,0.28,10,40),new THREE.MeshBasicMaterial({color:'#ffd94a',fog:true}),0,0.35,0,g,{cast:false});
+  ring.rotation.x=Math.PI/2;
+  makeGlow(25,5,-45,16);
+  // empty plot 281 beside it
+  const p=new THREE.Group(); p.position.set(34,0,-44); p.rotation.y=Math.atan2(-34,44); world.add(p);
+  const PB=(w,h,d,mat,x,y,z)=>add(box(w,h,d),mat,x,y,z,p,{cast:false});
+  PB(6,0.18,5.7,toon({color:'#8fd45f'}),0,0.12,0);
+  const edge=toon({color:'#fff3d0'});
+  PB(6.2,0.35,0.35,edge,0,0.3,2.85); PB(6.2,0.35,0.35,edge,0,0.3,-2.85);
+  PB(0.35,0.35,5.9,edge,-3.1,0.3,0); PB(0.35,0.35,5.9,edge,3.1,0.3,0);
+  for(let i=0;i<7;i++) add(new THREE.SphereGeometry(0.34,8,6),toon({color:['#e86a92','#f2b230','#ffffff'][i%3]}),-2.2+i*0.75,0.55,(i%2?1.4:-1.4),p,{cast:false});
+  const s281=bigSign('الدار رقم 281 ؟','#2e7a3a',11); s281.position.set(0,5.6,3.2); p.add(s281);
+  add(new THREE.CylinderGeometry(0.14,0.18,3.6,8),M.wood,-2.6,1.8,3.1,p,{cast:false});
+  add(new THREE.CylinderGeometry(0.14,0.18,3.6,8),M.wood,2.6,1.8,3.1,p,{cast:false});
+}
 
 // ---------- ep.6 contest props: confetti over pedestal/stadium ----------
 // confetti: instanced coloured bits falling over the plaza
@@ -1290,7 +1318,9 @@ function worldState(S, f) {
     H.winMat.color.copy(C('#23202c')).lerp(C('#ffd98a'), a);
     const sv = 0.22 + 0.88 * a; H.signMat.color.setScalar(sv);
     const pop = 1 + 0.08 * Math.sin(Math.min(1, a) * Math.PI) * (a > 0 && a < 1 ? 1 : 0);
-    H.signG.scale.setScalar(pop); // v3 fixed front sign, never rotated into neighbours
+    // ep14 v6: hide non-hero username signs (clutter covering houses); only @doh_336 house #1 sign stays, enlarged
+    H.signG.visible = H.h.n === 1;
+    H.signG.scale.setScalar(H.h.n === 1 ? 1.35 : pop);
     for (const sh of H.shutters) sh.rotation.y = -0.25 + S.shutter;
     if (H.crown) { const cs = Math.max(0.001, S.crowns[i]); H.crown.scale.setScalar(cs); H.crown.visible = S.crowns[i] > 0.02;
       H.crown.rotation.y = f * 0.012; H.crownGlow.material.opacity = 0.55 * gold; }
@@ -1523,27 +1553,23 @@ function txt(g, t, x, y, size, col = '#fff', align = 'center', weight = 900) {
   g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8; g.shadowOffsetY = 3; g.fillStyle = col; g.fillText(t, x, y);
   g.shadowBlur = 0; g.shadowOffsetY = 0; }
 function drawHUD(f) {
-  const phase = f<180?1 : f<570?2 : f<1020?3 : f<1320?4 : f<1620?5 : 6;
+  const phase = f<300?1 : f<750?2 : f<1050?3 : f<1400?4 : f<1620?5 : 6;
   hudScene.visible = true;
-  const count = phase===2 ? Math.round(267*Math.max(0,Math.min(1,(f-180)/330))) : 267;
-  const key = phase+'_'+count;
+  const key = phase+'';
   if (key === hudKey) return; hudKey = key;
   const g = hudG; g.clearRect(0, 0, W, H);
-  if (phase===1){ rr(g,90,96,900,200,44,'rgba(10,50,60,.94)','#ffd94a');
-    txt(g,'اسمك قد يُكتب ✨',540,162,72,'#ffd94a');
-    txt(g,'على أطول برج في المدينة',540,238,56,'#ffffff'); }
-  if (phase===2){ rr(g,110,110,860,200,44,'rgba(10,50,60,.92)','#3affc8');
-    txt(g,'بدأت مدينتنا بـ0 سكان',540,172,60,'#a8ffe8');
-    txt(g,'والآن فيها '+count+' ساكناً',540,248,58,'#ffffff'); }
-  if (phase===3){ rr(g,90,110,900,200,44,'rgba(10,50,60,.92)','#ffd94a');
-    txt(g,'برج السكان هدية 🎁',540,175,66,'#ffd94a');
-    txt(g,'لكل من ينضم إلينا',540,250,54,'#ffffff'); }
+  if (phase===1){ rr(g,70,96,940,210,44,'rgba(10,50,60,.94)','#ffd94a');
+    txt(g,'أول ساكن بدّل اسمه ✨',540,168,64,'#ffd94a');
+    txt(g,'والمدينة ما زالت تعرفه',540,248,56,'#ffffff'); }
+  if (phase===3){ rr(g,90,110,900,200,44,'rgba(10,50,60,.92)','#3affc8');
+    txt(g,'268 ساكناً في المدينة',540,175,62,'#a8ffe8');
+    txt(g,'وآخر دار رقم 280',540,250,56,'#ffffff'); }
   if (phase===4){ rr(g,90,1620,900,190,40,'rgba(10,50,60,.92)','#ffd94a');
-    txt(g,'أسماء السكان الجدد',540,1685,62,'#ffd94a');
-    txt(g,'على لوحة البرج',540,1760,52,'#ffffff'); }
-  if (phase===5){ rr(g,90,104,900,210,44,'rgba(20,30,70,.90)','#ffd94a');
-    txt(g,'ذكرى جميلة تبقى 🎆',540,172,66,'#ffd94a');
-    txt(g,'أسماؤكم مكتوبة على البرج',540,250,50,'#ffffff'); }
+    txt(g,'اسمان جديدان على البرج',540,1688,60,'#ffd94a');
+    txt(g,'ذكرى جميلة تبقى ❤️',540,1762,52,'#ffffff'); }
+  if (phase===5){ rr(g,70,104,940,210,44,'rgba(20,30,70,.90)','#ffd94a');
+    txt(g,'الدار رقم 281 لم تُبنَ بعد',540,172,60,'#ffd94a');
+    txt(g,'قد تكون دارك 🏠',540,252,56,'#ffffff'); }
   if (phase===6){ rr(g,90,1400,900,310,44,'rgba(10,50,60,.94)','#3affc8');
     txt(g,'تابعنا واكتب اسمك ✍️',540,1485,64,'#a8ffe8');
     txt(g,'مرحباً بك في مدينة السكان ❤️',540,1585,56,'#ffd94a'); }
@@ -1598,7 +1624,7 @@ const swapForNd = (on) => {
 
 // ep3: NO name panel/card overlay — usernames live only on the house signs.
 
-window.renderFrame = (f0) => { const f = Math.round(f0*1800/947); // ep13 v2 Enzo 31.05s, TOTAL 947=31.57s, internal cues 1800
+window.renderFrame = (f0) => { const f = Math.round(f0*1800/1121); // ep14 provisional, internal 1800
   const S = shotAt(f), L = lightFor(S, f), C = camAt(f);
   applyLight(L, f);
   camera.position.set(...C.pos); camera.up.set(0, 1, 0); camera.lookAt(...C.look); camera.rotateZ(rx(C.roll || 0));

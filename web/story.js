@@ -8,14 +8,14 @@ import { M, idle, blinkAt, q, clamp, lerp, ramp } from './motion.js';
 export const FPS = 30, DECK = 0;
 // ep8 v2 REAL final roster: 1800f / 60s @30fps. 2 teachers + 5 officers (forever____y10, __mar__yam69 officers; v_3_abde teacher — per Saad).
 // Real added content, no slow-motion. Keep middle name card + spoken thanks once; NO finale thanks.
-export const TOTAL = 947; // ep13 v2 Enzo 31.05s + 0.5s tail = 31.57s @30fps; main remaps 947->1800 internal
+export const TOTAL = 1121; // ep14 Enzo 36.86s + tail, internal 1800
 export const HOOK_A=0, EXPAND_A=570, SCHOOL_A=660, CLASS_A=900, TRAVEL_A=1140, POLICE_A=1320, LIFE_A=1830, HOUSES_A=2040, FIN_A=2150;
 export const SHOTS = [{ id: 'one', a: 0, b: TOTAL - 1 }];
 export const shotAt = (f) => SHOTS[0];
 const smooth = M.smooth;
 export const PLAZA = [0, 0];
 const houseDefs = [
-  [1, "@d_o_h_a___19__", "#3a9ad8", 0, null],
+  [1, "@doh_336", "#3a9ad8", 0, null],
   [2, "@yas_mi_n16", "#e86a2a", 1, null],
   [3, "@omer__________35", "#3f9a4a", 2, null],
   [4, "@sp.yassir", "#e86a92", 0, null],
@@ -341,20 +341,18 @@ export const lightFor = (S, f) => {
 // through door -> aerial orbit all-17 lobby -> follow to exam -> orbit bed ->
 // close mother/child -> rise pullback hospital -> city aerial. No cuts.
 const CAMKEYS = [
-  // ep13 v2 (internal 1800 = ext ~1200 provisional): hook name-on-tower -> city
-  // 0->267 fountain/houses -> tower gift/plaque -> names plaque close ->
-  // celebration fireworks rise -> finale welcome pullback. One drone move.
-  [0,[20,20,88],[0,24,168],60],        // hook: open tower+sign+plaque, crowd base
-  [270,[-24,28,84],[0,20,162],60],     // orbit left, tower still hero
-  [420,[-34,40,66],[0,2,6],63],        // swoop north to fountain/city
-  [570,[24,34,78],[0,2,-6],63],        // sweep houses arc (0->267)
-  [720,[38,34,76],[4,22,160],62],      // travel back south: tower top+sign below HUD, plaque in frame
-  [900,[26,30,68],[5,22,162],62],      // tower gift: full tower, sign clear of HUD, plaque complete
-  [1080,[-22,28,66],[5,22,164],62],    // tower close: top, sign and names plaque all in frame
-  [1260,[-28,30,84],[0,28,170],60],   // rise for celebration fireworks
-  [1500,[28,34,84],[0,26,166],61],     // celebration orbit, plaque + fireworks
-  [1680,[34,44,58],[0,14,120],63],     // finale pullback tower+city road
-  [1799,[0,52,34],[0,10,110],64],      // wide finale, crowd + tower + city
+  [0,[-10,15,-6],[-39,4,-46],58],
+  [300,[-16,24,-14],[-32,3,-58],60],
+  [560,[0,58,-6],[0,0,-88],63],
+  [750,[13,13,-24],[25,5,-51],58],
+  [950,[15,12,-26],[25,5,-51],58],
+  [1050,[38,30,-40],[10,10,80],62],
+  [1220,[14,13,116],[14,8,164],55],
+  [1400,[20,34,40],[30,4,-70],62],
+  [1480,[20,14,-18],[34,3,-44],58],
+  [1620,[22,13,-20],[34,3,-44],58],
+  [1700,[18,40,-10],[0,14,110],62],
+  [1799,[0,52,34],[0,10,110],64],
 ];
 const smoother = (t) => { t=Math.max(0,Math.min(1,t)); return t*t*t*(t*(t*6-15)+10); };
 export const camAt = (f) => {
