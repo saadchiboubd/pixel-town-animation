@@ -1318,7 +1318,7 @@ function worldState(S, f) {
     H.winMat.color.copy(C('#23202c')).lerp(C('#ffd98a'), a);
     const sv = 0.22 + 0.88 * a; H.signMat.color.setScalar(sv);
     const pop = 1 + 0.08 * Math.sin(Math.min(1, a) * Math.PI) * (a > 0 && a < 1 ? 1 : 0);
-    // ep14 v6: hide non-hero username signs (clutter covering houses); only @doh_336 house #1 sign stays, enlarged
+    // ep14 v6: hide non-hero username signs (clutter covering houses); only @doha_6819 house #1 sign stays, enlarged
     H.signG.visible = H.h.n === 1;
     H.signG.scale.setScalar(H.h.n === 1 ? 1.35 : pop);
     for (const sh of H.shutters) sh.rotation.y = -0.25 + S.shutter;
