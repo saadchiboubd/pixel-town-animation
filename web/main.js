@@ -1,7 +1,7 @@
 import * as THREE from './lib/three.module.js';
 import * as T from './toon.js';
 import * as P from './paint.js';
-import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt, fxAt, CITY, PLAZA, STADIUM, MALL, SCHOOL, POLICE, HOSPITAL, TREES, TEACHERS, OFFICERS, teacherPos, officerPos, EXPAND_A, SCHOOL_A, CLASS_A, TRAVEL_A, POLICE_A, LIFE_A, HOUSES_A, FIN_A } from './story.js';
+import { SHOTS, TOTAL, shotAt, camAt, dofAt, LIGHTS, lightFor, actorsAt, worldAt, fxAt, CITY, PLAZA, STADIUM, MALL, SCHOOL, POLICE, HOSPITAL, TREES, TEACHERS, OFFICERS, teacherPos, officerPos, EXPAND_A, SCHOOL_A, CLASS_A, TRAVEL_A, POLICE_A, LIFE_A, HOUSES_A, FIN_A, taxiAt } from './story.js';
 
 const W = 1080, H = 1920; // v2 native res (was 900x1600 upscaled = pixelated)
 const canvas = document.getElementById('c');
@@ -125,8 +125,6 @@ const plazaMat = texM(P.plazaStone(23), 1, 1);
 const plaza = add(new THREE.CircleGeometry(19, 48), plazaMat, PLAZA[0], -0.06, PLAZA[1], world, { cast: false }); plaza.rotation.x = -Math.PI / 2;
 const streetMat = texM(P.cracked(22), 4, 20);
 const street = add(new THREE.PlaneGeometry(7.4, 30), streetMat, 0, -0.08, 24, world, { cast: false }); street.rotation.x = -Math.PI / 2;
-// side alleys to the arc
-for (const s of [-1, 1]) { const al = add(new THREE.PlaneGeometry(16, 3.4), streetMat, s * 8.5, -0.1, -6.5, world, { cast: false }); al.rotation.x = -Math.PI / 2; al.rotation.z = s * 0.5; }
 
 // ep4: circular ring streets around the fountain (houses face the centre)
 for (const [ri, ro] of [[24.5, 30.5], [40, 44], [54, 58], [19, 20.2]]) {
@@ -139,13 +137,9 @@ for (const [ri, ro] of [[20.2, 24.5], [30.5, 40], [44, 54], [58, 62]]) {
   const gnd = add(new THREE.RingGeometry(ri, ro, 96, 1, 0.45, 2.24), texM(P.grass(ri < 44 ? 6 : 16), 30, 30), 0, -0.2, 0, world, { cast: false });
   gnd.rotation.x = -Math.PI / 2;
 }
-// radial paths fountain -> rings
-for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.24;
-  const path = add(new THREE.PlaneGeometry(3, 62), texM(P.plazaStone(23), 1, 10), Math.cos(a) * 31, -0.16, Math.sin(a) * 92, world, { cast: false });
-  path.rotation.x = -Math.PI / 2; path.rotation.z = -a + Math.PI / 2; }
 // v3: no wedges — whole ground is green, sectors are a closed fan
 // Saad fix: own wide roads from plaza to FAR stadium (SW) and FAR mall (SE)
-for (const [tx, tz] of [[STADIUM.x, STADIUM.z + 40], [MALL.x, MALL.z - 16], [SCHOOL.x, SCHOOL.z + 22], [POLICE.x, POLICE.z + 22], [HOSPITAL.x, HOSPITAL.z - 22]]) {
+for (const [tx, tz] of [[STADIUM.x, STADIUM.z + 40], [MALL.x, MALL.z - 16], [POLICE.x, POLICE.z + 22]]) {
   const len = Math.hypot(tx, tz), a = Math.atan2(tz, tx);
   const road = add(new THREE.PlaneGeometry(len, 11), streetMat, tx / 2, -0.1, tz / 2, world, { cast: false });
   road.rotation.x = -Math.PI / 2; road.rotation.z = -a;
@@ -438,7 +432,7 @@ const fountainGlow = makeGlow(PLAZA[0], 3.1, PLAZA[1], 7.5);
 // ---------- market stalls ----------
 const FRUIT = ['#e86a2a', '#d94f3a', '#f2c230', '#7ac74f', '#9a4fd0'];
 const stalls3d = CITY.stalls.map((st) => {
-  const g = new THREE.Group(); g.position.set(st.x, 0, st.z); g.rotation.y = st.rot; world.add(g);
+  const g = new THREE.Group(); g.position.set(st.x, 0, st.z); g.rotation.y = st.rot; g.scale.setScalar(1.55); world.add(g);
   const woodMat = texM(P.planks(40 + st.i), 1.4, 1);
   add(tbox(2.7, 1.02, 1.25, 1.2), woodMat, 0, 0.51, 0.25, g);
   add(box(2.85, 0.12, 1.4), M.wood, 0, 1.08, 0.25, g);
@@ -493,21 +487,13 @@ const palms3d = CITY.palms.map(([x, z], i) => {
   fronds.scale.setScalar(0.5);
   return { fronds, frondMat };
 });
-{ const r = P.rng(97); // dead trees (stay dead: desert)
-  for (const [x, z] of [[-11, 8], [11.5, 5], [-13, -13], [13, -14], [8, 14]]) {
-    const g = new THREE.Group(); g.position.set(x, 0, z); world.add(g);
-    add(new THREE.CylinderGeometry(0.14, 0.3, 2.6, 7), toon({ color: '#6a5a48' }), 0, 1.3, 0, g).rotation.z = (r() - 0.5) * 0.24;
-    for (let k = 0; k < 5; k++) { const br = add(new THREE.CylinderGeometry(0.035, 0.09, 1.7, 6), toon({ color: '#6a5a48' }), 0, 2.9, 0, g);
-      br.rotation.set((r() - 0.5) * 1.7, r() * 3, 0.7 + r() * 0.8); br.position.y = 2.5 + r() * 0.7; }
-  }
-}
 
 // ---------- bunting across the street / plaza ----------
 const buntFlags = [], buntStrings = [];
 {
-  const anchors = [[[-6.4, 3.3, -9.0], [6.4, 3.3, -9.0]],
-    [[-7.6, 2.9, 3.6], [-6.4, 3.3, 9.0]], [[7.6, 2.9, 3.6], [6.4, 3.3, 9.0]],
-    [[-9.5, 3.3, 2.0], [9.5, 3.3, 2.0]]];
+  const anchors = [[[-6.4, 6.8, -9.0], [6.4, 6.8, -9.0]],
+    [[-7.6, 6.4, 3.6], [-6.4, 6.8, 9.0]], [[7.6, 6.4, 3.6], [6.4, 6.8, 9.0]],
+    [[-9.5, 6.8, 2.0], [9.5, 6.8, 2.0]]];
   const cols = ['#c23b2e', '#f2c230', '#12808a', '#e86a92', '#3f9a4a', '#e8a13a'];
   const triGeo = new THREE.BufferGeometry();
   triGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.21, 0, 0, 0.21, 0, 0, 0, -0.52, 0]), 3));
@@ -772,7 +758,7 @@ function roadTrees(tx, tz) {
   }
 }
 roadTrees(SCHOOL.x, SCHOOL.z + 22); roadTrees(POLICE.x, POLICE.z + 22);
-roadSign('المدرسة 🏫', '#12808a', SCHOOL.x + 34, SCHOOL.z + 30, 0.5);
+roadSign('المدرسة 🏫', '#12808a', SCHOOL.x + 34, SCHOOL.z + 38, 0);
 roadSign('مركز الشرطة 👮', '#1e3a8a', POLICE.x - 34, POLICE.z + 30, -0.5);
 { // ---- SCHOOL: colourful facade, open dollhouse classroom inside ----
   const g = new THREE.Group(); g.position.set(SCHOOL.x, 0, SCHOOL.z); world.add(g);
@@ -847,7 +833,7 @@ roadSign('مركز الشرطة 👮', '#1e3a8a', POLICE.x - 34, POLICE.z + 30, 
   // schoolyard: fence, trees, hopscotch-ish coloured slabs
   for (let i = -5; i <= 5; i++) if (Math.abs(i) > 1)
     add(box(0.28, 2.2, 0.28), trimM, i * 4.6, 1.1, 25, g, { cast: false });
-  add(box(48, 0.3, 0.3), trimM, 0, 2.05, 25, g, { cast: false });
+  add(box(20, 0.3, 0.3), trimM, -14, 2.05, 25, g, { cast: false }); add(box(20, 0.3, 0.3), trimM, 14, 2.05, 25, g, { cast: false });
   for (const tx of [-27, 27]) {
     add(new THREE.CylinderGeometry(0.3, 0.45, 4.2, 8), M.trunk, tx, 2.1, 20, g);
     const c1 = add(new THREE.SphereGeometry(3.1, 14, 10), toon({ color: '#4a9a3c' }), tx, 6.6, 20, g); c1.scale.y = 1.12;
@@ -927,7 +913,7 @@ roadSign('مركز الشرطة 👮', '#1e3a8a', POLICE.x - 34, POLICE.z + 30, 
 // Distinct from hospital: low wide glass restaurant, sloped mansard roof,
 // burger medallion logo (NO cross), terrace, drive-thru lane, parking,
 // counter + menu boards + kitchen + booths inside. Blank contest name sign.
-roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
+
 { const g = new THREE.Group(); g.position.set(HOSPITAL.x, 0, HOSPITAL.z); world.add(g);
   const creamM = toon({ map: P.tex(plasterTex, 5, 1.4), color: '#fff1dc' });
   const brownM = toon({ color: '#4a2417' }), darkM = toon({ color: '#2b1a12' });
@@ -1158,7 +1144,7 @@ roadTrees(HOSPITAL.x + 34, HOSPITAL.z - 46);
 
 // ---------- ep13 v2: برج السكان (open welcoming tower, new names plaque) ----------
 // Restaurant group from ep12 sits at HOSPITAL plot; hide it, tower takes plot.
-for (const o of [...world.children]) if (o.isGroup && o.position.x===HOSPITAL.x && o.position.z===HOSPITAL.z) o.visible=false;
+const __restGroups=[...world.children].filter(o=>o.isGroup&&o.position.x===HOSPITAL.x&&o.position.z===HOSPITAL.z);
 const ep13 = { fireworks: [], plaqueGlow: null, star: null };
 {
   const g = new THREE.Group(); g.position.set(HOSPITAL.x, 0, HOSPITAL.z); world.add(g);
@@ -1252,7 +1238,8 @@ const ep13 = { fireworks: [], plaqueGlow: null, star: null };
     add(new THREE.CylinderGeometry(0.35,0.5,4.6,8),M.trunk,tx,2.3,tz,g,{cast:false});
     const c1=add(new THREE.SphereGeometry(3.6,14,10),toon({color:'#4a9a3c'}),tx,7.4,tz,g); c1.scale.y=1.12; }
 }
-window.__ep13Update=(f)=>{
+for(const o of world.children) if(o.isGroup&&o.position.x===HOSPITAL.x&&o.position.z===HOSPITAL.z&&!__restGroups.includes(o)) o.visible=false;
+window.__ep13Update=(f)=>{ const celeb0=false; if(false){}
   const celeb=f>=1220;
   for(const fw of ep13.fireworks){
     fw.g.visible=celeb;
@@ -1292,6 +1279,143 @@ window.__ep13Update=(f)=>{
   add(new THREE.CylinderGeometry(0.14,0.18,3.6,8),M.wood,2.6,1.8,3.1,p,{cast:false});
 }
 
+
+
+// ---------- life1 v8: real road network (taxi never leaves asphalt) ----------
+{
+  const asphalt = toon({ color: '#3d434b' });
+  const walkM = toon({ color: '#d8cbb2' });
+  const lineM = new THREE.MeshBasicMaterial({ color: '#f4ead2', fog: true });
+  const yellowM = new THREE.MeshBasicMaterial({ color: '#ffc72c', fog: true });
+  const flat = (geo, mat, x, y, z, rz = 0) => { const q = add(geo, mat, x, y, z, world, { cast: false });
+    q.rotation.x = -Math.PI / 2; q.rotation.z = rz; return q; };
+  // straight avenue segment with sidewalks, kerb lines and centre dashes
+  const avenue = (x1, z1, x2, z2, w = 12) => {
+    const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz), a = Math.atan2(dz, dx);
+    const px = -Math.sin(a), pz = Math.cos(a); // perpendicular
+    flat(new THREE.PlaneGeometry(len, w), asphalt, (x1+x2)/2, 0.02, (z1+z2)/2, -a);
+    for (const sgn of [-1, 1]) {
+      flat(new THREE.PlaneGeometry(len, 3.6), walkM, (x1+x2)/2 + px*(w/2+1.8)*sgn, 0.07, (z1+z2)/2 + pz*(w/2+1.8)*sgn, -a);
+      flat(new THREE.PlaneGeometry(len, 0.45), lineM, (x1+x2)/2 + px*(w/2-0.3)*sgn, 0.05, (z1+z2)/2 + pz*(w/2-0.3)*sgn, -a);
+    }
+    for (let d = 7; d < len - 4; d += 11)
+      flat(new THREE.PlaneGeometry(5, 0.55), lineM, x1 + Math.cos(a)*d, 0.05, z1 + Math.sin(a)*d, -a);
+  };
+  avenue(0, 24, 0, 114);                 // south avenue: rank/market -> restaurant driveway
+  avenue(-166, 58, 2, 58);               // school avenue
+  avenue(-19, -19, -47, -47, 11);        // NW houses avenue
+  flat(new THREE.PlaneGeometry(17, 17), asphalt, 0, 0.025, 58); // junction
+  // fountain roundabout: asphalt ring + inner/outer sidewalks + lane dashes
+  flat(new THREE.RingGeometry(23, 33, 72), asphalt, 0, 0.02, 0);
+  flat(new THREE.RingGeometry(19.6, 23, 72), walkM, 0, 0.07, 0);
+  flat(new THREE.RingGeometry(33, 36.6, 72), walkM, 0, 0.07, 0);
+  flat(new THREE.RingGeometry(32.4, 32.85, 72), lineM, 0, 0.05, 0);
+  flat(new THREE.RingGeometry(23.15, 23.6, 72), lineM, 0, 0.05, 0);
+  for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2;
+    flat(new THREE.PlaneGeometry(4.2, 0.55), lineM, Math.cos(a)*28, 0.05, Math.sin(a)*28, -a + Math.PI/2); }
+  // turning circles: school end + houses avenue end
+  flat(new THREE.CircleGeometry(9.5, 36), asphalt, -162, 0.02, 58);
+  flat(new THREE.RingGeometry(9.5, 12.6, 36), walkM, -162, 0.07, 58);
+  flat(new THREE.CircleGeometry(10, 36), asphalt, -47, 0.02, -47);
+  flat(new THREE.RingGeometry(10, 13.2, 36), walkM, -47, 0.07, -47);
+  // zebra crossings: market crossing on south avenue + school gate crossing
+  for (let i = 0; i < 6; i++) flat(new THREE.PlaneGeometry(1.5, 4.6), lineM, -5 + i*2, 0.06, 66);
+  for (let i = 0; i < 6; i++) flat(new THREE.PlaneGeometry(4.6, 1.5), lineM, -148, 0.06, 53.5 + i*1.9);
+  // school gate footpath (sidewalk -> gate -> facade)
+  flat(new THREE.PlaneGeometry(5.5, 10), walkM, -148, 0.08, 47);
+  // taxi rank bay marking (west lane) + market stop bay (east lane)
+  for (const [bx, bz] of [[-3, 38], [3, 42]]) {
+    flat(new THREE.PlaneGeometry(5.6, 0.6), yellowM, bx, 0.06, bz - 7);
+    flat(new THREE.PlaneGeometry(5.6, 0.6), yellowM, bx, 0.06, bz + 7);
+    flat(new THREE.PlaneGeometry(0.6, 14), yellowM, bx - 2.8, 0.06, bz);
+    flat(new THREE.PlaneGeometry(0.6, 14), yellowM, bx + 2.8, 0.06, bz);
+  }
+  // stop signs on posts at every kerb stop
+  const stopSign = (x, z, ry) => { add(new THREE.CylinderGeometry(0.09, 0.12, 4.6, 8), M.wood, x, 2.3, z, world);
+    const sg = bigSign('موقف الطاكسي 🚕', '#0e5a64', 3.8); sg.position.set(x, 4.3, z); sg.rotation.y = ry; world.add(sg); };
+  stopSign(-8.2, 29, 0); stopSign(8.2, 35, 0);
+  stopSign(-141, 50.5, 0); stopSign(-36, -52, Math.PI/4); stopSign(-35, -8, Math.PI/2);
+  // street lamps along avenues (on sidewalks, clear of stops)
+  for (const [lx, lz] of [[-8,72],[8,84],[-8,96],[8,106],[-40,50.5],[-80,65.5],[-118,50.5],[-30,-38],[-38,-30]]) {
+    add(new THREE.CylinderGeometry(0.12, 0.16, 6.2, 8), M.wood, lx, 3.1, lz, world);
+    add(new THREE.SphereGeometry(0.42, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff3c8', fog: true }), lx, 6.4, lz, world, { cast: false });
+  }
+}
+
+// ---------- life1: yellow taxi hero ----------
+const taxiG=new THREE.Group(); world.add(taxiG);
+const taxiDoor=new THREE.Group(); const taxiWheels=[]; let taxiHead=null, taxiSignSpr=null;
+{
+  const yel=toon({color:'#ffc72c'}), yelD=toon({color:'#e8a13a'}), dark=toon({color:'#22242a'});
+  const win=new THREE.MeshBasicMaterial({color:'#9fd4e8',fog:true});
+  const winD=new THREE.MeshBasicMaterial({color:'#2b4a5a',fog:true});
+  // car side-profile extrusion: sloped hood + trunk, not a box truck
+  const prof=(pts,depth,mat)=>{ const sh=new THREE.Shape(); sh.moveTo(pts[0][0],pts[0][1]); for(const q of pts.slice(1)) sh.lineTo(q[0],q[1]); sh.closePath();
+    const g=new THREE.ExtrudeGeometry(sh,{depth,bevelEnabled:true,bevelThickness:.18,bevelSize:.18,bevelSegments:2}); g.translate(0,0,-depth/2); return add(g,mat,0,0,0,taxiG); };
+  prof([[-4.7,.7],[-4.75,1.55],[-4.1,1.95],[-2.0,2.3],[1.8,2.3],[3.7,1.95],[4.7,1.45],[4.75,.75],[3.9,.58],[-3.9,.58]],3.55,yel);
+  // narrower glass cabin with sloped windshield/rear window + yellow roof + pillars
+  prof([[-2.15,2.25],[-1.45,3.8],[1.15,3.8],[2.15,2.25]],2.85,win);
+  prof([[-1.65,3.82],[-1.25,4.12],[1.0,4.12],[1.35,3.82]],3.25,yel);
+  for(const px of [-1.55,-.15,1.25]) for(const pz of [-1.58,1.58]) add(box(.28,1.45,.14),yel,px,3.12,pz,taxiG,{cast:false});
+  for(const pz of [-1.6,1.6]){ add(box(1.15,.95,.08),win,-.85,3.15,pz,taxiG,{cast:false}); add(box(1.05,.95,.08),win,.55,3.15,pz,taxiG,{cast:false}); }
+  // bumpers, grille, mirrors
+  add(box(.45,.55,3.7),dark,4.62,1.0,0,taxiG,{cast:false}); add(box(.45,.55,3.7),dark,-4.62,1.0,0,taxiG,{cast:false});
+  add(box(.18,.7,1.7),dark,4.68,1.65,0,taxiG,{cast:false});
+  for(const mz of [-2.05,2.05]){ add(box(.18,.18,.55),dark,1.85,3.0,mz*.88,taxiG,{cast:false}); add(box(.5,.65,.16),dark,1.9,3.05,mz,taxiG,{cast:false}); }
+  // checker stripe low on doors
+  for(let i=0;i<8;i++) for(const sz of [-1.92,1.92]) add(box(.92,.42,.08),i%2?dark:toon({color:'#ffffff'}),-3.45+i*.98,1.12,sz,taxiG,{cast:false});
+  // wheel arches + big visible wheels/hubs
+  for(const wx of [-3.0,3.0]) for(const wz of [-1.88,1.88]){
+    const arch=add(new THREE.CylinderGeometry(1.18,1.18,.22,20),dark,wx,1.02,wz,taxiG,{cast:false}); arch.rotation.x=Math.PI/2;
+    const wh=add(new THREE.CylinderGeometry(1.0,1.0,.62,22),dark,wx,1.0,wz*1.03,taxiG); wh.rotation.x=Math.PI/2; taxiWheels.push(wh);
+    const hub=add(new THREE.CylinderGeometry(.48,.48,.68,14),toon({color:'#f4f6fa'}),wx,1.0,wz*1.03,taxiG,{cast:false}); hub.rotation.x=Math.PI/2; taxiWheels.push(hub);
+    const cap=add(new THREE.CylinderGeometry(.18,.18,.72,10),yelD,wx,1.0,wz*1.03,taxiG,{cast:false}); cap.rotation.x=Math.PI/2;
+  }
+  for(const hz of [-1.25,1.25]) add(new THREE.SphereGeometry(.4,10,8),new THREE.MeshBasicMaterial({color:'#fff3c8',fog:true}),4.62,1.78,hz,taxiG,{cast:false});
+  for(const hz of [-1.25,1.25]) add(box(.22,.42,.75),toon({color:'#c1272d'}),-4.62,1.78,hz,taxiG,{cast:false});
+  // small lit roof taxi sign on posts (not a billboard)
+  add(box(2.3,.88,1.25),new THREE.MeshBasicMaterial({color:'#fff3c8',fog:true}),-.15,4.62,0,taxiG,{cast:false});
+  for(const px of [-.75,.45]) add(box(.16,.42,.16),dark,px,4.22,0,taxiG,{cast:false});
+  const roof=bigSign('أجرة 🚕','#22242a',2.15); roof.position.set(-.15,4.62,.62); taxiG.add(roof);
+  const roof2=bigSign('أجرة 🚕','#22242a',2.15); roof2.position.set(-.15,4.62,-.62); roof2.rotation.y=Math.PI; taxiG.add(roof2);
+  for(const sz of [1.96,-1.96]){ const sd=bigSign('@obsmahdi #172','#0e5a64',4.9); sd.position.set(-.15,1.72,sz); if(sz<0)sd.rotation.y=Math.PI; taxiG.add(sd); }
+  // rear passenger door on +z side, hinged at front edge
+  taxiDoor.position.set(1.05,0,1.94); taxiG.add(taxiDoor);
+  add(box(2.05,2.35,.16),yelD,-1.02,2.05,.05,taxiDoor,{cast:false});
+  add(box(1.65,.9,.18),win,-1.02,2.82,.07,taxiDoor,{cast:false});
+  add(box(.62,.16,.2),dark,-1.72,1.95,.1,taxiDoor,{cast:false});
+  taxiHead=makeGlow(7,1.8,0,9); taxiHead.material.opacity=0;
+}
+
+// life1 props: wash bucket, coffee, market basket
+const lifeProps={};
+{
+  const bucket=new THREE.Group(); bucket.position.set(-8.2,0.08,40); bucket.scale.setScalar(0.5); world.add(bucket);
+  add(new THREE.CylinderGeometry(0.85,0.65,1.1,14),toon({color:'#3a9ad8'}),0,0.55,0,bucket);
+  add(new THREE.CylinderGeometry(0.8,0.8,0.15,14),new THREE.MeshBasicMaterial({color:'#a8dcf5',fog:true}),0,1.12,0,bucket,{cast:false});
+  const coffee=new THREE.Group(); coffee.position.set(-8.4,0.08,29); coffee.scale.setScalar(0.72); world.add(coffee);
+  add(new THREE.CylinderGeometry(1.5,1.5,0.22,18),toon({color:'#fff3d0'}),0,1.65,0,coffee);
+  add(new THREE.CylinderGeometry(0.18,0.3,1.65,8),M.wood,0,0.82,0,coffee);
+  add(new THREE.CylinderGeometry(0.42,0.32,0.55,12),toon({color:'#c1272d'}),0.4,2.05,0,coffee,{cast:false});
+  const cs=bigSign('قهوة ☕','#5a3a24',2.6); cs.position.set(0,3.1,0); cs.rotation.y=-Math.PI/4; coffee.add(cs); add(new THREE.CylinderGeometry(0.07,0.09,3.1,7),M.wood,0,1.55,-0.25,coffee,{cast:false});
+  const basket=new THREE.Group(); basket.position.set(8.4,0.08,46.5); basket.scale.setScalar(0.78); world.add(basket);
+  add(new THREE.CylinderGeometry(1.15,0.85,1.25,12),toon({color:'#c89a5a'}),0,0.62,0,basket);
+  for(let i=0;i<6;i++) add(new THREE.SphereGeometry(0.42,9,7),toon({color:['#e86a13','#c1272d','#3f9a4a'][i%3]}),-0.6+(i%3)*0.6,1.35,(i>2?0.4:-0.4),basket,{cast:false});
+  const bs=bigSign('سلة السوق 🧺','#7a4a1e',3.2); bs.position.set(0,2.9,0); bs.rotation.y=Math.PI/4; basket.add(bs); add(new THREE.CylinderGeometry(0.07,0.09,2.9,7),M.wood,0,1.45,0.25,basket,{cast:false});
+  lifeProps.bucket=bucket; lifeProps.coffee=coffee; lifeProps.basket=basket;
+}
+window.__taxiUpdate=(f)=>{
+  if(lifeProps.bucket) lifeProps.bucket.visible=f<330;
+  if(lifeProps.coffee) lifeProps.coffee.visible=f<330;
+  if(lifeProps.basket) lifeProps.basket.visible=f>=700&&f<900;
+  const t=taxiAt(f); taxiG.scale.setScalar(0.82); taxiG.position.set(t.x,t.y,t.z); taxiG.rotation.y=-t.rot+Math.PI/2;
+  taxiDoor.rotation.y=t.door?-1.15:0;
+  if(t.moving) for(const w of taxiWheels) w.rotation.y=f*0.35;
+  if(taxiHead){ taxiHead.position.set(t.x+Math.cos(t.rot)*7,1.8,t.z+Math.sin(t.rot)*7); taxiHead.material.opacity=f>1400?0.75:0; }
+};
+
+// life1: hide ep14 props (house280/plot281/sign1) - they are last world children before confetti; hide by position
+for(const o of world.children){ if(o.position&&(Math.abs(o.position.x-25)<0.1&&Math.abs(o.position.z+51)<0.1||Math.abs(o.position.x-34)<0.1&&Math.abs(o.position.z+44)<0.1||Math.abs(o.position.x+36)<0.1&&Math.abs(o.position.z+42)<0.1)) o.visible=false; }
 // ---------- ep.6 contest props: confetti over pedestal/stadium ----------
 // confetti: instanced coloured bits falling over the plaza
 const CONF_N = 260;
@@ -1319,7 +1443,7 @@ function worldState(S, f) {
     const sv = 0.22 + 0.88 * a; H.signMat.color.setScalar(sv);
     const pop = 1 + 0.08 * Math.sin(Math.min(1, a) * Math.PI) * (a > 0 && a < 1 ? 1 : 0);
     // ep14 v6: hide non-hero username signs (clutter covering houses); only @doha_6819 house #1 sign stays, enlarged
-    H.signG.visible = H.h.n === 1;
+    H.signG.visible = false; // life1 no sign clutter
     H.signG.scale.setScalar(H.h.n === 1 ? 1.35 : pop);
     for (const sh of H.shutters) sh.rotation.y = -0.25 + S.shutter;
     if (H.crown) { const cs = Math.max(0.001, S.crowns[i]); H.crown.scale.setScalar(cs); H.crown.visible = S.crowns[i] > 0.02;
@@ -1553,26 +1677,31 @@ function txt(g, t, x, y, size, col = '#fff', align = 'center', weight = 900) {
   g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8; g.shadowOffsetY = 3; g.fillStyle = col; g.fillText(t, x, y);
   g.shadowBlur = 0; g.shadowOffsetY = 0; }
 function drawHUD(f) {
-  const phase = f<300?1 : f<750?2 : f<1050?3 : f<1400?4 : f<1620?5 : 6;
+  const phase = f<140?1 : f<320?2 : f<620?3 : f<920?4 : f<1240?5 : f<1560?6 : 7;
   hudScene.visible = true;
   const key = phase+'';
   if (key === hudKey) return; hudKey = key;
   const g = hudG; g.clearRect(0, 0, W, H);
-  if (phase===1){ rr(g,70,96,940,210,44,'rgba(10,50,60,.94)','#ffd94a');
-    txt(g,'أول ساكن بدّل اسمه ✨',540,168,64,'#ffd94a');
-    txt(g,'والمدينة ما زالت تعرفه',540,248,56,'#ffffff'); }
-  if (phase===3){ rr(g,90,110,900,200,44,'rgba(10,50,60,.92)','#3affc8');
-    txt(g,'268 ساكناً في المدينة',540,175,62,'#a8ffe8');
-    txt(g,'وآخر دار رقم 280',540,250,56,'#ffffff'); }
-  if (phase===4){ rr(g,90,1620,900,190,40,'rgba(10,50,60,.92)','#ffd94a');
-    txt(g,'اسمان جديدان على البرج',540,1688,60,'#ffd94a');
-    txt(g,'ذكرى جميلة تبقى ❤️',540,1762,52,'#ffffff'); }
-  if (phase===5){ rr(g,70,104,940,210,44,'rgba(20,30,70,.90)','#ffd94a');
-    txt(g,'الدار رقم 281 لم تُبنَ بعد',540,172,60,'#ffd94a');
-    txt(g,'قد تكون دارك 🏠',540,252,56,'#ffffff'); }
-  if (phase===6){ rr(g,90,1400,900,310,44,'rgba(10,50,60,.94)','#3affc8');
-    txt(g,'تابعنا واكتب اسمك ✍️',540,1485,64,'#a8ffe8');
-    txt(g,'مرحباً بك في مدينة السكان ❤️',540,1585,56,'#ffd94a'); }
+  if (phase===1){ rr(g,60,96,960,220,44,'rgba(10,50,60,.94)','#ffd94a');
+    txt(g,'ليس له دار في مدينتنا 🚕',540,168,62,'#ffd94a');
+    txt(g,'لكن المدينة كلها داره',540,250,58,'#ffffff'); }
+  if (phase===2){ rr(g,90,110,900,190,44,'rgba(10,50,60,.92)','#ffd94a'); txt(g,'قبل طلوع الشمس ☀️',540,175,62,'#ffd94a'); txt(g,'يغسل سيارته ويشرب قهوته ☕',540,248,52,'#ffffff'); }
+  if (phase===3){ rr(g,90,110,900,190,44,'rgba(10,50,60,.92)','#3affc8');
+    txt(g,'أول راكب: طفل إلى المدرسة 🏫',540,175,58,'#a8ffe8');
+    txt(g,'ضحك معه حتى نسي خوفه',540,248,54,'#ffffff'); }
+  if (phase===4){ rr(g,90,110,900,190,44,'rgba(10,50,60,.92)','#3affc8');
+    txt(g,'من السوق مع سلة كبيرة 🧺',540,175,58,'#a8ffe8');
+    txt(g,'ساعدها وحمل عنها السلة',540,248,54,'#ffffff'); }
+  if (phase===5){ rr(g,90,110,900,190,44,'rgba(10,50,60,.92)','#ffd94a');
+    txt(g,'وقت الغداء في المطعم 🍽️',540,175,60,'#ffd94a');
+    txt(g,'صديق الجميع',540,248,56,'#ffffff'); }
+  if (phase===6){ rr(g,70,104,940,210,44,'rgba(20,30,70,.90)','#ffd94a');
+    txt(g,'وفي المساء يعيدهم إلى ديارهم',540,175,56,'#ffd94a');
+    txt(g,'ويبقى آخر من ينام 🌙',540,252,56,'#ffffff'); }
+  if (phase===7){ rr(g,70,1380,940,340,44,'rgba(10,50,60,.94)','#3affc8');
+    txt(g,'تريد أن نحكي قصة يومك؟',540,1465,60,'#a8ffe8');
+    txt(g,'تابعنا واكتب اسمك ✍️',540,1555,60,'#ffffff');
+    txt(g,'مرحباً بك في مدينة السكان ❤️',540,1640,52,'#ffd94a'); }
   hudTex.needsUpdate = true;
 }
 const tmpV = new THREE.Vector3();
@@ -1624,12 +1753,12 @@ const swapForNd = (on) => {
 
 // ep3: NO name panel/card overlay — usernames live only on the house signs.
 
-window.renderFrame = (f0) => { const f = Math.round(f0*1800/1121); // ep14 provisional, internal 1800
+window.renderFrame = (f0) => { const f = Math.round(f0*1800/2278); // ep14 provisional, internal 1800
   const S = shotAt(f), L = lightFor(S, f), C = camAt(f);
   applyLight(L, f);
   camera.position.set(...C.pos); camera.up.set(0, 1, 0); camera.lookAt(...C.look); camera.rotateZ(rx(C.roll || 0));
   camera.fov = C.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-  const W_ = worldAt(f); worldState(W_, f); if(window.__ep13Update) window.__ep13Update(f);
+  const W_ = worldAt(f); worldState(W_, f); if(window.__taxiUpdate) window.__taxiUpdate(f);
   placeSun(L, new THREE.Vector3(...(C.shadowAt || C.look)));
   { const acts=actorsAt(f,T); drawActors([...acts, ...fxAt(f, T)], camera);
     staffSprites.forEach((sp,i)=>{ const a=acts.filter(a=>a.name&&a.name.startsWith('staff:'))[i];

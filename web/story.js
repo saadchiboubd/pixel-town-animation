@@ -8,7 +8,7 @@ import { M, idle, blinkAt, q, clamp, lerp, ramp } from './motion.js';
 export const FPS = 30, DECK = 0;
 // ep8 v2 REAL final roster: 1800f / 60s @30fps. 2 teachers + 5 officers (forever____y10, __mar__yam69 officers; v_3_abde teacher — per Saad).
 // Real added content, no slow-motion. Keep middle name card + spoken thanks once; NO finale thanks.
-export const TOTAL = 1121; // ep14 Enzo 36.86s + tail, internal 1800
+export const TOTAL = 2278; // life1 long 75.43s, internal 1800
 export const HOOK_A=0, EXPAND_A=570, SCHOOL_A=660, CLASS_A=900, TRAVEL_A=1140, POLICE_A=1320, LIFE_A=1830, HOUSES_A=2040, FIN_A=2150;
 export const SHOTS = [{ id: 'one', a: 0, b: TOTAL - 1 }];
 export const shotAt = (f) => SHOTS[0];
@@ -287,9 +287,10 @@ export const POLICE = { x: 148, z: 26 };
 export const HOSPITAL = { x: 0, z: 172 };
 // planted trees: south avenue (planting crews work here) + plaza ring + block fronts
 export const TREES = [];
-for (let i = 0; i < 5; i++) for (const sx of [-9, 9]) TREES.push({ x: sx, z: 12 + i * 7, s: 1.35 + (i % 3) * 0.16 });
-for (let i = 0; i < 10; i++) { const a = 0.5 + i / 10 * Math.PI * 1.25; TREES.push({ x: Math.cos(a)*25, z: Math.sin(a)*25, s: 0.95 + (i % 4) * 0.1 }); }
+for (let i = 0; i < 5; i++) for (const sx of [-11, 11]) { if (i < 2) continue; // life1 v8: trees on outer sidewalk, clear of taxi rank/stops
+  TREES.push({ x: sx, z: 44 + i * 14, s: 1.35 + (i % 3) * 0.16 }); }
 for (let i = 0; i < 14; i++) { const phi = -0.95 + i * 0.145, d = sectorDir(phi);
+  if (Math.abs(phi + Math.PI/4) < 0.22) continue; // clear of NW houses avenue
   TREES.push({ x: d[0]*52, z: d[1]*52, s: 0.9 + (i % 3) * 0.12 }); }
 export const doorPos = (h, out = 1.15) => [h.x + Math.sin(h.rot)*(h.d/2+out), h.z + Math.cos(h.rot)*(h.d/2+out)];
 
@@ -310,11 +311,12 @@ export const officerPos = (f,i) => {
 const PRESETS = {
   day: { az: 135, el: 48, sky: '#c4d6f2', ground: '#55853f', hemi: 1.18, sun: '#fff1dc', sunI: 2.55, fog: '#cadcf0', fogNear: 140, fogFar: 1300,
     skyTop: '#3f80d4', skyHor: '#c3daf2', sat: 1.12, waterDeep: '#2c6c8c', waterShal: '#5aaec4', glint: '#effaff', vig: 0.18, shadowExt: 52 },
+  night: { az: 62, el: 18, sky: '#2a3560', ground: '#2e4a34', hemi: 0.62, sun: '#a8c0ff', sunI: 0.9, fog: '#26325c', fogNear: 120, fogFar: 1100, skyTop: '#141c3c', skyHor: '#3a4a7a', sat: 1.05, waterDeep: '#16324a', waterShal: '#2a5a7a', glint: '#cfe8ff', vig: 0.3, shadowExt: 52 },
   golden: { az: 62, el: 24, sky: '#c4d2ea', ground: '#6a8a4c', hemi: 1.12, sun: '#ffd9a8', sunI: 2.55, fog: '#e6dfba', fogNear: 160, fogFar: 1300,
     skyTop: '#5f8fd2', skyHor: '#eed3ac', sunDisc: '#fff0c8', sunSize: 0.003, sat: 1.08, gain: '#fff8ee', waterDeep: '#2e5a86', waterShal: '#6ab0c8', glint: '#ffe2a8', vig: 0.18, shadowExt: 52 },
 };
 export const LIGHTS = PRESETS;
-const LKEYS = [[0,'day'],[1170,'day'],[1500,'golden'],[1799,'golden']]; // ep13 internal: day -> golden ghost/finale
+const LKEYS = [[0,'day'],[1050,'day'],[1350,'golden'],[1550,'golden'],[1750,'night'],[1799,'night']]; // ep13 internal: day -> golden ghost/finale
 const hexLerp = (a,b,t) => { const pa=[1,3,5].map(i=>parseInt(a.slice(i,i+2),16)), pb=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));
   return '#'+pa.map((v,i)=>Math.round(lerp(v,pb[i],t)).toString(16).padStart(2,'0')).join(''); };
 export const lightFor = (S, f) => {
@@ -341,18 +343,22 @@ export const lightFor = (S, f) => {
 // through door -> aerial orbit all-17 lobby -> follow to exam -> orbit bed ->
 // close mother/child -> rise pullback hospital -> city aerial. No cuts.
 const CAMKEYS = [
-  [0,[-10,15,-6],[-39,4,-46],58],
-  [300,[-16,24,-14],[-32,3,-58],60],
-  [560,[0,58,-6],[0,0,-88],63],
-  [750,[13,13,-24],[25,5,-51],58],
-  [950,[15,12,-26],[25,5,-51],58],
-  [1050,[38,30,-40],[10,10,80],62],
-  [1220,[14,13,116],[14,8,164],55],
-  [1400,[20,34,40],[30,4,-70],62],
-  [1480,[20,14,-18],[34,3,-44],58],
-  [1620,[22,13,-20],[34,3,-44],58],
-  [1700,[18,40,-10],[0,14,110],62],
-  [1799,[0,52,34],[0,10,110],64],
+  [0,[-26,14,68],[0,4,34],58],
+  [220,[-24,15,66],[0,4,38],60],
+  [340,[-30,16,84],[-36,3,55],60],
+  [440,[-126,14,82],[-146,5,52],58],
+  [540,[-124,16,84],[-146,5,50],58],
+  [660,[-52,24,92],[-64,3,58],62],
+  [760,[26,14,70],[4,3,44],58],
+  [850,[24,15,72],[3,3,42],58],
+  [950,[42,22,42],[10,3,16],60],
+  [1030,[36,26,98],[-2,4,140],58],
+  [1180,[34,24,100],[-3,4,140],58],
+  [1300,[30,24,70],[4,3,40],62],
+  [1400,[-6,14,-22],[-38,3,-38],58],
+  [1480,[-5,15,-20],[-38,3,-38],58],
+  [1600,[-52,18,28],[-28,4,0],58],
+  [1799,[-50,15,34],[-24,5,-4],58],
 ];
 const smoother = (t) => { t=Math.max(0,Math.min(1,t)); return t*t*t*(t*(t*6-15)+10); };
 export const camAt = (f) => {
@@ -387,39 +393,63 @@ const waveOpts=(f,seed)=>({R:'wave',wv:q(Math.sin(Math.floor(f/3)*0.55+seed),2)}
 const SKINS = ['#f5c9a0','#e8b088','#c99067','#a8744c','#8a5c3a','#ecd0b6'];
 const HAIRS = ['#1e1714','#2b1a12','#5a3b2a','#241426','#7a4a26','#3b2a20'];
 const TEACHER_COLS = ['#12808a','#e86a92','#7a4fd0','#e8a13a'];
+
+// life1 v8 taxi route ONLY on roads: south-avenue rank (west lane) -> school avenue (west lane z55)
+// -> U-turn circle -> east lane z61 -> market stop (northbound east lane) -> fountain roundabout
+// -> south avenue -> restaurant driveway -> U-turn -> northbound -> roundabout -> NW houses avenue
+// -> turning circle -> back to west roundabout stop. Door is always the right/kerb side.
+const TAXIKEYS=[
+ [0,-3,38,Math.PI],[220,-3,38,Math.PI],[260,-3,52,Math.PI],[300,-12,56,3.93],[340,-34,55,4.71],
+ [440,-148,55,4.71],[540,-148,55,4.71],[570,-161,58,Math.PI],[600,-150,61,1.57],[720,-40,61,1.57],
+ [745,-8,60,1.2],[770,2,50,0.4],[790,3,42,0],[850,3,42,0],[875,3,29,0.2],[900,18,22,0.7],
+ [925,27,6,0.15],[950,22,-17,-0.7],[975,4,-28,-1.45],[1000,-16,-23,-2.2],[1025,-27,-4,-3.0],
+ [1050,-20,20,-3.93],[1075,-3,34,-Math.PI],[1100,-3,78,-Math.PI],[1125,-3,112,-Math.PI],
+ [1150,-3,140,-Math.PI],[1180,-3,140,-Math.PI],[1205,-3,150,-Math.PI],[1230,5,153,-4.4],
+ [1255,3,136,-6.0],[1280,3,96,-6.28],[1305,3,45,-6.28],[1318,5,33,-6.1],[1335,16,24,-5.7],[1355,27,7,-6.1],
+ [1380,20,-18,-6.9],[1405,2,-28,-7.85],[1430,-18,-22,-8.64],[1465,-36,-36,-7.07],
+ [1540,-36,-36,-7.07],[1580,-45,-45,-7.07],[1620,-41,-47,-5.5],[1660,-33,-39,-3.93],
+ [1700,-24,-24,-3.93],[1740,-28,-4,-3.14],[1799,-28,-2,-3.14]];
+export const taxiAt=(f)=>{
+  let a=TAXIKEYS[0],b=TAXIKEYS[TAXIKEYS.length-1];
+  for(let i=0;i<TAXIKEYS.length-1;i++) if(f>=TAXIKEYS[i][0]&&f<=TAXIKEYS[i+1][0]){a=TAXIKEYS[i];b=TAXIKEYS[i+1];break;}
+  const u=smoother((f-a[0])/Math.max(1,b[0]-a[0]));
+  const door=(f>150&&f<220)||(f>450&&f<540)||(f>780&&f<850)||(f>1140&&f<1180)||(f>1460&&f<1540)?1:0;
+  const x=lerp(a[1],b[1],u), z=lerp(a[2],b[2],u);
+  const y=(z>112&&z<158&&Math.abs(x)<10)?0.52:0.04; // restaurant driveway slab height
+  return {x,z,y,rot:a[3]+(b[3]-a[3])*u,door,moving:Math.hypot(b[1]-a[1],b[2]-a[2])>2&&u>0&&u<1};
+};
 export const actorsAt=(f,T)=>{
-  const out=[], fq=Math.floor(f/3)*3;
-  // plaza residents (hook + finale life)
-  const WHO=['hero','sara','yassine','omar','lina','nour','karim','salma','adam','rami','dounia','bilal'];
-  WHO.forEach((who,i)=>{
-    const seed=40+i, id=idle(fq,seed), a=i/WHO.length*Math.PI*2 + f*0.0016;
-    const x=Math.cos(a)*(10+(i%3)*2.4), z=Math.sin(a)*(10+(i%3)*2.4)+4;
-    const walking=i%3!==0;
-    const o={seed,expr:'smile',blink:blinkAt(fq,seed),
-      bob:q(id.bob+(walking?Math.abs(Math.sin(f*0.57+seed))*0.05:0),3),tilt:q(id.tilt,1),headTilt:q(id.headTilt,1),
-      step:walking?q((f/11+seed*0.37)%1,2):0,run:walking?0.5:0,kick:0,
-      ...{L:'hang',R:'hang'}};
-    out.push(R(T,who,o,[x,0,z],{s:1.05,order:2,name:'plaza'+i}));
-  });
-  // ===== ep13 crowd: 9 residents at tower base, countable, faces clean =====
-  const CROWD_COLS=['#c23b2e','#12808a','#e8a13a','#3f9a4a','#7a4fd0','#e86a92','#2456c8','#2ea88a','#d94f7a'];
-  for(let i=0;i<9;i++){
-    const col=i%5, row=Math.floor(i/5);
-    const baseX=(col-(row?1.5:2))*5.4 + (row?2.7:0);
-    const baseZ=140+row*6.5;
-    // gentle approach during hook, then dwell; finale wave. No door crossing.
-    const e=smooth(ramp(f,0,240));
-    const x=lerp(baseX*1.5,baseX,e), z=lerp(baseZ-12,baseZ,e);
-    const moving=e>0&&e<1;
-    const waving=f>=900;
-    const seed=4100+i, id=idle(fq,seed);
-    const o={seed,expr:f>=900?'laugh':'smile',blink:blinkAt(fq,seed),
-      bob:q(id.bob+(moving?Math.abs(Math.sin(f*0.57+seed))*0.05:0),3),
-      tilt:q(id.tilt,1),headTilt:q(id.headTilt,1),step:moving?q((f/11+seed*0.37)%1,2):0,run:moving?0.5:0,kick:0,
-      L:'hang',R:waving?'wave':'hang',wv:q(Math.sin(Math.floor(f/3)*0.55+seed),2)};
-    const who={tunic:CROWD_COLS[i],skin:SKINS[i%6],hair:HAIRS[(i+2)%6],pants:'#2e2e38'};
-    out.push(R(T,who,o,[x,0,z],{s:1.9,order:4,name:'crowd'+i}));
-  }
+  const out=[], fq=Math.floor(f/3)*3, tx=taxiAt(f);
+  const mk=(who,seed,x,z,s=1.6,wave=false,walk=false,name='a')=>{
+    const id=idle(fq,seed);
+    const o={seed,expr:'smile',blink:blinkAt(fq,seed),bob:q(id.bob+(walk?Math.abs(Math.sin(f*0.57+seed))*0.05:0),3),tilt:q(id.tilt,1),headTilt:q(id.headTilt,1),step:walk?q((f/11+seed*0.37)%1,2):0,run:walk?0.5:0,kick:0,L:'hang',R:wave?'wave':'hang',wv:q(Math.sin(Math.floor(f/3)*0.55+seed),2)};
+    out.push(R(T,who,o,[x,0,z],{s,order:4,name}));
+  };
+  const driver={tunic:'#f2b230',skin:'#c99067',hair:'#1e1714',pants:'#2e2e38'};
+  // driver on kerb sidewalk at rank + finale, otherwise inside taxi
+  if(f<150) mk(driver,7001,-8.6,34,1.55,true,false,'driver');
+  else if(f>=1745) mk(driver,7001,-35,2,1.55,true,false,'driver');
+  // kid: west sidewalk -> kerb door -> school north sidewalk -> gate path
+  const kid={tunic:'#3a9ad8',skin:'#e8b088',hair:'#2b1a12',pants:'#2456c8'};
+  if(f<150) mk(kid,7002,-8.6,45,1.12,true,false,'kid');
+  else if(f<215){const u=smooth(ramp(f,150,215)); mk(kid,7002,lerp(-8.6,-5.6,u),lerp(45,37,u),1.12,false,true,'kid');}
+  else if(f>=455&&f<560){const u=smooth(ramp(f,455,550)); const x=u<0.35?lerp(-149,-148,u/0.35):-148; const z=u<0.35?lerp(52.5,50,u/0.35):lerp(50,44,(u-0.35)/0.65); mk(kid,7002,x,z,1.12,f>520,true,'kid');}
+  // woman: east market sidewalk -> kerb door -> restaurant west terrace
+  const woman={tunic:'#e86a92',skin:'#f5c9a0',hair:'#5a3b2a',pants:'#7a4fd0'};
+  if(f>=720&&f<790) mk(woman,7003,8.6,49,1.42,true,false,'woman');
+  else if(f>=790&&f<845){const u=smooth(ramp(f,790,845)); mk(woman,7003,lerp(8.6,5.6,u),lerp(49,41,u),1.42,false,true,'woman');}
+  else if(f>=1145&&f<1240){const u=smooth(ramp(f,1145,1230)); mk(woman,7003,lerp(-5.6,-14,u),lerp(139,140,u),1.42,f>1200,true,'woman');}
+  // evening passenger: NE sidewalk of houses avenue -> footpath toward houses
+  const man={tunic:'#3f9a4a',skin:'#a8744c',hair:'#1e1714',pants:'#2e2e38'};
+  if(f>=1470&&f<1620){const u=smooth(ramp(f,1470,1600)); mk(man,7004,lerp(-32.5,-37,u),lerp(-39.5,-44,u),1.48,f>1560,true,'man');}
+  // lunch workers: east sidewalk board, restaurant entrance/terrace alight
+  for(let i=0;i<3;i++){const wk={tunic:['#ffffff','#e86a13','#c1272d'][i],skin:SKINS[(i+2)%6],hair:HAIRS[i%6],pants:'#2e2e38'};
+    if(f>=760&&f<850) mk(wk,7300+i,8.6,53+i*2.4,1.42,i===0,f>=820,'wk'+i);
+    else if(f>=1145&&f<1300){const u=smooth(ramp(f,1145+i*20,1240+i*20)); mk(wk,7300+i,lerp(-5.6,-8+i*8,u),lerp(139,149,u),1.42,f>1260&&i===1,u<1,'wk'+i);}}
+  // background life fountain/market/school
+  const cols=['#c23b2e','#12808a','#7a4fd0','#2ea88a','#d94f7a','#e8a13a'];
+  for(let i=0;i<6;i++){const a=i/6*Math.PI*2+f*0.0012; mk({tunic:cols[i],skin:SKINS[i%6],hair:HAIRS[i%6],pants:'#2e2e38'},7100+i,Math.cos(a)*9,Math.sin(a)*9+4,1.0,false,i%2===0,'bg'+i);}
+  for(let i=0;i<4;i++) mk({tunic:cols[(i+2)%6],skin:SKINS[(i+1)%6],hair:HAIRS[(i+3)%6],pants:'#2e2e38'},7200+i,-156+i*5,44,0.95,false,false,'sch'+i);
   return out;
 };
 const FX=(key,draw,pos,s,extra={})=>({key,draw,x:pos[0],y:pos[1],z:pos[2],s,blob:false,shadow:false,order:5,ground:0,...extra});
