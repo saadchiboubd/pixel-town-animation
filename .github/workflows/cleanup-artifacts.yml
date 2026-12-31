@@ -1,0 +1,16 @@
+name: cleanup-artifacts
+on: workflow_dispatch
+permissions:
+  actions: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ids=$(gh api repos/saadchiboubd/pixel-town-animation/actions/runs/53045581158/artifacts --paginate --jq '.artifacts[].id')
+          echo "deleting: $ids"
+          for id in $ids; do gh api -X DELETE "repos/saadchiboubd/pixel-town-animation/actions/artifacts/$id"; done
+          echo -n "remaining: "
+          gh api repos/saadchiboubd/pixel-town-animation/actions/runs/53045581158/artifacts --jq .total_count
